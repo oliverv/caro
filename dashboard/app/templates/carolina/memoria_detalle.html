@@ -1,0 +1,174 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Memoria · Mis Memorias{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+{% block content %}
+<div x-data="detallePage" x-init="init()">
+
+    <div class="page-head" x-show="mem">
+        <div class="eyebrow" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Memoria</span>
+            <a :href="'/memory/carolina/anadir?id=' + mem.id" class="btn btn-ghost" style="padding:.2rem .6rem; font-size:.75rem">✏️ Actualizar memoria</a>
+        </div>
+        <h1 x-text="prettify(mem?.name)"></h1>
+        <p class="page-sub" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">
+            <span class="mem-type" x-text="mem?.memory_type || 'memoria'"></span>
+            <span x-text="contributor"></span>
+            <span x-text="fmtDate(mem?.created_at)"></span>
+        </p>
+    </div>
+
+    <div class="loading" x-show="loading">Cargando…</div>
+
+    <div class="grid" style="grid-template-columns: 1fr 340px; align-items:start" id="detail-grid">
+        <div class="card">
+            <h2 style="margin-bottom:1rem">Contenido</h2>
+            <div class="prose" x-html="renderMd(mem?.content)"></div>
+
+            <div class="mem-tags" x-show="mem?.tags?.length" style="margin-top:1.4rem">
+                <template x-for="t in mem?.tags || []" :key="t">
+                    <span x-text="'#' + t"></span>
+                </template>
+            </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.4rem">
+            <div class="card" x-show="attachments.length">
+                <h3 style="margin-bottom:1rem">Documentos adjuntos</h3>
+                <div style="display:flex;flex-direction:column;gap:.9rem">
+                    <template x-for="a in attachments" :key="a.id">
+                        <div style="display:flex;align-items:center;gap:.9rem">
+                            <div class="doc-icon" x-text="a.content_type?.startsWith('image') ? '🖼' : '📄'"></div>
+                            <div style="flex:1;min-width:0">
+                                <div class="doc-name" x-text="a.filename"></div>
+                                <div class="doc-meta" x-text="formatBytes(a.size_bytes) + ' · ' + a.content_type"></div>
+                            </div>
+                            <a class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" :href="a.download_url" target="_blank">Ver</a>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="card" x-show="attachments.some(a => a.content_type === 'application/pdf')" >
+                <h3 style="margin-bottom:.8rem">Vista previa del PDF</h3>
+                <template x-for="a in attachments.filter(a => a.content_type === 'application/pdf')" :key="a.id">
+                    <iframe class="preview-frame" :src="a.download_url" style="height:60vh;margin-top:.6rem"></iframe>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <a class="btn btn-ghost" href="/memory/carolina/memorias" style="margin-top:1.8rem">← Volver a mis memorias</a>
+</div>
+
+<style>
+@media (max-width: 900px) {
+    #detail-grid { grid-template-columns: 1fr !important; }
+}
+
+/* Markdown prose styles scoped to .prose */
+.prose {
+    color: var(--ink-soft);
+    font-size: .95rem;
+    line-height: 1.7;
+    white-space: normal;
+}
+.prose h1, .prose h2, .prose h3, .prose h4 {
+    color: var(--ink);
+    font-family: var(--font-head);
+    font-weight: 700;
+    margin: 1.2rem 0 .5rem;
+    line-height: 1.3;
+}
+.prose h1 { font-size: 1.3rem; }
+.prose h2 { font-size: 1.1rem; }
+.prose h3 { font-size: .98rem; }
+.prose p { margin: .6rem 0; }
+.prose strong, .prose b { color: var(--ink); font-weight: 700; }
+.prose em, .prose i { font-style: italic; }
+.prose ul, .prose ol { margin: .6rem 0 .6rem 1.4rem; }
+.prose li { margin: .25rem 0; }
+.prose code {
+    font-family: 'JetBrains Mono', monospace, monospace;
+    font-size: .82em;
+    background: rgba(199,164,107,.12);
+    color: var(--ink);
+    padding: .1rem .35rem;
+    border-radius: 4px;
+}
+.prose pre {
+    background: var(--cream);
+    border: 1px solid var(--gold-line);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    margin: .9rem 0;
+}
+.prose pre code {
+    background: none;
+    padding: 0;
+    font-size: .84em;
+}
+.prose blockquote {
+    border-left: 3px solid var(--gold);
+    margin: .8rem 0;
+    padding: .3rem 1rem;
+    color: var(--ink-faint);
+    font-style: italic;
+}
+.prose hr {
+    border: none;
+    border-top: 1px solid var(--gold-line);
+    margin: 1.2rem 0;
+}
+.prose a { color: var(--gold); text-decoration: underline; }
+</style>
+
+<script>
+function detallePage() {
+    return {
+        mem: null,
+        attachments: [],
+        contributor: '',
+        loading: true,
+        async init() {
+            const id = {{ memory_id }};
+            const memR = await fetch('/memory/carolina/api/memories/' + id);
+            if (memR.ok) {
+                this.mem = await memR.json();
+                document.title = this.prettify(this.mem.name) + ' · Mis Memorias';
+                this.contributor = 'Por ' + (this.mem.created_by_display_name || 'desconocido');
+                const attR = await fetch('/api/attachments/memories/' + id + '/attachments');
+                if (attR.ok) this.attachments = await attR.json();
+            }
+            this.loading = false;
+        },
+        prettify(slug) {
+            if (!slug) return '';
+            return slug.replace(/-/g, ' ').replace(/_/g, ' ')
+                .replace(/\b(\w)/g, c => c.toUpperCase()).slice(0, 120);
+        },
+        renderMd(text) {
+            if (!text) return '';
+            if (typeof marked !== 'undefined') {
+                return marked.parse(text);
+            }
+            // Fallback if CDN fails: preserve line breaks as plain text
+            return '<pre style="white-space:pre-wrap">' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
+        },
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? iso : d.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' });
+        },
+        formatBytes(b) {
+            if (!b) return '';
+            const u = ['B','KB','MB','GB']; let v = b, i = 0;
+            while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
+            return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+        },
+    };
+}
+</script>
+{% endblock %}

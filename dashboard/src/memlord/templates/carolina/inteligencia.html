@@ -1,0 +1,699 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Inteligencia Digital · Mis Memorias{% endblock %}
+{% block content %}
+
+<div x-data="intelPage" x-init="init()">
+
+    <!-- ── Header (visually distinct from memory pages) ─────────── -->
+    <div class="intel-header">
+        <div>
+            <div class="eyebrow" style="color:var(--raspberry)">Beta · Experimental</div>
+            <h1>Inteligencia Digital</h1>
+            <p class="page-sub">Social media, Google Business y analítica — solo lectura · Read-only beta.</p>
+        </div>
+        <div class="intel-status-badge" :class="healthy ? 'ok' : 'loading'">
+            <span x-show="healthy">● Conectado</span>
+            <span x-show="!healthy && !loadError">● Cargando…</span>
+            <span x-show="loadError" style="color:#c04020">● Error</span>
+        </div>
+    </div>
+
+    <!-- ── Platform tabs ─────────────────────────────────────────── -->
+    <div class="intel-tabs">
+        <button class="intel-tab" :class="{active: tab==='overview'}" @click="tab='overview'">
+            Resumen · Overview
+        </button>
+        <button class="intel-tab" :class="{active: tab==='instagram'}" @click="tab='instagram'; loadInstagram()">
+            📸 Instagram
+        </button>
+        <button class="intel-tab" :class="{active: tab==='facebook'}" @click="tab='facebook'; loadFacebook()">
+            👥 Facebook
+        </button>
+        <button class="intel-tab" :class="{active: tab==='youtube'}" @click="tab='youtube'; loadYoutube()">
+            ▶ YouTube
+        </button>
+        <button class="intel-tab" :class="{active: tab==='google'}" @click="tab='google'; loadGoogle()">
+            🔍 Google
+        </button>
+        <button class="intel-tab" :class="{active: tab==='history'}" @click="tab='history'; loadHistory()">
+            📚 Datos Históricos y Salud
+        </button>
+    <div style="font-size: .85rem; color: var(--ink-faint); margin-bottom: 1.5rem;">
+        Gestionar conexiones en la página de <a href="/memory/carolina/configuracion" style="font-weight: 600;">Configuración de integraciones</a>.
+    </div>
+
+    <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'overview'">
+        <div class="intel-grid">
+            <template x-for="platform in platforms" :key="platform.id">
+                <div class="intel-card card hoverable"
+                     :class="{connected: platform.connected, disconnected: !platform.connected}"
+                     @click="tab=platform.tab; platform.loader && platform.loader()">
+                    <div class="intel-card-icon" x-text="platform.icon"></div>
+                    <div class="intel-card-name" x-text="platform.name"></div>
+                    <div class="intel-card-status">
+                        <span class="intel-dot" :class="platform.connected ? 'dot-ok' : 'dot-off'"></span>
+                        <span x-text="platform.connected ? 'Activo · Active' : 'Sin conexión'"></span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="card" style="margin-top:1.4rem;padding:1.3rem 1.5rem;background:rgba(238,41,92,.04);border-color:rgba(238,41,92,.2)">
+            <div style="font-size:.8rem;font-weight:700;color:var(--raspberry);margin-bottom:.5rem">⚠️ Beta — Solo lectura · Read-only</div>
+            <div style="font-size:.82rem;color:var(--ink-soft);line-height:1.6">
+                Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.
+                <br><br>
+                <em>All data is read-only. No publishing, account changes or ad spend until explicitly enabled.</em>
+            </div>
+        </div>
+
+        <!-- Sync All to Memlord MCP -->
+        <div class="card" style="margin-top:1rem;padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem">
+            <div>
+                <div style="font-weight:700;font-size:.95rem">📥 Sincronizar con almacenamiento local</div>
+                <div style="font-size:.8rem;color:var(--ink-soft);margin-top:.2rem">Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.</div>
+            </div>
+            <button class="btn btn-primary" @click="syncAll()" :disabled="syncing" style="border-radius:999px;white-space:nowrap">
+                <span x-show="!syncing">Sincronizar datos locales</span>
+                <span x-show="syncing">Sincronizando…</span>
+            </button>
+        </div>
+        <div x-show="syncResults.length" style="margin-top:.6rem;display:flex;flex-direction:column;gap:.35rem">
+            <template x-for="res in syncResults" :key="res.platform">
+                <div class="intel-sync-result" :class="res.ok ? 'ok' : 'err'">
+                    <span x-text="res.ok ? '✓' : '✗'"></span>
+                    <span style="font-weight:600;text-transform:capitalize" x-text="res.platform"></span>
+                    <span x-show="res.ok" x-text="res.name" style="color:var(--ink-faint);font-size:.8rem;margin-left:.4rem"></span>
+                    <span x-show="!res.ok" x-text="res.error" style="color:#a02020;font-size:.78rem;margin-left:.4rem"></span>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- ══ INSTAGRAM ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'instagram'">
+        <div class="intel-section-head">
+            <h2>📸 Instagram</h2>
+            <div style="display:flex;gap:.5rem">
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('instagram')" :disabled="syncing">📥 Sincronizar datos locales</button>
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadInstagram(true)">↻ Actualizar</button>
+            </div>
+        </div>
+        <div class="loading" x-show="igLoading">Cargando Instagram…</div>
+        <div class="intel-grid" x-show="!igLoading && igProfile">
+            <div class="card" style="background:var(--cream);border-color:var(--gold-line)">
+                <div class="intel-metric-label">Cuenta (Composio)</div>
+                <div class="intel-metric-val" x-text="'@' + (igProfile?.username || '—')"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Seguidores</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.followers_count)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Seguidos</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.follows_count)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Publicaciones</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.media_count)"></div>
+            </div>
+        </div>
+        
+        <div x-show="!igLoading && igRaw && igRaw.recent_media && igRaw.recent_media.data" style="margin-top:1.5rem">
+            <h3 style="font-size:1rem;margin-bottom:.8rem;font-family:var(--font-head)">Publicaciones recientes</h3>
+            <div class="intel-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+                <template x-for="media in igRaw.recent_media.data" :key="media.id">
+                    <div class="card" style="padding:0;overflow:hidden">
+                        <div style="height:150px;background:#eee;position:relative">
+                            <img :src="media.media_url || media.thumbnail_url" style="width:100%;height:100%;object-fit:cover" x-show="media.media_url || media.thumbnail_url">
+                            <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(0,0,0,0.6);color:#fff;font-size:.65rem;padding:.15rem .4rem;border-radius:4px;font-weight:600" x-text="media.media_type"></div>
+                        </div>
+                        <div style="padding:1rem">
+                            <div style="font-size:.8rem;color:var(--ink-soft);margin-bottom:.4rem" x-text="fmtDate(media.timestamp)"></div>
+                            <div style="font-size:.85rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" x-text="media.caption || '—'"></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        
+        <div class="intel-error" x-show="!igLoading && igError" x-text="igError"></div>
+        <details class="intel-raw card" x-show="!igLoading && igRaw" style="margin-top:2rem">
+            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+            <pre x-text="JSON.stringify(igRaw, null, 2)" style="margin-top:1rem"></pre>
+        </details>
+    </div>
+
+    <!-- ══ FACEBOOK ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'facebook'">
+        <div class="intel-section-head">
+            <h2>👥 Facebook</h2>
+            <div style="display:flex;gap:.5rem">
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('facebook')" :disabled="syncing">📥 Sincronizar datos locales</button>
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadFacebook(true)">↻ Actualizar</button>
+            </div>
+        </div>
+        <div class="loading" x-show="fbLoading">Cargando Facebook…</div>
+        <div class="intel-error" x-show="!fbLoading && fbError" x-text="fbError"></div>
+        <details class="intel-raw card" x-show="!fbLoading && fbData" style="margin-top:2rem">
+            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+            <pre x-text="JSON.stringify(fbData, null, 2)" style="margin-top:1rem"></pre>
+        </details>
+    </div>
+
+    <!-- ══ YOUTUBE ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'youtube'">
+        <div class="intel-section-head">
+            <h2>▶ YouTube</h2>
+            <div style="display:flex;gap:.5rem">
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('youtube')" :disabled="syncing">📥 Sincronizar datos locales</button>
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadYoutube(true)">↻ Actualizar</button>
+            </div>
+        </div>
+        <div class="loading" x-show="ytLoading">Cargando YouTube…</div>
+        <div class="intel-grid" x-show="!ytLoading && ytChannel">
+            <div class="card" style="background:var(--cream);border-color:var(--gold-line)">
+                <div class="intel-metric-label">Canal (Composio)</div>
+                <div class="intel-metric-val" style="font-size:1.2rem" x-text="ytChannel?.title || '—'"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Suscriptores</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.subscriberCount)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Vídeos</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.videoCount)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">Visitas totales</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.viewCount)"></div>
+            </div>
+        </div>
+        <div class="intel-error" x-show="!ytLoading && ytError" x-text="ytError"></div>
+        <details class="intel-raw card" x-show="!ytLoading && ytRaw" style="margin-top:2rem">
+            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+            <pre x-text="JSON.stringify(ytRaw, null, 2)" style="margin-top:1rem"></pre>
+        </details>
+    </div>
+
+    <!-- ══ GOOGLE ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'google'">
+        <div class="intel-section-head">
+            <h2>🔍 Google &amp; Analytics</h2>
+            <div style="display:flex;gap:.5rem">
+                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadGoogle(true)">↻ Actualizar</button>
+            </div>
+        </div>
+        <div class="loading" x-show="gLoading">Cargando Google…</div>
+        
+        <div x-show="!gLoading && gData" style="display:flex;flex-direction:column;gap:2rem">
+            
+            <!-- Composio Google Business -->
+            <div class="card" x-show="gData?.google?.ok" style="background:var(--cream);border-color:var(--gold-line)">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Business Profile (Composio)</div>
+                        <template x-for="item in (gData?.google?.summary?.items || [])" :key="item.name">
+                            <div style="margin-bottom:.5rem">
+                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.accountName || item.account_name || '—'"></div>
+                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.name + ' · ' + (item.verificationState || item.verification_state || 'Desconocido')"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('google')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.google?.error" x-text="gData.google.error"></div>
+            
+            <!-- Composio Google Analytics -->
+            <div class="card" x-show="gData?.analytics?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Analytics GA4 (Composio)</div>
+                        <template x-for="item in (gData?.analytics?.summary?.items || [])" :key="item.account">
+                            <div style="margin-bottom:.5rem">
+                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.displayName || '—'"></div>
+                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.account"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('analytics')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.analytics?.error" x-text="gData.analytics.error"></div>
+
+            <!-- Composio Google Ads -->
+            <div class="card" x-show="gData?.ads?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Ads (Composio)</div>
+                        <div style="font-size:.75rem;color:var(--ink-soft);margin-bottom:.5rem" x-text="gData?.ads?.summary?.ownership_note || '—'"></div>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <template x-for="item in (gData?.ads?.summary?.items || [])" :key="item">
+                                <span style="font-size:.75rem;padding:.2rem .5rem;background:rgba(0,0,0,0.05);border-radius:4px" x-text="item"></span>
+                            </template>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('ads')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.ads?.error" x-text="gData.ads.error"></div>
+
+            <!-- Composio Google Search Console -->
+            <div class="card" x-show="gData?.search?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Search Console (Composio)</div>
+                        <template x-for="item in (gData?.search?.summary?.items || [])" :key="item.siteUrl">
+                            <div style="margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem">
+                                <div class="intel-metric-val" style="font-size:1rem" x-text="item.siteUrl || '—'"></div>
+                                <span class="intel-status-pill ok" x-text="item.permissionLevel"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('search')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.search?.error" x-text="gData.search.error"></div>
+
+        </div>
+        
+        <!-- Native Google Studio (Analytics & YouTube) -->
+        <div x-data="googleStudio()" x-init="loadStatus()" class="card" style="margin-top:2rem;border-top:3px solid var(--primary)">
+            <div class="intel-section-head" style="margin-bottom:1.5rem">
+                <h2>Analítica directa · Native Google Studio</h2>
+                <span class="intel-status-pill" :class="status?.connected ? 'ok' : 'off'" x-text="status?.connected ? 'Conectado' : 'Sin conexión'"></span>
+            </div>
+            <div x-show="!status?.connected">
+                <p style="font-size:.85rem;color:var(--ink-soft)">Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.</p>
+            </div>
+            <div x-show="status?.connected" x-cloak>
+                <div class="google-studio-query" style="display:flex;gap:.8rem;align-items:end;flex-wrap:wrap">
+                    <label style="display:flex;flex-direction:column;gap:.3rem">Consulta
+                        <select class="form-select" x-model="capability">
+                            <option value="channel">Canal y audiencia</option><option value="videos">Biblioteca de vídeos</option>
+                            <option value="video">Metadatos de un vídeo</option><option value="playlists">Listas de reproducción</option>
+                            <option value="comments">Comentarios</option><option value="overview">Vistas, tiempo y suscriptores</option>
+                            <option value="traffic">Fuentes de tráfico</option><option value="geography">Distribución geográfica</option>
+                            <option value="demographics">Demografía disponible</option><option value="video_performance">Rendimiento por vídeo</option>
+                            <option value="retention">Retención de un vídeo</option><option value="shorts">Shorts con actividad</option>
+                            <option value="report_types">Tipos de informe masivo</option><option value="report_jobs">Trabajos de informes existentes</option>
+                            <option value="reports">Informes históricos disponibles</option><option value="bulk_report">Descargar informe al caché local</option>
+                        </select>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Desde <input class="form-input" type="date" x-model="startDate"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Hasta <input class="form-input" type="date" x-model="endDate"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['video','retention'].includes(capability)">ID del vídeo <input class="form-input" x-model="videoId" maxlength="11" placeholder="ID"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['reports','bulk_report'].includes(capability)">ID del trabajo <input class="form-input" x-model="jobId" maxlength="128"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="capability === 'bulk_report'">ID del informe <input class="form-input" x-model="reportId" maxlength="128"></label>
+                    <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">Consultar y guardar</button>
+                </div>
+                <p x-show="busy" role="status" style="font-size:.8rem;color:var(--primary);margin-top:.5rem">Consultando Google…</p>
+                <div class="intel-error" x-show="error" x-text="error"></div>
+                
+                <div x-show="result" x-cloak style="margin-top:1.5rem">
+                    <p style="font-size:.75rem;color:var(--ink-faint);margin-bottom:.5rem" x-text="result ? `Datos del ${formatTime(result.fetched_at)}${result.cached ? ' · caché' : ''}` : ''"></p>
+                    <div class="google-studio-results" tabindex="0" style="max-height:28rem;overflow:auto;border:1px solid var(--ink-soft);padding:1rem;border-radius:8px">
+                        <pre x-text="result ? JSON.stringify(result.data, null, 2) : ''" style="font-size:.75rem;color:var(--ink-soft);white-space:pre-wrap"></pre>
+                    </div>
+                    <button type="button" class="btn btn-ghost" style="margin-top:1rem" x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">Página siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="intel-error" x-show="!gLoading && gError" x-text="gError"></div>
+        <details class="intel-raw card" x-show="!gLoading && gData" style="margin-top:2rem">
+            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+            <pre x-text="JSON.stringify(gData, null, 2)" style="margin-top:1rem"></pre>
+        </details>
+                        <div class="intel-metric-label">Google Business Profile (Composio)</div>
+                        <template x-for="item in (gData?.google?.summary?.items || [])" :key="item.name">
+                            <div style="margin-bottom:.5rem">
+                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.accountName || item.account_name || '—'"></div>
+                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.name + ' · ' + (item.verificationState || item.verification_state || 'Desconocido')"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('google')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.google?.error" x-text="gData.google.error"></div>
+            
+            <!-- Composio Google Analytics -->
+            <div class="card" x-show="gData?.analytics?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Analytics GA4 (Composio)</div>
+                        <template x-for="item in (gData?.analytics?.summary?.items || [])" :key="item.account">
+                            <div style="margin-bottom:.5rem">
+                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.displayName || '—'"></div>
+                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.account"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('analytics')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.analytics?.error" x-text="gData.analytics.error"></div>
+
+            <!-- Composio Google Ads -->
+            <div class="card" x-show="gData?.ads?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Ads (Composio)</div>
+                        <div style="font-size:.75rem;color:var(--ink-soft);margin-bottom:.5rem" x-text="gData?.ads?.summary?.ownership_note || '—'"></div>
+                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                            <template x-for="item in (gData?.ads?.summary?.items || [])" :key="item">
+                                <span style="font-size:.75rem;padding:.2rem .5rem;background:rgba(0,0,0,0.05);border-radius:4px" x-text="item"></span>
+                            </template>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('ads')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.ads?.error" x-text="gData.ads.error"></div>
+
+            <!-- Composio Google Search Console -->
+            <div class="card" x-show="gData?.search?.ok">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                    <div>
+                        <div class="intel-metric-label">Google Search Console (Composio)</div>
+                        <template x-for="item in (gData?.search?.summary?.items || [])" :key="item.siteUrl">
+                            <div style="margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem">
+                                <div class="intel-metric-val" style="font-size:1rem" x-text="item.siteUrl || '—'"></div>
+                                <span class="intel-status-pill ok" x-text="item.permissionLevel"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('search')" :disabled="syncing">📥 Guardar</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.search?.error" x-text="gData.search.error"></div>
+
+        </div>
+        
+        <!-- Native Google Studio (Analytics & YouTube) -->
+        <div x-data="googleStudio()" x-init="loadStatus()" class="card" style="margin-top:2rem;border-top:3px solid var(--primary)">
+            <div class="intel-section-head" style="margin-bottom:1.5rem">
+                <h2>Analítica directa · Native Google Studio</h2>
+                <span class="intel-status-pill" :class="status?.connected ? 'ok' : 'off'" x-text="status?.connected ? 'Conectado' : 'Sin conexión'"></span>
+            </div>
+            <div x-show="!status?.connected">
+                <p style="font-size:.85rem;color:var(--ink-soft)">Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.</p>
+            </div>
+            <div x-show="status?.connected" x-cloak>
+                <div class="google-studio-query" style="display:flex;gap:.8rem;align-items:end;flex-wrap:wrap">
+                    <label style="display:flex;flex-direction:column;gap:.3rem">Consulta
+                        <select class="form-select" x-model="capability">
+                            <option value="channel">Canal y audiencia</option><option value="videos">Biblioteca de vídeos</option>
+                            <option value="video">Metadatos de un vídeo</option><option value="playlists">Listas de reproducción</option>
+                            <option value="comments">Comentarios</option><option value="overview">Vistas, tiempo y suscriptores</option>
+                            <option value="traffic">Fuentes de tráfico</option><option value="geography">Distribución geográfica</option>
+                            <option value="demographics">Demografía disponible</option><option value="video_performance">Rendimiento por vídeo</option>
+                            <option value="retention">Retención de un vídeo</option><option value="shorts">Shorts con actividad</option>
+                            <option value="report_types">Tipos de informe masivo</option><option value="report_jobs">Trabajos de informes existentes</option>
+                            <option value="reports">Informes históricos disponibles</option><option value="bulk_report">Descargar informe al caché local</option>
+                        </select>
+                    </label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Desde <input class="form-input" type="date" x-model="startDate"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Hasta <input class="form-input" type="date" x-model="endDate"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['video','retention'].includes(capability)">ID del vídeo <input class="form-input" x-model="videoId" maxlength="11" placeholder="ID"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['reports','bulk_report'].includes(capability)">ID del trabajo <input class="form-input" x-model="jobId" maxlength="128"></label>
+                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="capability === 'bulk_report'">ID del informe <input class="form-input" x-model="reportId" maxlength="128"></label>
+                    <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">Consultar y guardar</button>
+                </div>
+                <p x-show="busy" role="status" style="font-size:.8rem;color:var(--primary);margin-top:.5rem">Consultando Google…</p>
+                <div class="intel-error" x-show="error" x-text="error"></div>
+                
+                <div x-show="result" x-cloak style="margin-top:1.5rem">
+                    <p style="font-size:.75rem;color:var(--ink-faint);margin-bottom:.5rem" x-text="result ? `Datos del ${formatTime(result.fetched_at)}${result.cached ? ' · caché' : ''}` : ''"></p>
+                    
+                    <!-- Render YouTube videos if available -->
+                    <div x-show="capability === 'videos' && result?.data?.videos?.length" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin-bottom:1.5rem">
+                        <template x-for="v in (result?.data?.videos || [])" :key="v.id">
+                            <a :href="'https://www.youtube.com/watch?v=' + (v.contentDetails?.videoId || v.id)" target="_blank" class="card" style="padding:0;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column">
+                                <div style="aspect-ratio:16/9;background:#eee;position:relative">
+                                    <img :src="v.snippet?.thumbnails?.high?.url || v.snippet?.thumbnails?.default?.url" style="width:100%;height:100%;object-fit:cover">
+                                </div>
+                                <div style="padding:1rem;flex:1">
+                                    <div style="font-family:var(--font-head);font-size:.95rem;font-weight:600;margin-bottom:.4rem;line-height:1.2" x-text="v.snippet?.title"></div>
+                                    <div style="font-size:.75rem;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:.6rem" x-text="v.snippet?.description || 'Sin descripción'"></div>
+                                    <div style="font-size:.75rem;color:var(--ink-faint)" x-text="formatDate(v.snippet?.publishedAt)"></div>
+                                </div>
+                            </a>
+                        </template>
+                    </div>
+
+                    <details class="intel-raw" style="margin-top:1rem">
+                        <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+                        <div class="google-studio-results" tabindex="0" style="max-height:28rem;overflow:auto;border:1px solid var(--ink-soft);padding:1rem;border-radius:8px;margin-top:.8rem">
+                            <pre x-text="result ? JSON.stringify(result.data, null, 2) : ''" style="font-size:.75rem;color:var(--ink-soft);white-space:pre-wrap"></pre>
+                        </div>
+                    </details>
+                    <button type="button" class="btn btn-ghost" style="margin-top:1rem" x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">Página siguiente</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="intel-error" x-show="!gLoading && gError" x-text="gError"></div>
+        <details class="intel-raw card" x-show="!gLoading && gData" style="margin-top:2rem">
+            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
+            <pre x-text="JSON.stringify(gData, null, 2)" style="margin-top:1rem"></pre>
+        </details>
+
+</div>
+
+<style>
+/* ── Isolates from memory pages by using intel- prefix ───────── */
+.intel-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.8rem; margin-bottom:1.5rem; }
+.intel-status-badge { padding:.45rem 1rem; border-radius:999px; border:1.5px solid var(--gold-line); font-size:.78rem; font-weight:600; color:var(--ink-soft); }
+.intel-status-badge.ok { border-color:rgba(91,155,91,.5); color:#2a6a2a; background:rgba(91,155,91,.08); }
+
+.intel-tabs { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:1.4rem; padding-bottom:1rem; border-bottom:1px solid var(--gold-line); }
+.intel-tab { padding:.55rem 1.1rem; border-radius:12px; border:1px solid var(--gold-line); background:transparent; color:var(--ink-soft); font-size:.82rem; font-weight:500; cursor:pointer; font-family:var(--font-body); transition:all .15s; }
+.intel-tab:hover { border-color:var(--raspberry); color:var(--raspberry); }
+.intel-tab.active { background:var(--ink); color:var(--cream); border-color:var(--ink); }
+
+.intel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:1rem; }
+.intel-card { padding:1.2rem 1.3rem; cursor:pointer; display:flex; flex-direction:column; gap:.5rem; }
+.intel-card.disconnected { opacity:.55; }
+.intel-card-icon { font-size:1.6rem; }
+.intel-card-name { font-family:var(--font-head); font-size:1rem; font-weight:600; }
+.intel-card-status { display:flex; align-items:center; gap:.4rem; font-size:.74rem; color:var(--ink-soft); }
+
+.intel-dot { width:8px; height:8px; border-radius:50%; flex:none; }
+.dot-ok { background:#3a8a3a; }
+.dot-off { background:#aaa; }
+
+.intel-section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:.5rem; }
+.intel-section-head h2 { font-family:var(--font-head); font-size:1.3rem; }
+
+.intel-metric-label { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:.3rem; }
+.intel-metric-val { font-family:var(--font-head); font-size:1.7rem; font-weight:700; color:var(--ink); }
+
+.intel-raw { margin-top:1rem; }
+.intel-raw-label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:.6rem; }
+.intel-raw pre { font-size:.74rem; color:var(--ink-soft); overflow-x:auto; max-height:400px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
+
+.intel-error { background:rgba(255,97,97,.08); border:1px solid rgba(255,97,97,.25); border-radius:14px; padding:1rem 1.2rem; color:#a02020; font-size:.85rem; margin-top:.8rem; }
+
+.intel-status-pill { font-size:.68rem; font-weight:700; border-radius:999px; padding:.18rem .65rem; letter-spacing:.08em; }
+.intel-status-pill.ok { background:rgba(91,155,91,.12); color:#2a6a2a; }
+.intel-status-pill.off { background:rgba(170,170,170,.12); color:#666; }
+
+.intel-sync-result {
+    display: flex; align-items: center; gap: .5rem;
+    padding: .6rem 1rem; border-radius: 10px; font-size: .82rem; font-weight: 500;
+}
+.intel-sync-result.ok { background: rgba(91,155,91,.1); color: #2a6a2a; }
+.intel-sync-result.err { background: rgba(255,97,97,.08); color: #a02020; }
+</style>
+
+<script>
+function intelPage() {
+    return {
+        tab: 'overview',
+        healthy: false,
+        loadError: false,
+        connections: [],
+        connsLoading: false,
+        connsError: '',
+
+        // Instagram
+        igLoading: false, igProfile: null, igRaw: null, igError: '', igLoaded: false,
+        // Facebook
+        fbLoading: false, fbData: null, fbError: '', fbLoaded: false,
+        // YouTube
+        ytLoading: false, ytChannel: null, ytRaw: null, ytError: '', ytLoaded: false,
+        // Google
+        gLoading: false, gData: null, gError: '', gLoaded: false,
+        // Sync
+        syncing: false, syncResults: [], observations: {},
+
+        platforms: [
+            { id:'instagram', name:'Instagram', icon:'📸', tab:'instagram', connected:false, loader:null },
+            { id:'facebook',  name:'Facebook',  icon:'👥', tab:'facebook',  connected:false, loader:null },
+            { id:'youtube',   name:'YouTube',   icon:'▶',  tab:'youtube',   connected:false, loader:null },
+            { id:'google',    name:'Google Business', icon:'🔍', tab:'google', connected:false, loader:null },
+        ],
+
+        async init() {
+            // Load connection list to populate overview status
+            this.connsLoading = true;
+            try {
+                const r = await fetch('/memory/carolina/api/intel/connections');
+                if (r.ok) {
+                    const data = await r.json();
+                    this.connections = data.connections || [];
+                    // Mark platforms as connected
+                    const active = new Set(this.connections.filter(c => c.status === 'ACTIVE' && c.verified).map(c => c.toolkit));
+                    for (const p of this.platforms) {
+                        if (p.id === 'instagram') p.connected = active.has('instagram');
+                        if (p.id === 'facebook')  p.connected = active.has('facebook');
+                        if (p.id === 'youtube')   p.connected = active.has('youtube');
+                        if (p.id === 'google')    p.connected = active.has('google_analytics') || active.has('google_business_profile');
+                    }
+                    this.healthy = this.connections.some(c => c.status === 'ACTIVE' && c.verified);
+                    this.connsError = data.warning || '';
+                } else {
+                    this.loadError = true;
+                }
+            } catch (e) {
+                this.loadError = true;
+                this.connsError = 'Error al cargar conexiones: ' + e.message;
+            }
+            this.connsLoading = false;
+        },
+
+        async loadInstagram(force=false) {
+            if (this.igLoaded && !force) return;
+            this.igLoading = true; this.igError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/instagram');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) {
+                    this.observations.instagram = data.observation_id;
+                    this.igRaw = data.raw;
+                    this.igProfile = data.profile || {};
+                    this.igLoaded = true;
+                } else {
+                    this.igError = data.error || 'Error al cargar Instagram.';
+                }
+            } catch (e) { this.igError = e.message; }
+            this.igLoading = false;
+        },
+
+        async loadFacebook(force=false) {
+            if (this.fbLoaded && !force) return;
+            this.fbLoading = true; this.fbError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/facebook');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) { this.observations.facebook = data.observation_id; this.fbData = data.raw; this.fbLoaded = true; }
+                else this.fbError = data.error || 'Error al cargar Facebook.';
+            } catch (e) { this.fbError = e.message; }
+            this.fbLoading = false;
+        },
+
+        async loadYoutube(force=false) {
+            if (this.ytLoaded && !force) return;
+            this.ytLoading = true; this.ytError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/youtube');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) {
+                    this.observations.youtube = data.observation_id;
+                    this.ytRaw = data.raw;
+                    this.ytChannel = data.channel || {};
+                    this.ytLoaded = true;
+                } else {
+                    this.ytError = data.error || 'Error al cargar YouTube.';
+                }
+            } catch (e) { this.ytError = e.message; }
+            this.ytLoading = false;
+        },
+
+        async loadGoogle(force=false) {
+            if (this.gLoaded && !force) return;
+            this.gLoading = true; this.gError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/google');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) { this.observations.google = data.observation_id; this.gData = data.raw; this.gLoaded = true; }
+                else this.gError = data.error || 'Error al cargar Google.';
+            } catch (e) { this.gError = e.message; }
+            this.gLoading = false;
+        },
+
+        fmtNum(n) {
+            if (!n && n !== 0) return '—';
+            return parseInt(n).toLocaleString('es-ES');
+        },
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleDateString('es-ES', {day:'numeric',month:'short'});
+        },
+
+        async readResponse(response) {
+            const data = await response.json().catch(() => ({error: 'Respuesta del servidor no válida.'}));
+            if (!response.ok || data.ok !== true) {
+                throw new Error(typeof data.error === 'string' ? data.error : 'No se pudo completar la operación.');
+            }
+            return data;
+        },
+
+        async saveObservation(platform) {
+            const observation_id = this.observations[platform];
+            if (!observation_id) throw new Error('Primero consulta los datos de esta plataforma.');
+            return this.readResponse(await fetch(`/memory/carolina/api/intel/sync/${platform}`, {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'X-Carolina-Intent': 'save-memory'},
+                body: JSON.stringify({observation_id}),
+            }));
+        },
+
+        async syncOne(platform) {
+            this.syncing = true;
+            const existing = this.syncResults.filter(r => r.platform !== platform);
+            try {
+                const data = await this.saveObservation(platform);
+                this.syncResults = [...existing, {
+                    platform,
+                    ok: data.ok && data.stored,
+                    name: data.name || '',
+                    error: data.error || '',
+                }];
+            } catch (e) {
+                this.syncResults = [...existing, { platform, ok: false, error: e.message }];
+            }
+            this.syncing = false;
+        },
+
+        async syncAll() {
+            this.syncing = true;
+            this.syncResults = [];
+            const platforms = Object.keys(this.observations);
+            if (!platforms.length) {
+                this.syncResults = [{platform: 'memoria', ok: false, error: 'Primero consulta y verifica los datos de una plataforma.'}];
+            }
+            for (const platform of platforms) {
+                try {
+                    const data = await this.saveObservation(platform);
+                    this.syncResults.push({
+                        platform,
+                        ok: data.ok && data.stored,
+                        name: data.name || '',
+                        error: data.error || '',
+                    });
+                } catch (e) {
+                    this.syncResults.push({ platform, ok: false, error: e.message });
+                }
+            }
+            this.syncing = false;
+        },
+    };
+}
+</script>
+{% endblock %}

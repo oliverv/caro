@@ -1,0 +1,195 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Contenido · Mis Memorias{% endblock %}
+{% block content %}
+<div x-data="contenidoPage" x-init="init()">
+    <div class="page-head">
+        <div class="eyebrow" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Estudio Carolina</span>
+            <button class="btn btn-primary" @click="showForm = !showForm" style="font-size:.85rem;padding:.5rem 1rem">
+                <span x-show="!showForm">➕ Nuevo contenido</span>
+                <span x-show="showForm">✕ Cancelar</span>
+            </button>
+        </div>
+        <h1>Contenido</h1>
+        <p class="page-sub">Gestión de piezas de contenido, pilares y guiones.</p>
+    </div>
+
+    <!-- Create form -->
+    <div x-show="showForm" class="card" style="border-left:4px solid var(--gold);margin-bottom:1.4rem">
+        <h3 style="margin-bottom:1rem">Nuevo contenido</h3>
+        <form @submit.prevent="create()" style="display:flex;flex-direction:column;gap:1rem">
+            <div class="form-group">
+                <label class="form-label" for="title">Título</label>
+                <input class="form-input" id="title" x-model="form.title" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem">
+                <div class="form-group">
+                    <label class="form-label" for="pillar">Pilar</label>
+                    <select class="form-select" id="pillar" x-model="form.pillar" required>
+                        <option value="Movimiento">Movimiento</option>
+                        <option value="Vitalidad">Vitalidad</option>
+                        <option value="Belleza">Belleza</option>
+                        <option value="Inspiración">Inspiración</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="format">Formato</label>
+                    <select class="form-select" id="format" x-model="form.format" required>
+                        <option value="Reel">Reel</option>
+                        <option value="Carrusel">Carrusel</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Post">Post</option>
+                        <option value="Video largo">Video largo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="status">Estado</label>
+                    <select class="form-select" id="status" x-model="form.status" required>
+                        <option value="Idea">Idea</option>
+                        <option value="En proceso">En proceso</option>
+                        <option value="Revisión">Revisión</option>
+                        <option value="Aprobado">Aprobado</option>
+                        <option value="Publicado">Publicado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="hook">Hook (opcional)</label>
+                <textarea class="form-input" id="hook" x-model="form.hook_text" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="script">Guión / Script (opcional)</label>
+                <textarea class="form-input" id="script" x-model="form.script_body" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cta">Call to Action (opcional)</label>
+                <input class="form-input" id="cta" x-model="form.cta">
+            </div>
+            <button class="btn btn-primary" type="submit" :disabled="creating">
+                <span x-show="!creating">Crear contenido</span>
+                <span x-show="creating">Creando…</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="loading" x-show="loading">Cargando…</div>
+
+    <!-- Content list -->
+    <div x-show="!loading && items.length > 0" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.1rem">
+        <template x-for="item in items" :key="item.id">
+            <div class="card hoverable" style="cursor:default">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.7rem">
+                    <span class="pillar-badge" :style="'background:'+pillarColor(item.pillar)+'18;color:'+pillarColor(item.pillar)" x-text="item.pillar"></span>
+                    <span class="format-badge" x-text="item.format"></span>
+                </div>
+                <h3 style="font-size:1.05rem;margin-bottom:.5rem;line-height:1.3" x-text="item.title"></h3>
+                <p style="font-size:.82rem;color:var(--ink-soft);line-height:1.5;margin-bottom:.8rem" x-text="(item.hook_text || item.script_body || 'Sin descripción').slice(0,100)"></p>
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                    <span class="status-pill" :class="'status-' + item.status.toLowerCase().replace(' ','-')" x-text="item.status"></span>
+                    <span style="font-size:.7rem;color:var(--ink-faint)" x-text="fmtDate(item.created_at)"></span>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" x-show="!loading && items.length === 0 && !showForm">
+        <div class="icon">📝</div>
+        <div>Sin contenido aún</div>
+        <p style="font-size:.85rem;color:var(--ink-faint);margin-top:.5rem">Crea tu primera pieza de contenido usando el botón de arriba.</p>
+    </div>
+
+</div>
+
+<style>
+.pillar-badge {
+    font-size:.7rem; font-weight:700; padding:.25rem .7rem; border-radius:999px;
+}
+.format-badge {
+    font-size:.7rem; color:var(--ink-faint); background:var(--cream); padding:.25rem .7rem; border-radius:999px; border:1px solid var(--gold-line);
+}
+.status-pill {
+    font-size:.72rem; font-weight:700; padding:.22rem .65rem; border-radius:999px;
+}
+.status-idea { background:#C7A46B18; color:#C7A46B; }
+.status-en-proceso { background:#5B7FBF18; color:#5B7FBF; }
+.status-revisión { background:#D47B4A18; color:#D47B4A; }
+.status-aprobado { background:#5B9B6B18; color:#5B9B6B; }
+.status-publicado { background:#B9004018; color:#B90040; }
+</style>
+
+<script>
+function contenidoPage() {
+    return {
+        items: [],
+        loading: true,
+        showForm: false,
+        creating: false,
+        form: {
+            title: '',
+            pillar: 'Movimiento',
+            format: 'Reel',
+            status: 'Idea',
+            hook_text: '',
+            script_body: '',
+            cta: ''
+        },
+
+        async init() {
+            await this.load();
+        },
+
+        async load() {
+            this.loading = true;
+            const r = await fetch('/api/dashboard/content');
+            if (r.ok) {
+                const data = await r.json();
+                this.items = data.items || [];
+            }
+            this.loading = false;
+        },
+
+        async create() {
+            this.creating = true;
+            const r = await fetch('/api/dashboard/content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.form)
+            });
+            if (r.ok) {
+                const data = await r.json();
+                this.items.push(data.item);
+                this.showForm = false;
+                // Reset form
+                this.form = {
+                    title: '',
+                    pillar: 'Movimiento',
+                    format: 'Reel',
+                    status: 'Idea',
+                    hook_text: '',
+                    script_body: '',
+                    cta: ''
+                };
+            }
+            this.creating = false;
+        },
+
+        pillarColor(pillar) {
+            const colors = {
+                'Movimiento': '#B90040',
+                'Vitalidad': '#5B9B6B',
+                'Belleza': '#D47B4A',
+                'Inspiración': '#5B7FBF'
+            };
+            return colors[pillar] || '#C7A46B';
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleDateString('es-ES', { day:'numeric', month:'short' });
+        }
+    };
+}
+</script>
+{% endblock %}

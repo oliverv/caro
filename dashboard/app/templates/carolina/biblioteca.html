@@ -1,0 +1,145 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Biblioteca · Mis Memorias{% endblock %}
+{% block content %}
+<div x-data="bibliotecaPage" x-init="init()">
+    <div class="page-head">
+        <div class="eyebrow" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Estudio Carolina</span>
+        </div>
+        <h1>Biblioteca de Medios</h1>
+        <p class="page-sub">Recursos gráficos, vídeos y documentos adjuntos.</p>
+    </div>
+
+    <!-- Brand assets (static — always visible) -->
+    <div class="card" style="margin-bottom:1.4rem">
+        <h3 style="margin-bottom:1rem">Recursos de marca · Brand assets</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:1rem">
+            <template x-for="asset in brandAssets" :key="asset.path">
+                <div class="media-card">
+                    <div class="media-thumb" x-show="asset.type === 'image'">
+                        <img :src="asset.path" :alt="asset.name" style="width:100%;height:100%;object-fit:cover;border-radius:8px">
+                    </div>
+                    <div class="media-thumb media-icon-thumb" x-show="asset.type !== 'image'">
+                        <span x-text="asset.icon" style="font-size:2rem"></span>
+                    </div>
+                    <div class="media-info">
+                        <div class="media-name" x-text="asset.name"></div>
+                        <div class="media-meta" x-text="asset.type.toUpperCase()"></div>
+                        <a :href="asset.path" target="_blank" class="btn btn-ghost" style="font-size:.72rem;padding:.25rem .6rem;margin-top:.4rem">Ver</a>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Memlord attachments -->
+    <div class="card">
+        <h3 style="margin-bottom:.5rem">Adjuntos de memorias</h3>
+        <p style="font-size:.82rem;color:var(--ink-faint);margin-bottom:1rem">Archivos adjuntos a tus memorias en Memlord.</p>
+
+        <div class="loading" x-show="loadingAttachments">Cargando adjuntos…</div>
+
+        <div x-show="!loadingAttachments && attachments.length === 0" style="color:var(--ink-faint);font-size:.88rem">
+            No hay documentos adjuntos en las memorias del proyecto.
+        </div>
+
+        <div x-show="!loadingAttachments && attachments.length > 0"
+             style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem">
+            <template x-for="att in attachments" :key="att.id + '-' + att.memory_id">
+                <div class="media-card">
+                    <div class="media-thumb media-icon-thumb">
+                        <span style="font-size:2rem" x-text="att.content_type?.startsWith('image') ? '🖼️' : att.content_type === 'application/pdf' ? '📄' : '📎'"></span>
+                    </div>
+                    <div class="media-info">
+                        <div class="media-name" x-text="att.filename"></div>
+                        <div class="media-meta" x-text="formatBytes(att.size_bytes)"></div>
+                        <a :href="att.download_url" target="_blank" class="btn btn-ghost" style="font-size:.72rem;padding:.25rem .6rem;margin-top:.4rem">Descargar</a>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>
+
+<style>
+.media-card {
+    display:flex;flex-direction:column;gap:.5rem;
+}
+.media-thumb {
+    width:100%;height:120px;border-radius:10px;overflow:hidden;
+    background:var(--cream);border:1px solid var(--gold-line);
+}
+.media-icon-thumb {
+    display:flex;align-items:center;justify-content:center;
+}
+.media-info { padding:0 .2rem; }
+.media-name {
+    font-size:.82rem;font-weight:600;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.media-meta {
+    font-size:.72rem;color:var(--ink-faint);margin-top:.1rem;
+}
+</style>
+
+<script>
+function bibliotecaPage() {
+    return {
+        brandAssets: [
+            { name: 'Logo Carolina Barcellona', path: '/caro_assets/Logo-C_barcellona_bicolor_2.png', type: 'image', icon: '🖼️' },
+            { name: 'Carolina Hero', path: '/caro_assets/carolina-hero.jpg', type: 'image', icon: '🖼️' },
+            { name: 'Carolina Movement', path: '/caro_assets/carolina-movement.jpg', type: 'image', icon: '🖼️' },
+            { name: 'Carolina Portrait', path: '/caro_assets/carolina-portrait.jpg', type: 'image', icon: '🖼️' },
+            { name: 'Carolina Vitality', path: '/caro_assets/carolina-vitality.jpg', type: 'image', icon: '🖼️' },
+            { name: 'Video demo', path: '/caro_assets/video.mp4', type: 'video', icon: '🎬' },
+        ],
+        attachments: [],
+        loadingAttachments: true,
+
+        async init() {
+            await this.loadAttachments();
+        },
+
+        async loadAttachments() {
+            this.loadingAttachments = true;
+            try {
+                // Get project memories first
+                const memR = await fetch('/memory/carolina/api/memories', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ page: 1, page_size: 100, scope: 'project' })
+                });
+                if (!memR.ok) {
+                    this.loadingAttachments = false;
+                    return;
+                }
+                const memData = await memR.json();
+                const memories = memData.items || [];
+
+                // Fetch attachments for all memories concurrently
+                const results = await Promise.allSettled(
+                    memories.map(m =>
+                        fetch(`/api/attachments/memories/${m.id}/attachments`)
+                            .then(r => r.ok ? r.json() : [])
+                            .then(atts => atts.map(a => ({ ...a, memory_id: m.id })))
+                    )
+                );
+                this.attachments = results
+                    .filter(r => r.status === 'fulfilled')
+                    .flatMap(r => r.value);
+            } catch (e) {
+                // Silently fail — attachments are not critical
+            }
+            this.loadingAttachments = false;
+        },
+
+        formatBytes(b) {
+            if (!b) return '';
+            const u = ['B','KB','MB','GB']; let v = b, i = 0;
+            while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+            return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+        }
+    };
+}
+</script>
+{% endblock %}

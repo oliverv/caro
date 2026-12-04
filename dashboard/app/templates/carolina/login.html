@@ -1,0 +1,101 @@
+{% extends "carolina/base.html" %}
+{% block title %}Entrar · Mis Memorias{% endblock %}
+{% block body %}
+<div class="login-wrap">
+
+    <!-- What's new today panel -->
+    {% if whats_new %}
+    <div class="whats-new-panel">
+        <div class="wn-header">
+            <img src="/caro_assets/Logo-C_barcellona_bicolor_2.png" alt="Carolina" class="wn-logo">
+            <div>
+                <h2 class="wn-title">Novedades de hoy</h2>
+                <p class="wn-sub">What's new today</p>
+            </div>
+        </div>
+        <div class="wn-items">
+            {% for item in whats_new %}
+            <div class="wn-item">
+                <div class="wn-dot" style="background:{{ item.color }}"></div>
+                <div>
+                    <div class="wn-item-title">{{ item.name | replace('-', ' ') | title }}</div>
+                    <div class="wn-item-meta">{{ item.contributor }} · {{ item.time }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="/memory/carolina/memorias" class="btn btn-primary"
+           style="display:block;text-align:center;margin:.6rem 1.4rem 1.4rem;border-radius:999px">
+            Ver memorias →
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Login form -->
+    <form class="login-card" method="post" action="/memory/carolina/login">
+        <img src="/caro_assets/Logo-C_barcellona_bicolor_2.png" alt="Carolina Barcellona">
+        <h1>Mis Memorias</h1>
+        <p class="login-sub">Tu espacio privado de conocimiento · Your private knowledge space.</p>
+
+        {% if error %}
+        <div class="login-error">{{ error }}</div>
+        {% endif %}
+
+        <div class="form-group" style="text-align:left">
+            <label class="form-label" for="email">Correo · Email</label>
+            <input class="form-input" id="email" name="email" type="email" required autofocus
+                   placeholder="tucorreo@ejemplo.com" value="{{ email or '' }}">
+        </div>
+        <div class="form-group" style="text-align:left">
+            <label class="form-label" for="password">Contraseña · Password</label>
+            <input class="form-input" id="password" name="password" type="password" required
+                   placeholder="••••••••">
+        </div>
+
+        <input type="hidden" name="next" value="{{ next or '/memory/carolina' }}">
+
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:.6rem">Entrar · Sign in</button>
+        <p style="font-size:.72rem;color:var(--ink-faint);margin-top:1.4rem">
+            Acceso restringido · Restricted access
+        </p>
+    </form>
+
+</div>
+
+<style>
+.login-wrap {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.6rem;
+    padding: 1.5rem;
+    background: linear-gradient(170deg, #FFF8F7 0%, #F6F1EA 55%, #F8CFD5 130%);
+}
+
+.whats-new-panel {
+    width: min(360px, 100%);
+    background: var(--cream);
+    border-radius: 24px;
+    border: 1px solid var(--gold-line);
+    overflow: hidden;
+    box-shadow: 0 16px 50px -18px rgba(185,0,64,.18);
+}
+.wn-header {
+    display: flex; align-items: center; gap: .9rem;
+    padding: 1.3rem 1.4rem .8rem;
+    border-bottom: 1px solid var(--gold-line);
+}
+.wn-logo { width: 60px; height: auto; }
+.wn-title { font-family: var(--font-head); font-size: 1.1rem; color: var(--ink); font-weight: 600; margin: 0 0 .15rem; }
+.wn-sub { font-size: .72rem; color: var(--ink-faint); margin: 0; }
+
+.wn-items { padding: .9rem 1.4rem; display: flex; flex-direction: column; gap: .65rem; }
+.wn-item { display: flex; align-items: flex-start; gap: .65rem; }
+.wn-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; margin-top: .35rem; }
+.wn-item-title { font-size: .86rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.wn-item-meta { font-size: .7rem; color: var(--ink-faint); margin-top: .1rem; }
+</style>
+{% endblock %}

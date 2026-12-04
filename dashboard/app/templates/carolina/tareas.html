@@ -1,0 +1,177 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Tareas · Mis Memorias{% endblock %}
+{% block content %}
+<div x-data="tareasPage" x-init="init()">
+
+    <div class="page-head">
+        <div class="eyebrow">Gestión · Task management</div>
+        <h1>Tareas <span style="font-size:.52em;font-weight:400;color:var(--ink-soft)">/ To-dos</span></h1>
+        <p class="page-sub">Pendientes, en curso y completadas para el proyecto y para ti.</p>
+    </div>
+
+    <!-- Add task -->
+    <div class="card" style="margin-bottom:1.6rem;padding:1.2rem 1.4rem">
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:1;min-width:200px">
+                <input class="form-input" x-model="newTask" placeholder="Nueva tarea · New task…"
+                       @keydown.enter="addTask()" style="border-radius:999px">
+            </div>
+            <select class="form-select" x-model="newPriority" style="width:auto;padding:.82rem .9rem;font-size:.82rem;border-radius:999px">
+                <option value="high">🔴 Alta · High</option>
+                <option value="med" selected>🟡 Media · Med</option>
+                <option value="low">🟢 Baja · Low</option>
+            </select>
+            <select class="form-select" x-model="newWs" style="width:auto;padding:.82rem .9rem;font-size:.82rem;border-radius:999px">
+                <option value="project">👥 Proyecto</option>
+                <option value="personal">🔒 Personal</option>
+            </select>
+            <button class="btn btn-primary" @click="addTask()" :disabled="!newTask.trim()||busy"
+                    style="border-radius:999px;padding:.82rem 1.4rem">+ Añadir</button>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="contrib-tabs" style="margin-bottom:1.3rem">
+        <button class="contrib-tab" :class="{ active: filter === 'all' }" @click="filter='all'">Todas · All <span class="tab-count" x-text="tasks.length"></span></button>
+        <button class="contrib-tab" :class="{ active: filter === 'pending' }" @click="filter='pending'">Pendientes <span class="tab-count" x-text="tasks.filter(t=>!t.done).length"></span></button>
+        <button class="contrib-tab" :class="{ active: filter === 'done' }" @click="filter='done'">Completadas <span class="tab-count" x-text="tasks.filter(t=>t.done).length"></span></button>
+    </div>
+
+    <div class="loading" x-show="loading">Cargando tareas…</div>
+
+    <div style="display:flex;flex-direction:column;gap:.6rem">
+        <template x-for="t in filtered" :key="t.id">
+            <div class="todo-item" :class="{ done: t.done }">
+                <div class="todo-check" :class="{ checked: t.done }" @click="toggleDone(t)"></div>
+                <div style="flex:1;min-width:0">
+                    <div class="todo-text" x-text="t.title"></div>
+                    <div class="todo-meta">
+                        <span class="contrib-pill"
+                              :style="'background:'+contribColor(t.user_id)+'18;color:'+contribColor(t.user_id)"
+                              x-text="t.contributor"></span>
+                        <span style="margin-left:.4rem" x-text="t.date"></span>
+                    </div>
+                </div>
+                <span class="todo-priority" :class="'priority-' + t.priority"
+                      x-text="{ high:'Alta', med:'Media', low:'Baja' }[t.priority] || t.priority"></span>
+            </div>
+        </template>
+    </div>
+
+    <div class="empty-state" x-show="!loading && filtered.length === 0">
+        <div class="icon">✓</div>
+        <div x-show="filter === 'done'">Sin completadas todavía.</div>
+        <div x-show="filter !== 'done'">¡Todo al día! · All caught up!</div>
+    </div>
+
+    <div class="toast success" x-show="saved" x-transition>Tarea guardada ✦</div>
+</div>
+
+<script>
+/*
+  Tasks are stored as `instruction` memories with metadata:
+  { task: true, done: false, priority: 'med' }
+  This keeps them queryable from MCP too.
+*/
+function tareasPage() {
+    return {
+        tasks: [],
+        filter: 'pending',
+        newTask: '', newPriority: 'med', newWs: 'project',
+        loading: true, busy: false, saved: false,
+        COLORS: ['#B90040','#C7A46B','#5B7FBF'],
+
+        get filtered() {
+            if (this.filter === 'pending') return this.tasks.filter(t => !t.done);
+            if (this.filter === 'done') return this.tasks.filter(t => t.done);
+            return this.tasks;
+        },
+
+        async init() { await this.load(); },
+
+        async load() {
+            this.loading = true;
+            const r = await fetch('/memory/carolina/api/memories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ page:1, page_size:100, scope:'project', memory_type:'instruction' }),
+            });
+            if (r.ok) {
+                const data = await r.json();
+                this.tasks = data.items
+                    .filter(m => {
+                        try {
+                            const meta = JSON.parse(m.metadata || '{}');
+                            return meta.task === true || (m.name||'').startsWith('tarea-');
+                        } catch (e) {
+                            return (m.name||'').startsWith('tarea-');
+                        }
+                    })
+                    .map(m => {
+                        let meta = {};
+                        try { meta = JSON.parse(m.metadata || '{}'); } catch(e) {}
+                        return {
+                            id: m.id,
+                            title: meta.task_title || m.name.replace(/^tarea-/,'').replace(/-/g,' '),
+                            done: meta.done === true,
+                            priority: meta.priority || 'med',
+                            user_id: m.created_by,
+                            contributor: m.created_by,
+                            date: this.fmtDate(m.created_at),
+                            ws: m.workspace_id,
+                        };
+                    });
+            }
+            this.loading = false;
+        },
+
+        async addTask() {
+            if (!this.newTask.trim()) return;
+            this.busy = true;
+            const slug = 'tarea-' + this.newTask.trim().toLowerCase()
+                .normalize('NFD').replace(/\p{Diacritic}/gu,'')
+                .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55);
+            const wsId = this.newWs === 'personal' ? {{ personal_workspace_id or workspace_id }} : {{ workspace_id }};
+            const r = await fetch('/api/memories/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: slug,
+                    content: this.newTask,
+                    memory_type: 'instruction',
+                    workspace_id: wsId,
+                    tags: ['tarea'],
+                    metadata: { task:true, task_title:this.newTask, done:false, priority:this.newPriority },
+                }),
+            });
+            if (r.ok) {
+                this.newTask = '';
+                this.saved = true;
+                setTimeout(() => this.saved = false, 2000);
+                await this.load();
+            }
+            this.busy = false;
+        },
+
+        async toggleDone(task) {
+            task.done = !task.done;
+            await fetch('/api/memories/{{ workspace_id }}/' + task.id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ metadata: { task:true, task_title:task.title, done:task.done, priority:task.priority } }),
+            });
+        },
+
+        contribColor(uid) {
+            return this.COLORS[Math.abs(uid||0) % this.COLORS.length];
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso.replace(' ','T'));
+            return isNaN(d) ? '' : d.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+        },
+    };
+}
+</script>
+{% endblock %}

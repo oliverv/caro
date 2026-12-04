@@ -1,0 +1,153 @@
+{% extends "carolina/shell.html" %}
+{% block title %}Notas · Mis Memorias{% endblock %}
+{% block content %}
+<div x-data="notasPage" x-init="init()">
+
+    <div class="page-head">
+        <div class="eyebrow">Notas rápidas · Quick notes</div>
+        <h1>Notas <span style="font-size:.52em;font-weight:400;color:var(--ink-soft)">/ Notes</span></h1>
+        <p class="page-sub">Ideas, reflexiones y apuntes rápidos guardados como memorias.</p>
+    </div>
+
+    <!-- New note inline -->
+    <div class="card" style="margin-bottom:1.6rem;padding:1.3rem 1.5rem" x-show="!editId">
+        <input class="form-input" x-model="draftTitle" placeholder="Título de la nota · Note title"
+               style="margin-bottom:.7rem" @keydown.enter="draftContent.length > 2 && saveNote()">
+        <textarea class="form-textarea" x-model="draftContent" rows="3"
+                  placeholder="Escribe tu nota aquí… · Write your note here…"
+                  style="min-height:80px"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:.8rem">
+            <select class="form-select" x-model="draftWs" style="width:auto;padding:.6rem .9rem;font-size:.82rem">
+                <option value="project">👥 Proyecto</option>
+                <option value="personal">🔒 Personal</option>
+            </select>
+            <button class="btn btn-primary" @click="saveNote()" :disabled="!draftContent.trim() || busy"
+                    style="padding:.7rem 1.4rem">
+                <span x-show="!busy">+ Guardar nota</span>
+                <span x-show="busy">…</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit modal -->
+    <div class="card" style="margin-bottom:1.6rem;padding:1.3rem 1.5rem" x-show="editId">
+        <div class="eyebrow" style="margin-bottom:.6rem">Editando · Editing</div>
+        <input class="form-input" x-model="editTitle" style="margin-bottom:.7rem">
+        <textarea class="form-textarea" x-model="editContent" rows="5" style="min-height:100px"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:.6rem;margin-top:.8rem">
+            <button class="btn btn-ghost" @click="cancelEdit()">Cancelar</button>
+            <button class="btn btn-primary" @click="updateNote()" :disabled="busy" style="padding:.7rem 1.4rem">
+                <span x-show="!busy">Actualizar · Update</span>
+                <span x-show="busy">…</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="loading" x-show="loading">Cargando notas…</div>
+
+    <div class="notes-grid">
+        <template x-for="n in notes" :key="n.id">
+            <div class="card note-card hoverable" :style="'border-top:3px solid '+contribColor(n.created_by_user_id)">
+                <div class="note-title" x-text="n.name"></div>
+                <div class="note-body" x-text="n.content"></div>
+                <div class="note-foot">
+                    <span class="contrib-pill"
+                          :style="'background:'+contribColor(n.created_by_user_id)+'18;color:'+contribColor(n.created_by_user_id)"
+                          x-text="n.created_by_display_name||'—'"></span>
+                    <span x-text="fmtDate(n.created_at)"></span>
+                    <div style="margin-left:auto;display:flex;gap:.4rem">
+                        <button class="btn btn-ghost" style="padding:.4rem .8rem;font-size:.75rem"
+                                @click="startEdit(n)">✎</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div class="empty-state" x-show="!loading && notes.length === 0">
+        <div class="icon">✎</div>
+        <div>Sin notas todavía · No notes yet.</div>
+    </div>
+
+    <div class="toast success" x-show="saved" x-transition>Nota guardada ✦</div>
+    <div class="toast error" x-show="errorMsg" x-transition x-text="errorMsg"></div>
+</div>
+
+<script>
+function notasPage() {
+    return {
+        notes: [], loading: true,
+        draftTitle: '', draftContent: '', draftWs: 'project',
+        editId: null, editTitle: '', editContent: '',
+        busy: false, saved: false, errorMsg: '',
+        COLORS: ['#B90040','#C7A46B','#5B7FBF'],
+
+        async init() { await this.load(); },
+
+        async load() {
+            this.loading = true;
+            const r = await fetch('/memory/carolina/api/memories', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ page:1, page_size:50, scope: 'project', memory_type:'insight' }),
+            });
+            if (r.ok) {
+                const data = await r.json();
+                this.notes = data.items;
+            }
+            this.loading = false;
+        },
+
+        async saveNote() {
+            if (!this.draftContent.trim()) return;
+            this.busy = true;
+            const title = this.draftTitle.trim() ||
+                this.draftContent.trim().split(/\s+/).slice(0,6).join('-').toLowerCase()
+                    .normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9-]/g,'').replace(/-+/g,'-').replace(/^-+|-+$/g,'');
+            const wsId = this.draftWs === 'personal' ? {{ personal_workspace_id or workspace_id }} : {{ workspace_id }};
+            const r = await fetch('/api/memories/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name:title, content:this.draftContent, memory_type:'insight', workspace_id:wsId, tags:['nota'], metadata:null }),
+            });
+            if (r.ok) {
+                this.draftTitle = ''; this.draftContent = '';
+                this.saved = true;
+                setTimeout(() => this.saved = false, 2500);
+                await this.load();
+            } else {
+                const e = await r.json().catch(()=>({}));
+                this.errorMsg = e.detail || 'Error al guardar.';
+                setTimeout(() => this.errorMsg = '', 3500);
+            }
+            this.busy = false;
+        },
+
+        startEdit(n) { this.editId = n.id; this.editTitle = n.name; this.editContent = n.content; },
+        cancelEdit() { this.editId = null; },
+
+        async updateNote() {
+            this.busy = true;
+            const r = await fetch('/api/memories/{{ workspace_id }}/' + this.editId, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name:this.editTitle, content:this.editContent }),
+            });
+            if (r.ok) { this.cancelEdit(); await this.load(); }
+            this.busy = false;
+        },
+
+        contribColor(uid) {
+            const idx = this.notes.findIndex(n => n.created_by_user_id === uid);
+            return this.COLORS[Math.abs(uid||0) % this.COLORS.length];
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso.replace(' ','T'));
+            return isNaN(d) ? '' : d.toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+        },
+    };
+}
+</script>
+{% endblock %}
