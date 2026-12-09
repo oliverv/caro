@@ -96,6 +96,17 @@ function carolinaAI() {
         conversationId: null,
         msgCounter: 0,
 
+        // Voice state
+        voiceAvailable: false,
+        voiceActive: false,
+        voiceConnecting: false,
+        voiceWs: null,
+        voiceToken: null,
+        audioContext: null,
+        outputContext: null,
+        _nextPlayTime: 0,
+        mediaStream: null,
+
         async init() {
             try {
                 const r = await fetch('/api/assistant/status');
@@ -108,6 +119,115 @@ function carolinaAI() {
                 if (saved) this.messages = JSON.parse(saved);
                 this.conversationId = sessionStorage.getItem('cai_conv') || null;
             } catch {}
+            // Check voice availability
+            try {
+                const vr = await fetch('/api/voice/health');
+                const vd = await vr.json();
+                this.voiceAvailable = vd.ok;
+                this.voiceToken = vd.token || '';
+            } catch { this.voiceAvailable = false; }
+        },
+
+        async toggleVoice() {
+            if (this.voiceActive) {
+                await this.stopVoice();
+            } else {
+                await this.startVoice();
+            }
+        },
+
+        async startVoice() {
+            if (this.voiceActive || this.voiceConnecting) return;
+            this.voiceConnecting = true;
+            try {
+                this.mediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: { echoCancellation: true, noiseSuppression: true, sampleRate: 48000 }
+                });
+                const wsUrl = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/voice/ws`;
+                this.voiceWs = new WebSocket(wsUrl);
+
+                this.voiceWs.onopen = async () => {
+                    this.voiceWs.send(JSON.stringify({
+                        type: 'Start',
+                        token: this.voiceToken,
+                        language: 'es',
+                        voice: 'aura-2-celeste-es'
+                    }));
+                    this.audioContext = new AudioContext({ sampleRate: 48000 });
+                    const source = this.audioContext.createMediaStreamSource(this.mediaStream);
+                    const processor = this.audioContext.createScriptProcessor(4096, 1, 1);
+                    processor.onaudioprocess = (e) => {
+                        if (this.voiceActive && this.voiceWs && this.voiceWs.readyState === WebSocket.OPEN) {
+                            const inputData = e.inputBuffer.getChannelData(0);
+                            const pcmData = new Int16Array(inputData.length);
+                            for (let i = 0; i < inputData.length; i++) {
+                                const s = Math.max(-1, Math.min(1, inputData[i]));
+                                pcmData[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                            }
+                            this.voiceWs.send(pcmData.buffer);
+                        }
+                    };
+                    source.connect(processor);
+                    processor.connect(this.audioContext.destination);
+                    this.voiceConnecting = false;
+                    this.voiceActive = true;
+                    // Open the chat panel so transcript appears
+                    if (!this.open) this.open = true;
+                };
+
+                this.voiceWs.onmessage = (event) => {
+                    if (event.data instanceof ArrayBuffer) {
+                        this.playVoiceAudio(event.data);
+                    } else {
+                        try {
+                            const msg = JSON.parse(event.data);
+                            if (msg.type === 'ConversationText' && msg.content) {
+                                this.messages.push({ id: ++this.msgCounter, role: msg.role || 'assistant', content: msg.content, html: this.renderMarkdown(msg.content) });
+                                this.$nextTick(() => this.scrollToBottom());
+                            } else if (msg.type === 'RelayError') {
+                                this.stopVoice();
+                            }
+                        } catch {}
+                    }
+                };
+
+                this.voiceWs.onerror = () => { this.stopVoice(); };
+                this.voiceWs.onclose  = () => { this.voiceActive = false; this.voiceConnecting = false; };
+
+            } catch (err) {
+                this.voiceConnecting = false;
+                this.voiceActive = false;
+            }
+        },
+
+        async stopVoice() {
+            this.voiceActive = false;
+            this.voiceConnecting = false;
+            if (this.voiceWs) { this.voiceWs.close(); this.voiceWs = null; }
+            if (this.mediaStream) { this.mediaStream.getTracks().forEach(t => t.stop()); this.mediaStream = null; }
+            if (this.audioContext) { this.audioContext.close(); this.audioContext = null; }
+            if (this.outputContext) { this.outputContext.close(); this.outputContext = null; }
+            this._nextPlayTime = 0;
+        },
+
+        async playVoiceAudio(pcmData) {
+            if (!this.outputContext || this.outputContext.state === 'closed') {
+                this.outputContext = new AudioContext({ sampleRate: 24000 });
+            }
+            if (this.outputContext.state === 'suspended') await this.outputContext.resume();
+            const int16 = new Int16Array(pcmData);
+            const float32 = new Float32Array(int16.length);
+            for (let i = 0; i < int16.length; i++) {
+                float32[i] = int16[i] / (int16[i] < 0 ? 0x8000 : 0x7FFF);
+            }
+            const buffer = this.outputContext.createBuffer(1, float32.length, 24000);
+            buffer.getChannelData(0).set(float32);
+            const source = this.outputContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(this.outputContext.destination);
+            const startAt = Math.max(this.outputContext.currentTime, this._nextPlayTime || 0);
+            source.start(startAt);
+            this._nextPlayTime = startAt + buffer.duration;
         },
 
         toggle() {

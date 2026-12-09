@@ -1,72 +1,67 @@
 {% extends "carolina/shell.html" %}
-{% block title %}Grafo de conocimiento · Mis Memorias{% endblock %}
+{% block title %}{{ tr("Grafo de conocimiento") }} · {{ tr("Mis Memorias") }}{% endblock %}
 {% block content %}
 
-<div x-data="grafoPage" x-init="init()" class="grafo-container" :class="{ 'fullscreen': fullscreen }">
+<div x-data="grafoPage" @keydown.escape.window="fullscreen=false; $nextTick(() => fitGraph())" class="grafo-container" :class="{ 'fullscreen': fullscreen }">
 
     <div class="page-head">
         <div class="eyebrow" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>Visualización · Knowledge graph</span>
+            <span>{{ tr("Visualización · Knowledge graph") }}</span>
             <!-- Workspace tabs -->
             <div class="ws-toggle" style="margin: 0">
                 <div class="ws-toggle-btns">
                     <button type="button" class="ws-btn" :class="{ active: filters.scope === 'project' }" @click="filters.scope='project'; loadGraph()">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        Proyecto
+                        {{ tr("Proyecto") }}
                     </button>
                     <button type="button" class="ws-btn" :class="{ active: filters.scope === 'personal' }" @click="filters.scope='personal'; loadGraph()" x-show="personalWsId !== null">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Personal
+                        {{ tr("Personal") }}
                     </button>
                 </div>
             </div>
         </div>
-        <h1>Grafo de conocimiento</h1>
-        <p class="page-sub"><span x-text="stats.nodes || 0"></span> nodos · <span x-text="stats.edges || 0"></span> conexiones</p>
+        <h1>{{ tr("Grafo de conocimiento") }}</h1>
+        <p class="page-sub"><span x-text="stats.nodes || 0"></span> {{ tr("nodos ·") }} <span x-text="stats.edges || 0"></span> {{ tr("conexiones") }}</p>
     </div>
 
-    <!-- Toolbar -->
-    <div class="grafo-toolbar card" style="padding: 1rem 1.4rem;">
-        <div class="toolbar-row" style="justify-content: space-between;">
-            <div style="display:flex; gap:.8rem; align-items:center;">
-                <input type="text" class="form-input" placeholder="Buscar nodo..." x-model="searchQuery" @input="highlightSearch()" style="width:260px; border-radius:999px;">
-                <div class="ws-toggle" style="margin:0; margin-right:auto">
-                    <div class="ws-toggle-btns">
-                        <button class="ws-btn" :class="{active: preset === 'general'}" @click="setPreset('general')">General</button>
-                        <button class="ws-btn" :class="{active: preset === 'temas'}" @click="setPreset('temas')">Temas</button>
-                        <button class="ws-btn" :class="{active: preset === 'personas'}" @click="setPreset('personas')">Personas</button>
-                        <button class="ws-btn" :class="{active: preset === 'documentos'}" @click="setPreset('documentos')">Documentos</button>
-                        <button class="ws-btn" :class="{active: preset === 'conexiones'}" @click="setPreset('conexiones')">Conexiones</button>
-                    </div>
-                </div>
-            </div>
-            <div style="display:flex; gap:.6rem;">
-                <button class="btn btn-ghost" @click="cy && cy.zoom(cy.zoom() * 1.2)" style="border-radius:999px; padding:.4rem .8rem;" title="Acercar">＋</button>
-                <button class="btn btn-ghost" @click="cy && cy.zoom(cy.zoom() * 0.8)" style="border-radius:999px; padding:.4rem .8rem;" title="Alejar">－</button>
-                <button class="btn btn-ghost" @click="fitGraph()" style="border-radius:999px;">Ajustar</button>
-                <button class="btn btn-ghost" @click="toggleFullscreen()" x-text="fullscreen ? 'Salir' : 'Pantalla completa'" style="border-radius:999px;"></button>
-            </div>
+    <div class="grafo-toolbar card">
+        <div class="toolbar-row">
+            <input class="form-input graph-search" placeholder="{{ tr('Buscar nodo...') }}" aria-label="{{ tr('Buscar nodo...') }}" x-model="searchQuery" @input.debounce.150ms="highlightSearch()">
+            <select class="form-select graph-preset" aria-label="{{ tr('Visualización') }}" x-model="preset" @change="setPreset(preset)">
+                <option value="general">{{ tr("General") }}</option><option value="temas">{{ tr("Temas") }}</option><option value="personas">{{ tr("Personas") }}</option><option value="documentos">{{ tr("Documentos") }}</option><option value="conexiones">{{ tr("Conexiones") }}</option>
+            </select>
+            <button class="btn btn-ghost" @click="zoomGraph(1.2)" aria-label="{{ tr('Acercar') }}">＋</button>
+            <button class="btn btn-ghost" @click="zoomGraph(0.8)" aria-label="{{ tr('Alejar') }}">−</button>
+            <button class="btn btn-ghost" @click="fitGraph()">{{ tr("Ajustar") }}</button>
+            <button class="btn btn-ghost" @click="toggleFullscreen()" x-text="fullscreen ? ct('Salir') : ct('Pantalla completa')"></button>
         </div>
     </div>
-
+    <div class="portal-error" role="alert" x-show="error" x-cloak><span x-text="error"></span> <button class="btn btn-ghost" @click="loadGraph()">{{ tr("Reintentar") }}</button></div>
+    <div class="portal-error" role="status" x-show="graphDiagnostics?.issue_count" x-cloak>
+        <span>{{ tr("Se detectaron incidencias en los datos del grafo.") }}</span>
+        <span x-text="graphDiagnostics?.issue_count || 0"></span>
+        <details><summary>{{ tr("Detalles") }}</summary><pre x-text="JSON.stringify(graphDiagnostics?.issues || {}, null, 2)"></pre></details>
+    </div>
+    <div class="empty-state" x-show="!loading && !error && !stats.nodes" x-cloak>{{ tr("Sin nodos en este espacio.") }}</div>
     <!-- Main Graph Area -->
     <div class="grafo-main">
-        <div class="graph-canvas-wrap card" style="padding:0;overflow:hidden;position:relative">
-            <div class="loading" x-show="loading" style="position:absolute;inset:0;z-index:10;background:rgba(255,255,255,0.8)">Cargando grafo...</div>
-            <div id="cy" style="width:100%;height:100%;min-height: calc(100vh - 12rem)"></div>
+        <div class="graph-canvas-wrap card" style="padding:0;overflow:hidden;position:relative;background:var(--cream)">
+            <div class="loading" x-show="loading" style="position:absolute;inset:0;z-index:10;background:var(--surface);display:grid;place-items:center;opacity:0.9">{{ tr("Cargando grafo...") }}</div>
+            <div id="cy" style="width:100%;height:100%;min-height: calc(100vh - 12rem);background:var(--cream)"></div>
         </div>
 
         <!-- Detail Drawer -->
         <div class="grafo-drawer card" x-show="selectedNode" x-transition>
             <div style="display:flex;justify-content:space-between;align-items:flex-start">
-                <div class="eyebrow" x-text="selectedNodeData?.type === 'document' ? 'Documento' : (selectedNodeData?.memory_type || 'Memoria')"></div>
-                <button class="btn btn-ghost" style="padding:.2rem .5rem" @click="selectedNode = null">✕</button>
+                <div class="eyebrow" x-text="selectedNodeData?.type === 'document' ? 'Documento' : (selectedNodeData?.memory_type || ct('Memoria'))"></div>
+                <button class="btn btn-ghost" style="padding:.2rem .5rem" aria-label="{{ tr('Cerrar') }}" @click="selectedNode = null; clearHighlight()">✕</button>
             </div>
             
             <h2 style="font-size:1.2rem;margin-bottom:.5rem" x-text="selectedNodeData?.label"></h2>
             
             <div class="node-meta" style="font-size:.8rem;color:var(--ink-soft);margin-bottom:1rem">
-                <div x-show="selectedNodeData?.contributor">Por <span x-text="selectedNodeData?.contributor" style="font-weight:600"></span></div>
+                <div x-show="selectedNodeData?.contributor">{{ tr("Por") }} <span x-text="selectedNodeData?.contributor" style="font-weight:600"></span></div>
                 <div x-show="selectedNodeData?.created_at" x-text="selectedNodeData?.created_at"></div>
             </div>
 
@@ -79,12 +74,12 @@
             <div x-show="selectedNodeData?.content" style="font-size:.9rem;color:var(--ink);white-space:pre-wrap;margin-bottom:1.5rem;max-height:300px;overflow-y:auto;padding-right:.5rem" x-text="selectedNodeData?.content"></div>
 
             <div x-show="selectedNodeData?.type === 'memory'">
-                <a :href="'/memory/carolina/memorias/' + selectedNodeData?.id.split(':')[1]" class="btn btn-primary" style="width:100%;text-align:center;margin-bottom:1.5rem" target="_blank">Abrir memoria</a>
-                <button class="btn btn-ghost" style="width:100%;margin-bottom:1.5rem" @click="expandNeighbors()">Expandir vecinos (1 hop)</button>
+                <a :href="'/memory/carolina/memorias/' + selectedNodeData?.id.split(':')[1]" class="btn btn-primary" style="width:100%;text-align:center;margin-bottom:1.5rem" target="_blank">{{ tr("Abrir memoria") }}</a>
+                <button class="btn btn-ghost" style="width:100%;margin-bottom:1.5rem" @click="expandNeighbors()">{{ tr("Expandir vecinos (1 hop)") }}</button>
             </div>
 
             <div x-show="explicitEdges.length > 0" style="margin-bottom:1.5rem">
-                <h3 style="font-size:.9rem;margin-bottom:.5rem;border-bottom:1px solid var(--gold-line);padding-bottom:.3rem">Relaciones explícitas</h3>
+                <h3 style="font-size:.9rem;margin-bottom:.5rem;border-bottom:1px solid var(--gold-line);padding-bottom:.3rem">{{ tr("Relaciones explícitas") }}</h3>
                 <div style="display:flex;flex-direction:column;gap:.4rem">
                     <template x-for="e in explicitEdges" :key="e.id">
                         <div style="font-size:.85rem;color:var(--ink-soft)">
@@ -95,7 +90,7 @@
             </div>
 
             <div x-show="semanticEdges.length > 0">
-                <h3 style="font-size:.9rem;margin-bottom:.5rem;border-bottom:1px solid var(--gold-line);padding-bottom:.3rem">Similitud semántica inferida</h3>
+                <h3 style="font-size:.9rem;margin-bottom:.5rem;border-bottom:1px solid var(--gold-line);padding-bottom:.3rem">{{ tr("Similitud semántica inferida") }}</h3>
                 <div style="display:flex;flex-direction:column;gap:.4rem">
                     <template x-for="e in semanticEdges" :key="e.id">
                         <div style="font-size:.85rem;color:var(--ink-soft);display:flex;justify-content:space-between">
@@ -122,17 +117,25 @@
 
 .grafo-main { display: flex; gap: 1rem; flex: 1; min-height: calc(100vh - 12rem); }
 .graph-canvas-wrap { flex: 1; }
-.grafo-drawer { width: 340px; flex: none; display: flex; flex-direction: column; overflow-y: auto; max-height: calc(100vh - 12rem); }
+.grafo-drawer { width: min(340px, 100%); max-width: 340px; flex: none; display: flex; flex-direction: column; overflow-y: auto; max-height: calc(100vh - 12rem); }
+
+/* Mobile: drawer goes full-width below the graph */
+@media (max-width: 767px) {
+    .grafo-main { flex-direction: column; min-height: auto; }
+    .graph-canvas-wrap { min-height: 55vw; }
+    .grafo-drawer { width: 100%; max-width: 100%; max-height: 60vh; }
+}
 
 /* Custom Cytoscape context menu or tooltip styles can go here if needed */
 </style>
 
 <script>
 function grafoPage() {
+    // Cytoscape objects must stay outside Alpine's reactive proxy.
+    let cy = null, controller = null, observer = null, themeHandler = null;
     return {
-        personalWsId: {{ personal_workspace_id or 'null' }},
-        searchQuery: '',
-        cy: null,
+        personalWsId: {{ personal_workspace_id | tojson }},
+        searchQuery: '', error: '', 
         loading: true,
         fullscreen: false,
         preset: 'general',
@@ -150,6 +153,7 @@ function grafoPage() {
             semantic: true
         },
         stats: { nodes: 0, edges: 0 },
+        graphDiagnostics: null,
         contributors: [],
         tags: [],
         
@@ -159,35 +163,46 @@ function grafoPage() {
         semanticEdges: [],
 
         async init() {
-            const observer = new MutationObserver(() => this.updateTheme());
-            observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            themeHandler = () => this.updateTheme();
+            window.addEventListener('carolina-theme', themeHandler);
+            observer = new ResizeObserver(() => { if (cy) cy.resize(); });
+            observer.observe(this.$el);
+            await this.$nextTick();
             await this.loadGraph();
         },
 
         async loadGraph() {
-            this.loading = true;
-            this.selectedNode = null;
-            if (this.cy) { this.cy.destroy(); this.cy = null; }
+            if (controller) controller.abort();
+            controller = new AbortController();
+            const currentController = controller;
+            this.loading = true; this.error = ""; this.graphDiagnostics = null;
+            this.stats = {nodes:0,edges:0};
+            this.selectedNode = null; this.selectedNodeData = null;
+            if (cy) { cy.destroy(); cy = null; }
             
-            const r = await fetch(`/memory/carolina/api/graph?scope=${this.filters.scope}&include_documents=true&include_kg=true&include_semantic=true&similarity_threshold=0.72`);
-            if (!r.ok) { this.loading = false; return; }
-            const data = await r.json();
-            
-            this.contributors = data.contributors || [];
-            this.tags = data.tags || [];
-            this.stats = { nodes: data.nodes?.length || 0, edges: data.edges?.length || 0 };
-            
-            this.initCytoscape(data.nodes || [], data.edges || []);
-            this.loading = false;
+            try {
+                const r = await fetch(`/memory/carolina/api/graph?scope=${this.filters.scope}&include_documents=true&include_kg=true&include_semantic=true&similarity_threshold=0.72`, {signal: currentController.signal});
+                if (!r.ok || r.redirected) throw new Error(ct('No se pudo cargar el grafo.') + ' (' + r.status + ')');
+                const data = await r.json();
+                if (controller !== currentController) return;
+                this.graphDiagnostics = data.diagnostics || null;
+                
+                this.contributors = data.contributors || [];
+                this.tags = data.tags || [];
+                this.stats = { nodes: data.nodes?.length || 0, edges: data.edges?.length || 0 };
+                
+                if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error(ct('Respuesta de grafo no válida.'));
+                this.initCytoscape(data.nodes, data.edges);
+                this.setPreset(this.preset);
+            } catch (error) {
+                if (controller === currentController && error.name !== "AbortError") this.error = error.message;
+            } finally {
+                if (controller === currentController) this.loading = false;
+            }
         },
         
         initCytoscape(nodes, edges) {
-            const isDark = document.documentElement.classList.contains('dark');
-            const inkColor = isDark ? '#F6F1EA' : '#201415';
-            const goldColor = '#C7A46B';
-            const borderColor = isDark ? '#2c1a1d' : '#ffffff';
-
-            this.cy = cytoscape({
+            cy = cytoscape({
                 container: document.getElementById('cy'),
                 elements: { nodes, edges },
                 style: [
@@ -202,15 +217,15 @@ function grafoPage() {
                                 if (ele.data('type') === 'kg_entity') return '#444';
                                 return tc[type] || '#B90040';
                             },
-                            'color': inkColor,
-                            'font-family': 'var(--font-body)',
-                            'font-size': '10px',
+                            'color': getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),
+                            'font-family': 'Plus Jakarta Sans, sans-serif',
+                            'font-size': '11px',
                             'text-valign': 'bottom',
                             'text-margin-y': 4,
                             'width': 18,
                             'height': 18,
                             'border-width': 1.5,
-                            'border-color': borderColor
+                            'border-color': getComputedStyle(document.documentElement).getPropertyValue('--cream').trim()
                         }
                     },
                     {
@@ -237,7 +252,7 @@ function grafoPage() {
                     {
                         selector: 'node.highlighted',
                         style: {
-                            'border-color': 'var(--gold)',
+                            'border-color': '#C7A46B',
                             'border-width': 3,
                             'width': 24,
                             'height': 24,
@@ -249,8 +264,8 @@ function grafoPage() {
                         selector: 'edge.highlighted',
                         style: {
                             'width': 2.5,
-                            'line-color': 'var(--gold)',
-                            'target-arrow-color': 'var(--gold)',
+                            'line-color': '#C7A46B',
+                            'target-arrow-color': '#C7A46B',
                             'opacity': 1,
                             'z-index': 10
                         }
@@ -266,17 +281,17 @@ function grafoPage() {
                 ],
                 layout: { name: this.layoutName, animate: false },
                 minZoom: 0.1,
-                maxZoom: 3,
+                maxZoom: 2,
                 wheelSensitivity: 0.2
             });
             
-            this.cy.on('tap', 'node', (evt) => {
+            cy.on('tap', 'node', (evt) => {
                 const node = evt.target;
                 this.selectNode(node);
             });
             
-            this.cy.on('tap', (evt) => {
-                if (evt.target === this.cy) {
+            cy.on('tap', (evt) => {
+                if (evt.target === cy) {
                     this.clearHighlight();
                     this.selectedNode = null;
                 }
@@ -284,7 +299,7 @@ function grafoPage() {
             
             // Double click to expand neighbors
             let lastTap = 0;
-            this.cy.on('tap', 'node', (evt) => {
+            cy.on('tap', 'node', (evt) => {
                 const now = Date.now();
                 if (now - lastTap < 300) {
                     this.expandNeighbors();
@@ -320,17 +335,17 @@ function grafoPage() {
         },
         
         runLayout() {
-            if (!this.cy) return;
-            this.cy.layout({ name: this.layoutName, animate: true, animationDuration: 500 }).run();
+            if (!cy) return;
+            cy.elements(':visible').layout({ name: this.layoutName, animate: false }).run();
         },
         
         fitGraph() {
-            if (this.cy) this.cy.fit(this.cy.elements(), 30);
+            if (cy) { cy.resize().fit(cy.elements(':visible'), 30); if(cy.zoom()>1.4) {cy.zoom(1.4);cy.center();} }
         },
         
         toggleFullscreen() {
             this.fullscreen = !this.fullscreen;
-            setTimeout(() => { if (this.cy) this.cy.resize(); this.fitGraph(); }, 100);
+            setTimeout(() => { if (cy) cy.resize(); this.fitGraph(); }, 100);
         },
         
         resetFilters() {
@@ -346,20 +361,21 @@ function grafoPage() {
         },
         
         applyFilters() {
-            if (!this.cy) return;
+            if (!cy) return;
             const f = this.filters;
             
             // Reset all
-            this.cy.elements().removeClass('faded highlighted');
-            this.cy.elements().style('display', 'element');
+            cy.elements().removeClass('faded highlighted');
+            cy.elements().style('display', 'element');
             
             // Edges toggle
-            this.cy.edges('[relation_kind="explicit"]').style('display', this.layers.explicit ? 'element' : 'none');
-            this.cy.edges('[relation_kind="inferred"]').style('display', this.layers.semantic ? 'element' : 'none');
+            cy.edges('[relation_kind="explicit"]').style('display', this.layers.explicit ? 'element' : 'none');
+            cy.edges('[relation_kind="inferred"]').style('display', this.layers.semantic ? 'element' : 'none');
             
             // Filter nodes
-            const nodesToHide = this.cy.nodes().filter(n => {
+            const nodesToHide = cy.nodes().filter(n => {
                 const d = n.data();
+                if (this.preset === 'documentos' && d.type !== 'document' && !n.neighborhood().nodes().some(other => other.data('type') === 'document')) return true;
                 if (d.type !== 'memory') return false; // apply memory filters to memories only for now
                 
                 if (f.contributor !== 'all' && d.contributor !== f.contributor) return true;
@@ -376,27 +392,27 @@ function grafoPage() {
             this.highlightSearch();
             
             // Update stats based on visible
-            const visNodes = this.cy.nodes(':visible');
-            const visEdges = this.cy.edges(':visible');
+            const visNodes = cy.nodes(':visible');
+            const visEdges = cy.edges(':visible');
             this.stats.nodes = visNodes.length;
             this.stats.edges = visEdges.length;
         },
         
         highlightSearch() {
-            if (!this.cy) return;
+            if (!cy) return;
             const q = this.searchQuery.trim().toLowerCase();
-            this.cy.elements().removeClass('faded highlighted');
+            cy.elements().removeClass('faded highlighted');
             
             if (!q) {
-                if (this.selectedNode) this.selectNode(this.cy.getElementById(this.selectedNode));
+                if (this.selectedNode) this.selectNode(cy.getElementById(this.selectedNode));
                 return;
             }
             
-            const matched = this.cy.nodes(':visible').filter(n => (n.data('label')||'').toLowerCase().includes(q) || (n.data('content')||'').toLowerCase().includes(q));
+            const matched = cy.nodes(':visible').filter(n => (n.data('label')||'').toLowerCase().includes(q) || (n.data('content')||'').toLowerCase().includes(q));
             
             if (matched.length > 0) {
                 const neighborhood = matched.neighborhood(':visible');
-                this.cy.elements().addClass('faded');
+                cy.elements().addClass('faded');
                 matched.removeClass('faded').addClass('highlighted');
                 neighborhood.removeClass('faded');
             }
@@ -408,13 +424,15 @@ function grafoPage() {
             // For now, assume basic info is in node data or fetched on demand.
             this.selectedNodeData = node.data();
             
+            const selectedId = node.id();
+            const selectedController = controller;
             // Fetch detail if memory
             if (node.data('type') === 'memory') {
                 fetch('/memory/carolina/api/memories/' + node.id().split(':')[1])
-                    .then(r => r.json())
+                    .then(r => { if (!r.ok || r.redirected) throw new Error(ct('No se pudo cargar la memoria.')); return r.json(); })
                     .then(d => {
-                        this.selectedNodeData = { ...this.selectedNodeData, ...d, created_at: d.created_at };
-                    });
+                        if (controller === selectedController && this.selectedNode === selectedId) this.selectedNodeData = { ...this.selectedNodeData, ...d, id: selectedId, created_at: d.created_at };
+                    }).catch(error => { if(controller === selectedController && this.selectedNode === selectedId) this.error = error.message; });
             }
             
             this.explicitEdges = node.connectedEdges('[relation_kind="explicit"]:visible').map(e => {
@@ -426,42 +444,43 @@ function grafoPage() {
                 return { id: e.id(), similarity: e.data('similarity') || 'N/A', targetLabel: target.data('label') };
             }).sort((a,b) => b.similarity - a.similarity);
             
-            this.cy.elements().addClass('faded').removeClass('highlighted');
+            cy.elements().addClass('faded').removeClass('highlighted');
             node.removeClass('faded').addClass('highlighted');
             node.neighborhood(':visible').removeClass('faded').addClass('highlighted');
         },
         
+        destroy() {
+            if (controller) controller.abort();
+            if (observer) observer.disconnect();
+            window.removeEventListener('carolina-theme', themeHandler);
+            if (cy) cy.destroy();
+        },
+        updateTheme() {
+            if (!cy) return;
+            const style = getComputedStyle(document.documentElement);
+            cy.style().selector('node').style({'color': style.getPropertyValue('--ink').trim(), 'border-color': style.getPropertyValue('--cream').trim()}).update();
+        },
+        zoomGraph(factor) { if (cy) cy.zoom({level: cy.zoom()*factor, renderedPosition:{x:cy.width()/2,y:cy.height()/2}}); },
         clearHighlight() {
-            if (!this.cy) return;
-            this.cy.elements().removeClass('faded highlighted');
+            if (!cy) return;
+            cy.elements().removeClass('faded highlighted');
         },
         
         expandNeighbors() {
-            if (!this.selectedNode || !this.cy) return;
-            const node = this.cy.getElementById(this.selectedNode);
+            if (!this.selectedNode || !cy) return;
+            const node = cy.getElementById(this.selectedNode);
             if (node.empty()) return;
             
             const nh = node.neighborhood(':visible');
             const nh_nh = nh.neighborhood(':visible');
             
-            this.cy.elements().addClass('faded').removeClass('highlighted');
+            cy.elements().addClass('faded').removeClass('highlighted');
             node.removeClass('faded').addClass('highlighted');
             nh.removeClass('faded').addClass('highlighted');
             nh_nh.removeClass('faded');
             
-            this.cy.animate({ fit: { eles: node.union(nh), padding: 50 }, duration: 500 });
+            cy.animate({ fit: { eles: node.union(nh), padding: 50 }, duration: 500 });
         }
-
-        updateTheme() {
-            if (!this.cy) return;
-            const isDark = document.documentElement.classList.contains('dark');
-            const inkColor = isDark ? '#F6F1EA' : '#201415';
-            const borderColor = isDark ? '#2c1a1d' : '#ffffff';
-            
-            this.cy.style()
-                .selector('node')
-                .style({ 'color': inkColor, 'border-color': borderColor })
-                .update();
     };
 }
 </script>

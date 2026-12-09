@@ -142,6 +142,31 @@
 <!-- ══ FLOATING AI ASSISTANT ══════════════════════════════════════════════ -->
 <div id="carolina-ai" x-data="carolinaAI()" x-init="init()" @keydown.escape.window="open && toggle()">
 
+    <!-- Mic bubble — hidden when panel is open -->
+    <button class="ai-mic-bubble" @click="toggleVoice()"
+            :class="{ active: voiceActive, connecting: voiceConnecting }"
+            x-show="!open"
+            :disabled="!voiceAvailable"
+            :title="voiceActive ? 'Detener voz' : (voiceAvailable ? 'Hablar con Carolina AI' : 'Voz no disponible')"
+            aria-label="Voz Carolina AI">
+        <template x-if="!voiceActive && !voiceConnecting">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+        </template>
+        <template x-if="voiceConnecting">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin .8s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </template>
+        <template x-if="voiceActive">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+            </svg>
+        </template>
+    </button>
+
     <!-- Bubble trigger button — hidden when panel is open on mobile -->
     <button class="ai-bubble" @click="toggle()" :class="{ active: open }"
             :style="open ? 'display:none' : ''"
