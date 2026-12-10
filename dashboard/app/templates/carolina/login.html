@@ -1,0 +1,65 @@
+{% extends "carolina/base.html" %}
+{% block title %}{{ tr("Entrar") }} · Carolina Dashboard{% endblock %}
+{% block body %}
+<div class="login-wrap page-login">
+    <!-- Hero side -->
+    <div class="login-hero">
+        <div class="hero-content">
+            <div class="profile-frame">
+                <img src="/caro_assets/carolina-portrait.jpg" alt="Carolina Barcellona" class="profile-photo">
+            </div>
+            <h2 class="hero-name">Carolina Barcellona</h2>
+            <p class="hero-tagline">{{ tr("Creadora de contenido") }}</p>
+            <div class="hero-badges">
+                <span class="badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    {{ tr('Mis Memorias') }}
+                </span>
+                <span class="badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    {{ tr("Acceso 24/7") }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login form -->
+    <form class="login-card" method="post" action="/memory/carolina/login">
+        <div class="language-switch login-language-switch-spacing"  aria-label="{{ tr('Idioma') }}">
+            <button type="button" aria-pressed="{{ 'true' if language == 'es' else 'false' }}" onclick="Carolina.preferences('es')">ES</button>
+            <button type="button" aria-pressed="{{ 'true' if language == 'en' else 'false' }}" onclick="Carolina.preferences('en')">EN</button>
+            <button type="button" onclick="Carolina.toggleTheme()" aria-label="{{ tr('Cambiar tema') }}">☀ / ☾</button>
+        </div>
+        <div class="card-logo-wrap">
+            <img src="/caro_assets/Logo-C_barcellona_bicolor_2.png" alt="Carolina Barcellona" class="card-logo">
+        </div>
+        <h1>Carolina Dashboard</h1>
+        <p class="login-sub">{{ tr("Tu espacio privado de conocimiento.") }}</p>
+
+        {% if error %}
+        <div class="login-error">{{ tr(error) }}</div>
+        {% endif %}
+
+        <div class="form-group login-form-group-spacing" >
+            <label class="form-label" for="email">{{ tr("Correo electrónico") }}</label>
+            <input class="form-input" id="email" name="email" type="email" autocomplete="username" required autofocus
+                   placeholder="{{ tr('tucorreo@ejemplo.com') }}" value="{{ email or '' }}">
+        </div>
+        <div class="form-group login-form-group-spacing" >
+            <label class="form-label" for="password">{{ tr("Contraseña") }}</label>
+            <input class="form-input" id="password" name="password" type="password" autocomplete="current-password" required
+                   placeholder="••••••••">
+            <button type="button" class="btn btn-ghost" onclick="const field=document.getElementById('password'); const show=field.type==='password'; field.type=show?'text':'password'; this.textContent=ct(show?'Ocultar contraseña':'Mostrar contraseña');">{{ tr("Mostrar contraseña") }}</button>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next or '/memory/carolina' }}">
+
+        <button class="btn btn-primary login-btn-size" type="submit" >{{ tr("Iniciar sesión") }}</button>
+        <p class="login-p-caption" >
+            {{ tr("Acceso restringido") }}
+        </p>
+    </form>
+
+</div>
+
+{% endblock %}

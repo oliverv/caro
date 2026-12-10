@@ -1,0 +1,9 @@
+# Carolina Biblioteca architecture
+
+The dashboard reads `/app/references` through a read-only Docker mount. `library_catalog.py` indexes recognized media in four explicit folders: `carolina-pictures`, `carolina-reels`, `carolina-shorts`, and `carolina-youtube-videos`. It does not execute acquisition or transcription scripts. Incomplete `.part` files and channel-level metadata are excluded from playable assets.
+
+`assets` stores logical IDs, relative paths, private visibility, commercial approval (default false), technical metadata, source URLs and provenance. `assets_fts` supports title, description and transcript search. `collections` and `collection_items` support shared curation; `favorites` are per authenticated user. The catalog is separate from the dashboard's existing SQLite database. Reindexing is repeatable and marks missing records rather than deleting them. IDs derive from a category and source ID; photograph IDs include both carousel identifiers where present.
+
+Routes: `GET /api/library/stats`, `GET /api/library/assets` (page, page_size, category, q), `GET /api/library/assets/{id}`, `/transcript`, `/thumbnail`, `/preview`, `/stream`, and owner-only `POST /api/library/reindex`. Paths are resolved server side from IDs under the allowed category directory. Thumbnail requests reuse existing YouTube images or generate small JPEGs with FFmpeg in a separate cache. Media responses use private, no-store caching. The installed Starlette FileResponse supports byte ranges and HTTP 206.
+
+Current access follows authenticated membership in the `carolinabarcellona` workspace. Archive files are never mounted as static files by this implementation. The existing public brand asset mount remains as it was. Four archive symlinks currently exist under the host's public asset directory; the installed Starlette static server does not follow links outside its root by default, but every other serving path must be checked before release.

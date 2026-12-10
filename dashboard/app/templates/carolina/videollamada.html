@@ -1,0 +1,13 @@
+{% extends "carolina/shell.html" %}
+{% set active = 'videollamada' %}
+{% block title %}{{ tr('Videollamada') }} · Carolina{% endblock %}
+{% block content %}
+<header class="page-head">
+    <div class="eyebrow">{{ tr('Conversación en vivo') }}</div>
+    <h1>{{ tr('Videollamada') }}</h1>
+    <p class="page-sub">{{ tr('Habla cara a cara con Mira, tu asistente. Puede dejarte notas en pantalla durante la llamada.') }}</p>
+</header>
+<section class="card nl-page">
+    {% include "carolina/nuance_live.html" %}
+</section>
+{% endblock %}

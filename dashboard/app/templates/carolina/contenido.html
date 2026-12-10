@@ -1,0 +1,179 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr('Contenido') }} · {{ tr('Mis Memorias') }}{% endblock %}
+{% block content %}
+<div class="page-contenido" x-data="contenidoPage" x-init="init()">
+    <div class="page-head">
+        <div class="eyebrow contenido-eyebrow-row" >
+            <span>{{ tr('Estudio Carolina') }}</span>
+            <button class="btn btn-primary contenido-btn-spacing" @click="showForm = !showForm" >
+                <span x-show="!showForm">{{ tr('➕ Nuevo contenido') }}</span>
+                <span x-show="showForm">✕ {{ tr('Cancelar') }}</span>
+            </button>
+        </div>
+        <h1>{{ tr('Contenido') }}</h1>
+        <p class="page-sub">{{ tr('Gestión de piezas de contenido, pilares y guiones.') }}</p>
+    </div>
+
+    <!-- Create form -->
+    <div x-show="showForm" class="card contenido-card-spacing" >
+        <h3 class="contenido-h3-spacing" >{{ tr('Nuevo contenido') }}</h3>
+        <form class="contenido-create-form" @submit.prevent="create()" >
+            <div class="form-group">
+                <label class="form-label" for="title">{{ tr('Título · Title') }}</label>
+                <input class="form-input" id="title" x-model="form.title" required>
+            </div>
+            <div class="contenido-form-fields" >
+                <div class="form-group">
+                    <label class="form-label" for="pillar">{{ tr('Pilar') }}</label>
+                    <select class="form-select" id="pillar" x-model="form.pillar" required>
+                        <option value="Movimiento">{{ tr('Movimiento') }}</option>
+                        <option value="Vitalidad">{{ tr('Vitalidad') }}</option>
+                        <option value="Belleza">{{ tr('Belleza') }}</option>
+                        <option value="Inspiración">{{ tr('Inspiración') }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="format">{{ tr('Formato') }}</label>
+                    <select class="form-select" id="format" x-model="form.format" required>
+                        <option value="Reel">Reel</option>
+                        <option value="Carrusel">{{ tr('Carrusel') }}</option>
+                        <option value="Historia">{{ tr('Historia') }}</option>
+                        <option value="Post">Post</option>
+                        <option value="Video largo">{{ tr('Video largo') }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="status">{{ tr('Estado') }}</label>
+                    <select class="form-select" id="status" x-model="form.status" required>
+                        <option value="Idea">{{ tr('Idea') }}</option>
+                        <option value="En proceso">{{ tr('En proceso') }}</option>
+                        <option value="Revisión">{{ tr('Revisión') }}</option>
+                        <option value="Aprobado">{{ tr('Aprobado') }}</option>
+                        <option value="Publicado">{{ tr('Publicado') }}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="hook">{{ tr('Hook (opcional)') }}</label>
+                <textarea class="form-input" id="hook" x-model="form.hook_text" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="script">{{ tr('Guión / Script (opcional)') }}</label>
+                <textarea class="form-input" id="script" x-model="form.script_body" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="cta">{{ tr('Call to Action (opcional)') }}</label>
+                <input class="form-input" id="cta" x-model="form.cta">
+            </div>
+            <button class="btn btn-primary" type="submit" :disabled="creating">
+                <span x-show="!creating">{{ tr('Crear contenido') }}</span>
+                <span x-show="creating">{{ tr('Creando…') }}</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="loading" x-show="loading">{{ tr('Cargando…') }}</div>
+
+    <!-- Content list -->
+    <div x-show="!loading && items.length > 0" class="grid contenido-results" >
+        <template x-for="item in items" :key="item.id">
+            <div class="card hoverable contenido-card-spacing-2" >
+                <div class="contenido-div-row" >
+                    <span class="pillar-badge" :style="'background:'+pillarColor(item.pillar)+'18;color:'+pillarColor(item.pillar)" x-text="ct(item.pillar)"></span>
+                    <span class="format-badge" x-text="ct(item.format)"></span>
+                </div>
+                <h3 class="contenido-h3-size"  x-text="item.title"></h3>
+                <p class="contenido-p-caption"  x-text="(item.hook_text || item.script_body || ct('Sin descripción')).slice(0,100)"></p>
+                <div class="contenido-div-row-2" >
+                    <span class="status-pill" :class="'status-' + item.status.toLowerCase().replace(' ','-')" x-text="ct(item.status)"></span>
+                    <span class="contenido-span-caption"  x-text="fmtDate(item.created_at)"></span>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" x-show="!loading && items.length === 0 && !showForm">
+        <div class="icon">📝</div>
+        <div>{{ tr('Sin contenido aún') }}</div>
+        <p class="contenido-p-caption-2" >{{ tr('Crea tu primera pieza de contenido usando el botón de arriba.') }}</p>
+    </div>
+
+</div>
+
+
+<script>
+function contenidoPage() {
+    return {
+        items: [],
+        loading: true,
+        showForm: false,
+        creating: false,
+        form: {
+            title: '',
+            pillar: 'Movimiento',
+            format: 'Reel',
+            status: 'Idea',
+            hook_text: '',
+            script_body: '',
+            cta: ''
+        },
+
+        async init() {
+            await this.load();
+        },
+
+        async load() {
+            this.loading = true;
+            const r = await fetch('/api/dashboard/content');
+            if (r.ok) {
+                const data = await r.json();
+                this.items = data.items || [];
+            }
+            this.loading = false;
+        },
+
+        async create() {
+            this.creating = true;
+            const r = await fetch('/api/dashboard/content', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(this.form)
+            });
+            if (r.ok) {
+                const data = await r.json();
+                this.items.push(data.item);
+                this.showForm = false;
+                // Reset form
+                this.form = {
+                    title: '',
+                    pillar: 'Movimiento',
+                    format: 'Reel',
+                    status: 'Idea',
+                    hook_text: '',
+                    script_body: '',
+                    cta: ''
+                };
+            }
+            this.creating = false;
+        },
+
+        pillarColor(pillar) {
+            const colors = {
+                'Movimiento': '#B90040',
+                'Vitalidad': '#5B9B6B',
+                'Belleza': '#D47B4A',
+                'Inspiración': '#5B7FBF'
+            };
+            return colors[pillar] || '#C7A46B';
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleDateString(Carolina.locale, { day:'numeric', month:'short' });
+        }
+    };
+}
+</script>
+{% endblock %}

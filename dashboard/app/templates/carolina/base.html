@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="{{ language }}" data-accent="{{ accent or 'raspberry' }}" class="{{ 'dark' if theme == 'dark' else '' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Carolina Dashboard{% endblock %}</title>
+    <link rel="icon" type="image/png" href="/static/carolina/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/themes.css?v={{ asset_version('css/themes.css') }}">
+    <link rel="stylesheet" href="/static/carolina/carolina.css?v={{ asset_version('carolina/carolina.css') }}">
+    <link rel="stylesheet" href="/static/carolina/pages.css?v={{ asset_version('carolina/pages.css') }}">
+    <link rel="stylesheet" href="/static/carolina/assistant.css?v={{ asset_version('carolina/assistant.css') }}">
+    <script src="https://unpkg.com/alpinejs@3/dist/cdn.min.js" defer></script>
+    <script>window.CAROLINA_LOCALE = {{ translations | tojson }}; window.CAROLINA_LANGUAGE = {{ language | tojson }}; window.CAROLINA_AUTHENTICATED = {{ authenticated | tojson }}; if ({{ theme | tojson }} === "system") document.documentElement.classList.toggle("dark", matchMedia("(prefers-color-scheme: dark)").matches);</script>
+    <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.5/dist/livekit-client.umd.js" defer></script>
+    <script src="/static/carolina/nuance-live.js?v={{ asset_version('carolina/nuance-live.js') }}"></script>
+    <script src="/static/carolina/portal.js?v={{ asset_version('carolina/portal.js') }}"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}{% endblock %}
+</body>
+</html>

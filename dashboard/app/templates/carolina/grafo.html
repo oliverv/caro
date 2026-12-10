@@ -1,0 +1,521 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr("Grafo de conocimiento") }} · {{ tr("Mis Memorias") }}{% endblock %}
+{% block content %}
+
+<div class="page-grafo" x-data="grafoPage" @keydown.escape.window="fullscreen=false; $nextTick(() => fitGraph())" class="grafo-container" :class="{ 'fullscreen': fullscreen }">
+
+    <div class="page-head">
+        <div class="eyebrow grafo-eyebrow-row" >
+            <span>{{ tr("Visualización · Knowledge graph") }}</span>
+            <!-- Workspace tabs -->
+            <div class="ws-toggle grafo-ws-toggle-spacing" >
+                <div class="ws-toggle-btns">
+                    <button type="button" class="ws-btn" :class="{ active: filters.scope === 'project' }" @click="filters.scope='project'; loadGraph()">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        {{ tr("Proyecto") }}
+                    </button>
+                    <button type="button" class="ws-btn" :class="{ active: filters.scope === 'personal' }" @click="filters.scope='personal'; loadGraph()" x-show="personalWsId !== null">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        {{ tr("Personal") }}
+                    </button>
+                </div>
+            </div>
+        </div>
+        <h1>{{ tr("Grafo de conocimiento") }}</h1>
+        <p class="page-sub"><span x-text="stats.nodes || 0"></span> {{ tr("nodos ·") }} <span x-text="stats.edges || 0"></span> {{ tr("conexiones") }}</p>
+    </div>
+
+    <div class="grafo-toolbar card">
+        <div class="toolbar-row">
+            <input class="form-input graph-search" placeholder="{{ tr('Buscar nodo...') }}" aria-label="{{ tr('Buscar nodo...') }}" x-model="searchQuery" @input.debounce.150ms="highlightSearch()">
+            <select class="form-select graph-preset" aria-label="{{ tr('Visualización') }}" x-model="preset" @change="setPreset(preset)">
+                <option value="general">{{ tr("General") }}</option><option value="temas">{{ tr("Temas") }}</option><option value="personas">{{ tr("Personas") }}</option><option value="documentos">{{ tr("Documentos") }}</option><option value="conexiones">{{ tr("Conexiones") }}</option>
+            </select>
+            <button class="btn btn-ghost" @click="zoomGraph(1.2)" aria-label="{{ tr('Acercar') }}">＋</button>
+            <button class="btn btn-ghost" @click="zoomGraph(0.8)" aria-label="{{ tr('Alejar') }}">−</button>
+            <button class="btn btn-ghost" @click="fitGraph()">{{ tr("Ajustar") }}</button>
+            <button class="btn btn-ghost" @click="toggleFullscreen()" x-text="fullscreen ? ct('Salir') : ct('Pantalla completa')"></button>
+        </div>
+    </div>
+    <div class="portal-error" role="alert" x-show="error" x-cloak><span x-text="error"></span> <button class="btn btn-ghost" @click="loadGraph()">{{ tr("Reintentar") }}</button></div>
+    <div class="portal-error" role="status" x-show="graphDiagnostics?.issue_count" x-cloak>
+        <span>{{ tr("Se detectaron incidencias en los datos del grafo.") }}</span>
+        <span x-text="graphDiagnostics?.issue_count || 0"></span>
+        <details><summary>{{ tr("Detalles") }}</summary><pre x-text="JSON.stringify(graphDiagnostics?.issues || {}, null, 2)"></pre></details>
+    </div>
+    <div class="empty-state" x-show="!loading && !error && !stats.nodes" x-cloak>{{ tr("Sin nodos en este espacio.") }}</div>
+    <!-- Main Graph Area -->
+    <div class="grafo-main">
+        <div class="graph-canvas-wrap card grafo-graph-canvas-wrap-spacing" >
+            <div class="loading grafo-loading-overlay" x-show="loading" >{{ tr("Cargando grafo...") }}</div>
+            <div class="grafo-legend" x-show="!loading && !error && stats.nodes">
+                <span class="grafo-legend-title">{{ tr("Leyenda") }}</span>
+                <span class="grafo-legend-item"><i style="background:#B90040"></i>{{ tr("Hecho") }}</span>
+                <span class="grafo-legend-item"><i style="background:#C7A46B"></i>{{ tr("Decisión") }}</span>
+                <span class="grafo-legend-item"><i style="background:#5B7FBF"></i>{{ tr("Conclusión") }}</span>
+                <span class="grafo-legend-item"><i style="background:#5B9B6B"></i>{{ tr("Preferencia") }}</span>
+                <span class="grafo-legend-item"><i style="background:#8B5B9B"></i>{{ tr("Instrucción") }}</span>
+                <span class="grafo-legend-item"><i style="background:#D47B4A"></i>{{ tr("Valoración") }}</span>
+                <span class="grafo-legend-item"><i style="background:#8a8a8a"></i>{{ tr("Documento") }}</span>
+                <span class="grafo-legend-sep"></span>
+                <span class="grafo-legend-item"><i class="grafo-legend-line"></i>{{ tr("Relación explícita") }}</span>
+                <span class="grafo-legend-item"><i class="grafo-legend-line grafo-legend-dash"></i>{{ tr("Similitud semántica") }}</span>
+                <span class="grafo-legend-hint">{{ tr("Clic: detalles · Doble clic: vecinos") }}</span>
+            </div>
+            <div class="grafo-canvas" id="cy" ></div>
+        </div>
+
+        <!-- Detail Drawer -->
+        <div class="grafo-drawer card" x-show="selectedNode" x-transition>
+            <div class="grafo-node-heading" >
+                <div class="eyebrow" x-text="selectedNodeData?.type === 'document' ? ct('Documento') : ct(selectedNodeData?.memory_type || 'Memoria')"></div>
+                <button class="btn btn-ghost grafo-btn-spacing"  aria-label="{{ tr('Cerrar') }}" @click="selectedNode = null; clearHighlight()">✕</button>
+            </div>
+            
+            <h2 class="grafo-h2-spacing"  x-text="selectedNodeData?.label"></h2>
+            
+            <div class="node-meta grafo-node-meta-caption" >
+                <div x-show="selectedNodeData?.contributor">{{ tr("Por") }} <span class="grafo-span-spacing" x-text="selectedNodeData?.contributor" ></span></div>
+                <div x-show="selectedNodeData?.created_at" x-text="selectedNodeData?.created_at"></div>
+            </div>
+
+            <div class="mem-tags grafo-mem-tags-spacing" x-show="selectedNodeData?.tags?.length" >
+                <template x-for="t in selectedNodeData?.tags || []" :key="t">
+                    <span x-text="'#' + t"></span>
+                </template>
+            </div>
+            
+            <div class="grafo-node-content" x-show="selectedNodeData?.content"  x-text="selectedNodeData?.content"></div>
+
+            <div x-show="selectedNodeData?.type === 'memory'">
+                <a :href="'/memory/carolina/memorias/' + selectedNodeData?.id.split(':')[1]" class="btn btn-primary grafo-btn-size"  target="_blank">{{ tr("Abrir memoria") }}</a>
+                <button class="btn btn-ghost grafo-btn-size-2"  @click="expandNeighbors()">{{ tr("Expandir vecinos (1 hop)") }}</button>
+            </div>
+
+            <div class="grafo-div-spacing" x-show="explicitEdges.length > 0" >
+                <h3 class="grafo-h3-spacing" >{{ tr("Relaciones explícitas") }}</h3>
+                <div class="grafo-div-stack" >
+                    <template x-for="e in explicitEdges" :key="e.id">
+                        <div class="grafo-div-caption" >
+                            <span class="grafo-span-tone" x-text="e.label" ></span>: <span x-text="e.targetLabel"></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div x-show="semanticEdges.length > 0">
+                <h3 class="grafo-h3-spacing" >{{ tr("Similitud semántica inferida") }}</h3>
+                <div class="grafo-div-stack" >
+                    <template x-for="e in semanticEdges" :key="e.id">
+                        <div class="grafo-div-row-2" >
+                            <span class="grafo-span-spacing-2" x-text="e.targetLabel" ></span>
+                            <span class="grafo-span-tone-2" x-text="e.similarity" ></span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+
+<script>
+function grafoPage() {
+    // Cytoscape objects must stay outside Alpine's reactive proxy.
+    let cy = null, controller = null, observer = null, themeHandler = null;
+    return {
+        personalWsId: {{ personal_workspace_id | tojson }},
+        searchQuery: '', error: '', 
+        loading: true,
+        fullscreen: false,
+        preset: 'general',
+        layoutName: 'cose',
+        filters: {
+            scope: 'project',
+            contributor: 'all',
+            type: 'all',
+            tag: 'all',
+            dateFrom: '',
+            dateTo: ''
+        },
+        layers: {
+            explicit: true,
+            semantic: true
+        },
+        stats: { nodes: 0, edges: 0 },
+        graphDiagnostics: null,
+        contributors: [],
+        tags: [],
+        
+        selectedNode: null,
+        selectedNodeData: null,
+        explicitEdges: [],
+        semanticEdges: [],
+
+        async init() {
+            themeHandler = () => this.updateTheme();
+            window.addEventListener('carolina-theme', themeHandler);
+            observer = new ResizeObserver(() => { if (cy) cy.resize(); });
+            observer.observe(this.$el);
+            await this.$nextTick();
+            await this.loadGraph();
+        },
+
+        async loadGraph() {
+            if (controller) controller.abort();
+            controller = new AbortController();
+            const currentController = controller;
+            this.loading = true; this.error = ""; this.graphDiagnostics = null;
+            this.stats = {nodes:0,edges:0};
+            this.selectedNode = null; this.selectedNodeData = null;
+            if (cy) { cy.destroy(); cy = null; }
+            
+            try {
+                const r = await fetch(`/memory/carolina/api/graph?scope=${this.filters.scope}&include_documents=true&include_kg=true&include_semantic=true&similarity_threshold=0.72`, {signal: currentController.signal});
+                if (!r.ok || r.redirected) throw new Error(ct('No se pudo cargar el grafo.') + ' (' + r.status + ')');
+                const data = await r.json();
+                if (controller !== currentController) return;
+                this.graphDiagnostics = data.diagnostics || null;
+                
+                this.contributors = data.contributors || [];
+                this.tags = data.tags || [];
+                this.stats = { nodes: data.nodes?.length || 0, edges: data.edges?.length || 0 };
+                
+                if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) throw new Error(ct('Respuesta de grafo no válida.'));
+                this.initCytoscape(data.nodes, data.edges);
+                this.setPreset(this.preset);
+            } catch (error) {
+                if (controller === currentController && error.name !== "AbortError") this.error = error.message;
+            } finally {
+                if (controller === currentController) this.loading = false;
+            }
+        },
+        
+        initCytoscape(nodes, edges) {
+            const css = getComputedStyle(document.documentElement);
+            const ink = css.getPropertyValue('--ink').trim();
+            const surface = css.getPropertyValue('--surface-primary').trim() || '#F6F1EA';
+            const border = css.getPropertyValue('--border').trim() || '#CBBCAF';
+            const tertiary = css.getPropertyValue('--text-tertiary').trim() || '#685354';
+            // Degree-based sizing: more connections, bigger node
+            const degree = {};
+            edges.forEach(e => {
+                const s = e.data ? e.data.source : e.source, t = e.data ? e.data.target : e.target;
+                degree[s] = (degree[s] || 0) + 1; degree[t] = (degree[t] || 0) + 1;
+            });
+            nodes.forEach(n => { if (n.data) n.data.nodeDegree = Math.min(25, degree[n.data.id] || 0); else n.nodeDegree = 0; });
+            cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements: { nodes, edges },
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'label': 'data(label)',
+                            'background-color': function(ele) {
+                                const type = ele.data('memory_type');
+                                const tc = { fact:'#B90040', decision:'#C7A46B', insight:'#5B7FBF', preference:'#5B9B6B', instruction:'#8B5B9B', feedback:'#D47B4A' };
+                                if (ele.data('type') === 'document') return '#8a8a8a';
+                                if (ele.data('type') === 'kg_entity') return '#555';
+                                return tc[type] || '#B90040';
+                            },
+                            'color': ink,
+                            'font-family': 'Plus Jakarta Sans, sans-serif',
+                            'font-size': '12px',
+                            'text-valign': 'bottom',
+                            'text-margin-y': 6,
+                            'text-wrap': 'wrap',
+                            'text-max-width': 120,
+                            // Readable label plates so names survive over edges
+                            'text-background-color': surface,
+                            'text-background-opacity': 1,
+                            'text-background-padding': '3px',
+                            'text-background-shape': 'roundrectangle',
+                            // Size grows with the number of connections
+                            'width': 'mapData(nodeDegree, 0, 25, 16, 46)',
+                            'height': 'mapData(nodeDegree, 0, 25, 16, 46)',
+                            'border-width': 2,
+                            'border-color': surface,
+                            'shadow-blur': 6,
+                            'shadow-color': 'rgba(32,20,21,0.25)',
+                            'shadow-offset-x': 0,
+                            'shadow-offset-y': 1
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': 2,
+                            'line-color': tertiary,
+                            'target-arrow-color': tertiary,
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'bezier',
+                            'opacity': 0.75
+                        }
+                    },
+                    {
+                        selector: 'edge[relation_kind="inferred"]',
+                        style: {
+                            'line-style': 'dashed',
+                            'line-color': '#C7A46B',
+                            'target-arrow-shape': 'none',
+                            'width': 1.5,
+                            'opacity': 0.55
+                        }
+                    },
+                    {
+                        selector: 'node:selected',
+                        style: {
+                            'border-color': '#C7A46B',
+                            'border-width': 3
+                        }
+                    },
+                    {
+                        selector: 'node.highlighted',
+                        style: {
+                            'border-color': '#C7A46B',
+                            'border-width': 4,
+                            'width': 'mapData(nodeDegree, 0, 25, 24, 58)',
+                            'height': 'mapData(nodeDegree, 0, 25, 24, 58)',
+                            'font-weight': 'bold',
+                            'font-size': '13px',
+                            'z-index': 20
+                        }
+                    },
+                    {
+                        selector: 'edge.highlighted',
+                        style: {
+                            'width': 3.5,
+                            'line-color': '#C7A46B',
+                            'target-arrow-color': '#C7A46B',
+                            'opacity': 1,
+                            'z-index': 10
+                        }
+                    },
+                    {
+                        selector: 'node.faded',
+                        style: { 'opacity': 0.15 }
+                    },
+                    {
+                        selector: 'edge.faded',
+                        style: { 'opacity': 0.05 }
+                    }
+                ],
+                layout: { name: this.layoutName, animate: false },
+                minZoom: 0.1,
+                maxZoom: 2.5,
+                wheelSensitivity: 0.2
+            });
+
+            // Keep degrees current after filters/layout
+            cy.on('tap', 'node', (evt) => {
+                const node = evt.target;
+                this.selectNode(node);
+            });
+            
+            cy.on('tap', (evt) => {
+                if (evt.target === cy) {
+                    this.clearHighlight();
+                    this.selectedNode = null;
+                }
+            });
+            
+            // Double click to expand neighbors
+            let lastTap = 0;
+            cy.on('tap', 'node', (evt) => {
+                const now = Date.now();
+                if (now - lastTap < 300) {
+                    this.expandNeighbors();
+                }
+                lastTap = now;
+            });
+        },
+        setPreset(p) {
+            this.preset = p;
+            if (p === 'general') {
+                this.layoutName = 'cose';
+                this.layers.explicit = true;
+                this.layers.semantic = true;
+            } else if (p === 'temas') {
+                this.layoutName = 'concentric';
+                this.layers.explicit = true;
+                this.layers.semantic = false;
+            } else if (p === 'personas') {
+                this.layoutName = 'circle';
+                this.layers.explicit = true;
+                this.layers.semantic = false;
+            } else if (p === 'documentos') {
+                this.layoutName = 'cose';
+                this.layers.explicit = true;
+                this.layers.semantic = false;
+            } else if (p === 'conexiones') {
+                this.layoutName = 'cose';
+                this.layers.explicit = false;
+                this.layers.semantic = true;
+            }
+            this.applyFilters();
+            setTimeout(() => this.runLayout(), 50);
+        },
+        
+        runLayout() {
+            if (!cy) return;
+            cy.elements(':visible').layout({ name: this.layoutName, animate: false }).run();
+        },
+        
+        fitGraph() {
+            if (cy) { cy.resize().fit(cy.elements(':visible'), 30); if(cy.zoom()>1.4) {cy.zoom(1.4);cy.center();} }
+        },
+        
+        toggleFullscreen() {
+            this.fullscreen = !this.fullscreen;
+            setTimeout(() => { if (cy) cy.resize(); this.fitGraph(); }, 100);
+        },
+        
+        resetFilters() {
+            this.searchQuery = '';
+            this.filters.contributor = 'all';
+            this.filters.type = 'all';
+            this.filters.tag = 'all';
+            this.filters.dateFrom = '';
+            this.filters.dateTo = '';
+            this.layers.explicit = true;
+            this.layers.semantic = true;
+            this.applyFilters();
+        },
+        
+        applyFilters() {
+            if (!cy) return;
+            const f = this.filters;
+            
+            // Reset all
+            cy.elements().removeClass('faded highlighted');
+            cy.elements().style('display', 'element');
+            
+            // Edges toggle
+            cy.edges('[relation_kind="explicit"]').style('display', this.layers.explicit ? 'element' : 'none');
+            cy.edges('[relation_kind="inferred"]').style('display', this.layers.semantic ? 'element' : 'none');
+            
+            // Filter nodes
+            const nodesToHide = cy.nodes().filter(n => {
+                const d = n.data();
+                if (this.preset === 'documentos' && d.type !== 'document' && !n.neighborhood().nodes().some(other => other.data('type') === 'document')) return true;
+                if (d.type !== 'memory') return false; // apply memory filters to memories only for now
+                
+                if (f.contributor !== 'all' && d.contributor !== f.contributor) return true;
+                if (f.type !== 'all' && d.memory_type !== f.type) return true;
+                if (f.tag !== 'all' && (!d.tags || !d.tags.includes(f.tag))) return true;
+                if (f.dateFrom && d.created_at && d.created_at < f.dateFrom) return true;
+                if (f.dateTo && d.created_at && d.created_at > f.dateTo + 'T23:59:59') return true;
+                return false;
+            });
+            
+            nodesToHide.style('display', 'none');
+            nodesToHide.connectedEdges().style('display', 'none');
+            
+            this.highlightSearch();
+            
+            // Update stats based on visible
+            const visNodes = cy.nodes(':visible');
+            const visEdges = cy.edges(':visible');
+            this.stats.nodes = visNodes.length;
+            this.stats.edges = visEdges.length;
+        },
+        
+        highlightSearch() {
+            if (!cy) return;
+            const q = this.searchQuery.trim().toLowerCase();
+            cy.elements().removeClass('faded highlighted');
+            
+            if (!q) {
+                if (this.selectedNode) this.selectNode(cy.getElementById(this.selectedNode));
+                return;
+            }
+            
+            const matched = cy.nodes(':visible').filter(n => (n.data('label')||'').toLowerCase().includes(q) || (n.data('content')||'').toLowerCase().includes(q));
+            
+            if (matched.length > 0) {
+                const neighborhood = matched.neighborhood(':visible');
+                cy.elements().addClass('faded');
+                matched.removeClass('faded').addClass('highlighted');
+                neighborhood.removeClass('faded');
+            }
+        },
+        
+        selectNode(node) {
+            this.selectedNode = node.id();
+            // In a real implementation we would fetch the full memory detail here if not loaded.
+            // For now, assume basic info is in node data or fetched on demand.
+            this.selectedNodeData = node.data();
+            
+            const selectedId = node.id();
+            const selectedController = controller;
+            // Fetch detail if memory
+            if (node.data('type') === 'memory') {
+                fetch('/memory/carolina/api/memories/' + node.id().split(':')[1])
+                    .then(r => { if (!r.ok || r.redirected) throw new Error(ct('No se pudo cargar la memoria.')); return r.json(); })
+                    .then(d => {
+                        if (controller === selectedController && this.selectedNode === selectedId) this.selectedNodeData = { ...this.selectedNodeData, ...d, id: selectedId, created_at: d.created_at };
+                    }).catch(error => { if(controller === selectedController && this.selectedNode === selectedId) this.error = error.message; });
+            }
+            
+            this.explicitEdges = node.connectedEdges('[relation_kind="explicit"]:visible').map(e => {
+                const target = e.source().id() === node.id() ? e.target() : e.source();
+                return { id: e.id(), label: e.data('label'), targetLabel: target.data('label') };
+            });
+            this.semanticEdges = node.connectedEdges('[relation_kind="inferred"]:visible').map(e => {
+                const target = e.source().id() === node.id() ? e.target() : e.source();
+                return { id: e.id(), similarity: e.data('similarity') || 'N/A', targetLabel: target.data('label') };
+            }).sort((a,b) => b.similarity - a.similarity);
+            
+            cy.elements().addClass('faded').removeClass('highlighted');
+            node.removeClass('faded').addClass('highlighted');
+            node.neighborhood(':visible').removeClass('faded').addClass('highlighted');
+        },
+        
+        destroy() {
+            if (controller) controller.abort();
+            if (observer) observer.disconnect();
+            window.removeEventListener('carolina-theme', themeHandler);
+            if (cy) cy.destroy();
+        },
+        updateTheme() {
+            if (!cy) return;
+            const style = getComputedStyle(document.documentElement);
+            cy.style().selector('node').style({
+                'color': style.getPropertyValue('--ink').trim(),
+                'border-color': style.getPropertyValue('--surface-primary').trim(),
+                'text-background-color': style.getPropertyValue('--surface-primary').trim()
+            }).update();
+            cy.style().selector('edge').style({
+                'line-color': style.getPropertyValue('--text-tertiary').trim(),
+                'target-arrow-color': style.getPropertyValue('--text-tertiary').trim()
+            }).update();
+        },
+        zoomGraph(factor) { if (cy) cy.zoom({level: cy.zoom()*factor, renderedPosition:{x:cy.width()/2,y:cy.height()/2}}); },
+        clearHighlight() {
+            if (!cy) return;
+            cy.elements().removeClass('faded highlighted');
+        },
+        
+        expandNeighbors() {
+            if (!this.selectedNode || !cy) return;
+            const node = cy.getElementById(this.selectedNode);
+            if (node.empty()) return;
+            
+            const nh = node.neighborhood(':visible');
+            const nh_nh = nh.neighborhood(':visible');
+            
+            cy.elements().addClass('faded').removeClass('highlighted');
+            node.removeClass('faded').addClass('highlighted');
+            nh.removeClass('faded').addClass('highlighted');
+            nh_nh.removeClass('faded');
+            
+            cy.animate({ fit: { eles: node.union(nh), padding: 50 }, duration: 500 });
+        }
+    };
+}
+</script>
+{% endblock %}

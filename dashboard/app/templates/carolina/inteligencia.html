@@ -1,0 +1,599 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr('Inteligencia Digital') }} · {{ tr('Mis Memorias') }}{% endblock %}
+{% block content %}
+
+<div class="page-inteligencia" x-data="intelPage" x-init="init()">
+
+    <!-- ── Header (visually distinct from memory pages) ─────────── -->
+    <div class="intel-header">
+        <div>
+            <div class="eyebrow inteligencia-eyebrow-tone" >{{ tr('Beta · Experimental') }}</div>
+            <h1>{{ tr('Inteligencia Digital') }}</h1>
+            <p class="page-sub">{{ tr('Social media, Google Business y analítica — solo lectura · Read-only beta.') }}</p>
+        </div>
+        <div class="intel-status-badge" :class="healthy ? 'ok' : 'loading'">
+            <span x-show="healthy">{{ tr('● Conectado') }}</span>
+            <span x-show="!healthy && !loadError">{{ tr('● Cargando…') }}</span>
+            <span class="inteligencia-span-tone" x-show="loadError" >{{ tr('● Error') }}</span>
+        </div>
+    </div>
+
+    <!-- ── Platform tabs ─────────────────────────────────────────── -->
+    <div class="intel-tabs">
+        <button class="intel-tab" :class="{active: tab==='overview'}" @click="tab='overview'">
+            {{ tr('Resumen · Overview') }}
+        </button>
+        <button class="intel-tab" :class="{active: tab==='instagram'}" @click="tab='instagram'; loadInstagram()">
+            📸 Instagram
+        </button>
+        <button class="intel-tab" :class="{active: tab==='facebook'}" @click="tab='facebook'; loadFacebook()">
+            👥 Facebook
+        </button>
+        <button class="intel-tab" :class="{active: tab==='youtube'}" @click="tab='youtube'; loadYoutube()">
+            ▶ YouTube
+        </button>
+        <button class="intel-tab" :class="{active: tab==='google'}" @click="tab='google'; loadGoogle()">
+            🔍 Google
+        </button>
+        <button class="intel-tab" :class="{active: tab==='history'}" @click="tab='history'; loadHistory()">
+            {{ tr('📚 Datos Históricos y Salud') }}
+        </button>
+    </div>
+    <div class="inteligencia-div-tone" >
+        {{ tr('Gestionar conexiones en la página de') }} <a class="inteligencia-a-spacing" href="/memory/carolina/configuracion" >{{ tr('Configuración de integraciones') }}</a>.
+    </div>
+
+    <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'overview'">
+        <div class="intel-grid">
+            <template x-for="platform in platforms" :key="platform.id">
+                <div class="intel-card card hoverable"
+                     :class="{connected: platform.connected, disconnected: !platform.connected}"
+                     @click="tab=platform.tab; platform.loader && platform.loader()">
+                    <div class="intel-card-icon" x-text="platform.icon"></div>
+                    <div class="intel-card-name" x-text="platform.name"></div>
+                    <div class="intel-card-status">
+                        <span class="intel-dot" :class="platform.connected ? 'dot-ok' : 'dot-off'"></span>
+                        <span x-text="platform.connected ? ct('Activo · Active') : ct('Sin conexión')"></span>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div class="card inteligencia-readonly-notice" >
+            <div class="inteligencia-div-tone-2" >{{ tr('⚠️ Beta — Solo lectura · Read-only') }}</div>
+            <div class="inteligencia-div-caption" >
+                {{ tr('Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.') }}
+                <br><br>
+                <em>{{ tr('All data is read-only. No publishing, account changes or ad spend until explicitly enabled.') }}</em>
+            </div>
+        </div>
+
+        <!-- Sync All to Memlord MCP -->
+        <div class="card inteligencia-sync-actions" >
+            <div>
+                <div class="inteligencia-div-spacing" >{{ tr('📥 Sincronizar con almacenamiento local') }}</div>
+                <div class="inteligencia-div-caption-2" >{{ tr('Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.') }}</div>
+            </div>
+            <button class="btn btn-primary inteligencia-btn-spacing" @click="syncAll()" :disabled="syncing" >
+                <span x-show="!syncing">{{ tr('Sincronizar datos locales') }}</span>
+                <span x-show="syncing">{{ tr('Sincronizando…') }}</span>
+            </button>
+        </div>
+        <div class="inteligencia-div-stack" x-show="syncResults.length" >
+            <template x-for="res in syncResults" :key="res.platform">
+                <div class="intel-sync-result" :class="res.ok ? 'ok' : 'err'">
+                    <span x-text="res.ok ? '✓' : '✗'"></span>
+                    <span class="inteligencia-span-spacing"  x-text="res.platform === 'memoria' ? ct('Memoria') : res.platform"></span>
+                    <span class="inteligencia-span-caption" x-show="res.ok" x-text="res.name" ></span>
+                    <span class="inteligencia-span-tone-2" x-show="!res.ok" x-text="res.error" ></span>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- ══ INSTAGRAM ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'instagram'">
+        <div class="intel-section-head">
+            <h2>📸 Instagram</h2>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="syncOne('instagram')" :disabled="syncing">{{ tr('📥 Sincronizar datos locales') }}</button>
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadInstagram(true)">{{ tr('↻ Actualizar') }}</button>
+            </div>
+        </div>
+        <div class="loading" x-show="igLoading">{{ tr('Cargando Instagram…') }}</div>
+        <div class="intel-grid" x-show="!igLoading && igProfile">
+            <div class="card inteligencia-card-tone-2" >
+                <div class="intel-metric-label">{{ tr('Cuenta (Composio)') }}</div>
+                <div class="intel-metric-val" x-text="'@' + (igProfile?.username || '—')"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Seguidores') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.followers_count)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Seguidos') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.follows_count)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Publicaciones') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(igProfile?.media_count)"></div>
+            </div>
+        </div>
+        
+        <div class="inteligencia-div-spacing-2" x-show="!igLoading && igRaw && igRaw.recent_media && igRaw.recent_media.data" >
+            <h3 class="inteligencia-h3-spacing" >{{ tr('Publicaciones recientes') }}</h3>
+            <div class="intel-grid inteligencia-intel-grid-spacing" >
+                <template x-for="media in igRaw.recent_media.data" :key="media.id">
+                    <div class="card inteligencia-card-spacing" >
+                        <div class="inteligencia-media-preview" >
+                            <img class="inteligencia-img-size" :src="media.media_url || media.thumbnail_url"  x-show="media.media_url || media.thumbnail_url">
+                            <div class="inteligencia-media-type"  x-text="media.media_type"></div>
+                        </div>
+                        <div class="inteligencia-div-spacing-3" >
+                            <div class="inteligencia-div-caption-3"  x-text="fmtDate(media.timestamp)"></div>
+                            <div class="inteligencia-div-size-2"  x-text="media.caption || '—'"></div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        
+        <div class="intel-error" x-show="!igLoading && igError" x-text="igError"></div>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!igLoading && igRaw" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(igRaw, null, 2)" ></pre>
+        </details>
+    </div>
+
+    <!-- ══ FACEBOOK ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'facebook'">
+        <div class="intel-section-head">
+            <h2>👥 Facebook</h2>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="syncOne('facebook')" :disabled="syncing">{{ tr('📥 Sincronizar datos locales') }}</button>
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadFacebook(true)">{{ tr('↻ Actualizar') }}</button>
+            </div>
+        </div>
+        <div class="loading" x-show="fbLoading">{{ tr('Cargando Facebook…') }}</div>
+        <div class="intel-error" x-show="!fbLoading && fbError" x-text="fbError"></div>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!fbLoading && fbData" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(fbData, null, 2)" ></pre>
+        </details>
+    </div>
+
+    <!-- ══ YOUTUBE ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'youtube'">
+        <div class="intel-section-head">
+            <h2>▶ YouTube</h2>
+            <button class="btn btn-ghost inteligencia-btn-spacing-2" @click="loadYoutube(true)">{{ tr('↻ Actualizar') }}</button>
+        </div>
+        <div class="loading" x-show="ytLoading">{{ tr('Cargando YouTube…') }}</div>
+        <div class="intel-error" x-show="!ytLoading && ytError" x-text="ytError"></div>
+
+        <!-- Stats cards -->
+        <div class="intel-grid" x-show="!ytLoading && ytChannel">
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Suscriptores') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.subscriberCount)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Vídeos') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.videoCount)"></div>
+            </div>
+            <div class="card">
+                <div class="intel-metric-label">{{ tr('Visitas totales') }}</div>
+                <div class="intel-metric-val" x-text="fmtNum(ytChannel?.viewCount)"></div>
+            </div>
+        </div>
+
+        <!-- Recent videos -->
+        <div x-show="!ytLoading && ytRecent && ytRecent.length" style="margin-top:16px">
+            <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:12px">{{ tr('Vídeos recientes') }}</h3>
+            <div class="intel-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+                <template x-for="v in ytRecent" :key="v.video_id">
+                    <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                        <img x-show="v.thumbnail" :src="v.thumbnail" :alt="v.title"
+                             style="width:100%;border-radius:6px;aspect-ratio:16/9;object-fit:cover">
+                        <div style="font-size:0.82rem;font-weight:500;line-height:1.4" x-text="v.title"></div>
+                        <div style="font-size:0.75rem;opacity:0.55" x-text="fmtDate(v.published_at)"></div>
+                        <a x-show="v.video_id" :href="'https://youtube.com/watch?v=' + v.video_id"
+                           target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:0.78rem;padding:4px 8px">▶ {{ tr('Ver') }}</a>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!ytLoading && ytRaw">
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing">{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(ytRaw, null, 2)"></pre>
+        </details>
+    </div>
+
+    <!-- ══ GOOGLE ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'google'">
+        <div class="intel-section-head">
+            <h2>🔍 Google &amp; Analytics</h2>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadGoogle(true)">{{ tr('↻ Actualizar') }}</button>
+            </div>
+        </div>
+        <div class="loading" x-show="gLoading">{{ tr('Cargando Google…') }}</div>
+        
+        <div class="inteligencia-div-stack-2" x-show="!gLoading && gData" >
+            
+            <!-- Composio Google Business -->
+            <div class="card inteligencia-card-tone-2" x-show="gData?.google?.ok" >
+                <div class="inteligencia-div-row-2" >
+                    <div>
+                        <div class="intel-metric-label">Google Business Profile (Composio)</div>
+                        <template x-for="item in (gData?.google?.summary?.items || [])" :key="item.name">
+                            <div class="inteligencia-div-spacing-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-2"  x-text="item.accountName || item.account_name || '—'"></div>
+                                <div class="inteligencia-div-caption-4"  x-text="item.name + ' · ' + (item.verificationState || item.verification_state || ct('Desconocido'))"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('google')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.google?.error" x-text="gData.google.error"></div>
+            
+            <!-- Composio Google Analytics -->
+            <div class="card" x-show="gData?.analytics?.ok">
+                <div class="inteligencia-div-row-2" >
+                    <div>
+                        <div class="intel-metric-label">Google Analytics GA4 (Composio)</div>
+                        <template x-for="item in (gData?.analytics?.summary?.items || [])" :key="item.account">
+                            <div class="inteligencia-div-spacing-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-2"  x-text="item.displayName || '—'"></div>
+                                <div class="inteligencia-div-caption-4"  x-text="item.account"></div>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('analytics')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.analytics?.error" x-text="gData.analytics.error"></div>
+
+            <!-- Composio Google Ads -->
+            <div class="card" x-show="gData?.ads?.ok">
+                <div class="inteligencia-div-row-2" >
+                    <div>
+                        <div class="intel-metric-label">Google Ads (Composio)</div>
+                        <div class="inteligencia-div-caption-5"  x-text="gData?.ads?.summary?.ownership_note || '—'"></div>
+                        <div class="inteligencia-div-row-3" >
+                            <template x-for="item in (gData?.ads?.summary?.items || [])" :key="item">
+                                <span class="inteligencia-span-spacing-2"  x-text="item"></span>
+                            </template>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('ads')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.ads?.error" x-text="gData.ads.error"></div>
+
+            <!-- Composio Google Search Console -->
+            <div class="card" x-show="gData?.search?.ok">
+                <div class="inteligencia-div-row-2" >
+                    <div>
+                        <div class="intel-metric-label">Google Search Console (Composio)</div>
+                        <template x-for="item in (gData?.search?.summary?.items || [])" :key="item.siteUrl">
+                            <div class="inteligencia-div-row-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-3"  x-text="item.siteUrl || '—'"></div>
+                                <span class="intel-status-pill ok" x-text="item.permissionLevel"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('search')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
+                </div>
+            </div>
+            <div class="intel-error" x-show="gData?.search?.error" x-text="gData.search.error"></div>
+
+        </div>
+        
+        <!-- Native Google Studio (Analytics & YouTube) -->
+        <div x-data="googleStudio()" x-init="loadStatus()" class="card inteligencia-card-spacing-2" >
+            <div class="intel-section-head inteligencia-intel-section-head-spacing" >
+                <h2>{{ tr('Analítica directa · Native Google Studio') }}</h2>
+                <span class="intel-status-pill" :class="status?.connected ? 'ok' : 'off'" x-text="status?.connected ? ct('Conectado') : ct('Sin conexión')"></span>
+            </div>
+            <div x-show="!status?.connected">
+                <p class="inteligencia-p-caption" >{{ tr('Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.') }}</p>
+            </div>
+            <div x-show="status?.connected" x-cloak>
+                <div class="google-studio-query inteligencia-google-studio-query-row" >
+                    <label class="inteligencia-label-stack" >{{ tr('Consulta') }}
+                        <select class="form-select" x-model="capability">
+                            <option value="channel">{{ tr('Canal y audiencia') }}</option><option value="videos">{{ tr('Biblioteca de vídeos') }}</option>
+                            <option value="video">{{ tr('Metadatos de un vídeo') }}</option><option value="playlists">{{ tr('Listas de reproducción') }}</option>
+                            <option value="comments">{{ tr('Comentarios') }}</option><option value="overview">{{ tr('Vistas, tiempo y suscriptores') }}</option>
+                            <option value="traffic">{{ tr('Fuentes de tráfico') }}</option><option value="geography">{{ tr('Distribución geográfica') }}</option>
+                            <option value="demographics">{{ tr('Demografía disponible') }}</option><option value="video_performance">{{ tr('Rendimiento por vídeo') }}</option>
+                            <option value="retention">{{ tr('Retención de un vídeo') }}</option><option value="shorts">{{ tr('Shorts con actividad') }}</option>
+                            <option value="report_types">{{ tr('Tipos de informe masivo') }}</option><option value="report_jobs">{{ tr('Trabajos de informes existentes') }}</option>
+                            <option value="reports">{{ tr('Informes históricos disponibles') }}</option><option value="bulk_report">{{ tr('Descargar informe al caché local') }}</option>
+                        </select>
+                    </label>
+                    <label class="inteligencia-label-stack"  x-show="isAnalytics()">{{ tr('Desde') }} <input class="form-input" type="date" x-model="startDate"></label>
+                    <label class="inteligencia-label-stack"  x-show="isAnalytics()">{{ tr('Hasta') }} <input class="form-input" type="date" x-model="endDate"></label>
+                    <label class="inteligencia-label-stack"  x-show="['video','retention'].includes(capability)">{{ tr('ID del vídeo') }} <input class="form-input" x-model="videoId" maxlength="11" placeholder="ID"></label>
+                    <label class="inteligencia-label-stack"  x-show="['reports','bulk_report'].includes(capability)">{{ tr('ID del trabajo') }} <input class="form-input" x-model="jobId" maxlength="128"></label>
+                    <label class="inteligencia-label-stack"  x-show="capability === 'bulk_report'">{{ tr('ID del informe') }} <input class="form-input" x-model="reportId" maxlength="128"></label>
+                    <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">{{ tr('Consultar y guardar') }}</button>
+                </div>
+                <p class="inteligencia-p-tone" x-show="busy" role="status" >{{ tr('Consultando Google…') }}</p>
+                <div class="intel-error" x-show="error" x-text="error"></div>
+                
+                <div class="inteligencia-div-spacing-2" x-show="result" x-cloak >
+                    <p class="inteligencia-div-caption-5"  x-text="result ? `${ct('Datos del')} ${formatTime(result.fetched_at)}${result.cached ? ct(' · caché') : ''}` : ''"></p>
+                    <div class="google-studio-results inteligencia-google-studio-results-size" tabindex="0" >
+                        <pre class="inteligencia-pre-caption" x-text="result ? JSON.stringify(result.data, null, 2) : ''" ></pre>
+                    </div>
+                    <button type="button" class="btn btn-ghost inteligencia-pre-spacing"  x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">{{ tr('Página siguiente') }}</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="intel-error" x-show="!gLoading && gError" x-text="gError"></div>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!gLoading && gData" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(gData, null, 2)" ></pre>
+        </details>
+    </div>
+
+    <!-- ══ HISTORY ══════════════════════════════════════════════ -->
+    <div x-show="tab === 'history'">
+        <div class="intel-section-head">
+            <h2>{{ tr('📚 Datos Históricos y Salud') }}</h2>
+            <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadHistory(true)">{{ tr('↻ Actualizar') }}</button>
+        </div>
+        <div class="loading" x-show="hLoading">{{ tr('Cargando historial…') }}</div>
+        <div class="intel-error" x-show="!hLoading && hError" x-text="hError"></div>
+        <div class="inteligencia-div-stack-3" x-show="!hLoading && history && history.length" >
+            <template x-for="snap in history" :key="snap.id || snap.captured_at">
+                <div class="card">
+                    <div class="inteligencia-div-spacing-5"  x-text="fmtDate(snap.captured_at) + ' · ' + (snap.platform || ct('General'))"></div>
+                    <pre class="inteligencia-pre-caption-2"  x-text="JSON.stringify(snap.data || snap, null, 2)"></pre>
+                </div>
+            </template>
+        </div>
+        <div class="empty-state" x-show="!hLoading && (!history || history.length === 0) && !hError">
+            {{ tr('No hay snapshots históricos guardados.') }}
+        </div>
+    </div>
+
+</div>
+
+<script>
+function intelPage() {
+    return {
+        tab: 'overview',
+        healthy: false,
+        loadError: false,
+        connections: [],
+        connsLoading: false,
+        connsError: '',
+
+        // Instagram
+        igLoading: false, igProfile: null, igRaw: null, igError: '', igLoaded: false,
+        // Facebook
+        fbLoading: false, fbData: null, fbError: '', fbLoaded: false,
+        // YouTube
+        ytLoading: false, ytChannel: null, ytRecent: [], ytRaw: null, ytError: '', ytLoaded: false,
+        // Google
+        gLoading: false, gData: null, gError: '', gLoaded: false,
+        // History
+        hLoading: false, hError: '', history: [], hLoaded: false,
+        // Sync
+        syncing: false, syncResults: [], observations: {},
+
+        platforms: [
+            { id:'instagram', name:'Instagram', icon:'📸', tab:'instagram', connected:false, loader:null },
+            { id:'facebook',  name:'Facebook',  icon:'👥', tab:'facebook',  connected:false, loader:null },
+            { id:'youtube',   name:'YouTube',   icon:'▶',  tab:'youtube',   connected:false, loader:null },
+            { id:'google',    name:'Google Business', icon:'🔍', tab:'google', connected:false, loader:null },
+        ],
+
+        async init() {
+            // Load connection list to populate overview status
+            this.connsLoading = true;
+            try {
+                const r = await fetch('/memory/carolina/api/intel/connections');
+                if (r.ok) {
+                    const data = await r.json();
+                    this.connections = data.connections || [];
+                    // Mark platforms as connected
+                    const active = new Set(this.connections.filter(c => c.status === 'ACTIVE' && c.verified).map(c => c.toolkit));
+                    for (const p of this.platforms) {
+                        if (p.id === 'instagram') p.connected = active.has('instagram');
+                        if (p.id === 'facebook')  p.connected = active.has('facebook');
+                        if (p.id === 'youtube')   p.connected = active.has('youtube');
+                        if (p.id === 'google')    p.connected = active.has('google_analytics') || active.has('google_business_profile');
+                    }
+                    this.healthy = this.connections.some(c => c.status === 'ACTIVE' && c.verified);
+                    this.connsError = data.warning || '';
+                } else {
+                    this.loadError = true;
+                }
+            } catch (e) {
+                this.loadError = true;
+                this.connsError = ct('Error al cargar conexiones: ') + e.message;
+            }
+            this.connsLoading = false;
+        },
+
+        async loadInstagram(force=false) {
+            if (this.igLoaded && !force) return;
+            this.igLoading = true; this.igError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/instagram');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) {
+                    this.observations.instagram = data.observation_id;
+                    this.igRaw = data.raw;
+                    this.igProfile = data.profile || {};
+                    this.igLoaded = true;
+                } else {
+                    this.igError = data.error || ct('Error al cargar Instagram.');
+                }
+            } catch (e) { this.igError = e.message; }
+            this.igLoading = false;
+        },
+
+        async loadFacebook(force=false) {
+            if (this.fbLoaded && !force) return;
+            this.fbLoading = true; this.fbError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/facebook');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) { this.observations.facebook = data.observation_id; this.fbData = data.raw; this.fbLoaded = true; }
+                else this.fbError = data.error || ct('Error al cargar Facebook.');
+            } catch (e) { this.fbError = e.message; }
+            this.fbLoading = false;
+        },
+
+        async loadYoutube(force=false) {
+            if (this.ytLoaded && !force) return;
+            this.ytLoading = true; this.ytError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/youtube');
+                const data = await r.json();
+                if (r.ok && data.ok) {
+                    this.ytChannel = data.channel || {};
+                    this.ytRecent = data.recent || [];
+                    this.ytRaw = data.raw;
+                    this.ytLoaded = true;
+                    // Mark YouTube as connected in overview
+                    const p = this.platforms.find(p => p.id === 'youtube');
+                    if (p) p.connected = true;
+                } else {
+                    this.ytError = data.error || ct('Error al cargar YouTube.');
+                }
+            } catch (e) { this.ytError = e.message; }
+            this.ytLoading = false;
+        },
+
+        async loadGoogle(force=false) {
+            if (this.gLoaded && !force) return;
+            this.gLoading = true; this.gError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/google');
+                const data = await this.readResponse(r);
+                if (r.ok && data.ok) { this.observations.google = data.observation_id; this.gData = data.services; this.gLoaded = true; }
+                else this.gError = data.error || ct('Error al cargar Google.');
+            } catch (e) { this.gError = e.message; }
+            this.gLoading = false;
+        },
+
+        async syncGoogleComponent(plat) {
+            if (this.syncing || !this.gData || !this.gData[plat]) return;
+            this.syncing = true;
+            const pData = this.gData[plat];
+            this.syncResults = [];
+            try {
+                const res = await fetch(`/memory/carolina/api/intel/sync`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ platform: `google_${plat}`, data: pData.summary || pData, observation_id: this.observations.google })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (res.ok && json.ok) {
+                    this.syncResults.push({ platform: `Google ${plat}`, ok: true, name: ct('Sincronizado') });
+                } else {
+                    this.syncResults.push({ platform: `Google ${plat}`, ok: false, error: json.error || `Error ${res.status}` });
+                }
+            } catch (e) {
+                this.syncResults.push({ platform: `Google ${plat}`, ok: false, error: e.message });
+            }
+            this.syncing = false;
+        },
+
+        async loadHistory(force=false) {
+            if (this.hLoaded && !force) return;
+            this.hLoading = true; this.hError = '';
+            try {
+                const r = await fetch('/memory/carolina/api/intel/history');
+                const data = await this.readResponse(r);
+                if (r.ok) {
+                    this.history = data.history || data.items || data;
+                    this.hLoaded = true;
+                } else {
+                    this.hError = data.error || ct('Error al cargar el historial.');
+                }
+            } catch (e) { this.hError = e.message; }
+            this.hLoading = false;
+        },
+
+        fmtNum(n) {
+            if (!n && n !== 0) return '—';
+            return parseInt(n).toLocaleString(Carolina.locale);
+        },
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleDateString(Carolina.locale, {day:'numeric',month:'short'});
+        },
+
+        async readResponse(response) {
+            const data = await response.json().catch(() => ({error: ct('Respuesta del servidor no válida.')}));
+            if (!response.ok || data.ok !== true) {
+                throw new Error(typeof data.error === 'string' ? data.error : ct('No se pudo completar la operación.'));
+            }
+            return data;
+        },
+
+        async saveObservation(platform) {
+            const observation_id = this.observations[platform];
+            if (!observation_id) throw new Error(ct('Primero consulta los datos de esta plataforma.'));
+            return this.readResponse(await fetch(`/memory/carolina/api/intel/sync/${platform}`, {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'X-Carolina-Intent': 'save-memory'},
+                body: JSON.stringify({observation_id}),
+            }));
+        },
+
+        async syncOne(platform) {
+            this.syncing = true;
+            const existing = this.syncResults.filter(r => r.platform !== platform);
+            try {
+                const data = await this.saveObservation(platform);
+                this.syncResults = [...existing, {
+                    platform,
+                    ok: data.ok && data.stored,
+                    name: data.name || '',
+                    error: data.error || '',
+                }];
+            } catch (e) {
+                this.syncResults = [...existing, { platform, ok: false, error: e.message }];
+            }
+            this.syncing = false;
+        },
+
+        async syncAll() {
+            this.syncing = true;
+            this.syncResults = [];
+            const platforms = Object.keys(this.observations);
+            if (!platforms.length) {
+                this.syncResults = [{platform: 'memoria', ok: false, error: ct('Primero consulta y verifica los datos de una plataforma.')}];
+            }
+            for (const platform of platforms) {
+                try {
+                    const data = await this.saveObservation(platform);
+                    this.syncResults.push({
+                        platform,
+                        ok: data.ok && data.stored,
+                        name: data.name || '',
+                        error: data.error || '',
+                    });
+                } catch (e) {
+                    this.syncResults.push({ platform, ok: false, error: e.message });
+                }
+            }
+            this.syncing = false;
+        },
+    };
+}
+</script>
+{% endblock %}

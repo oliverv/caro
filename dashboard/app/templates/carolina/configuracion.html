@@ -1,0 +1,421 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr("Configuración de integraciones") }} · {{ tr("Mis Memorias") }}{% endblock %}
+{% block content %}
+<div class="page-configuracion" x-data="configPage()">
+
+    <!-- ── Header ─────────── -->
+    <div class="page-head">
+        <div class="eyebrow">{{ tr("Ajustes · Settings") }}</div>
+        <h1>{{ tr("Configuración de integraciones") }}</h1>
+        <p class="page-sub">{{ tr("Estado de cada servicio, conexiones externas, espacios y proyectos.") }}</p>
+    </div>
+
+    <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
+    <section class="card configuracion-integration-section cfg-overview" x-data="configOverview()" aria-labelledby="cfg-overview-title">
+        <div class="configuracion-integration-heading">
+            <h2 id="cfg-overview-title" class="configuracion-h2-spacing">{{ tr("Estado del sistema") }}</h2>
+            <button class="btn btn-ghost" @click="load()" :disabled="loading">{{ tr("Actualizar") }}</button>
+        </div>
+        <p class="page-sub configuracion-page-sub-spacing" x-show="summary()" x-text="summary()"></p>
+        <div x-show="loading && !items.length" class="loading">{{ tr("Comprobando servicios…") }}</div>
+        <p x-show="error" class="intel-error" x-text="error"></p>
+        <div class="cfg-grid">
+            <template x-for="it in items" :key="it.key">
+                <div class="cfg-tile" :data-state="it.state">
+                    <div class="cfg-tile-head">
+                        <span class="cfg-dot" aria-hidden="true"></span>
+                        <h3 x-text="it.name"></h3>
+                        <span class="cfg-state" x-text="label(it.state)"></span>
+                    </div>
+                    <p class="cfg-detail" x-text="it.detail"></p>
+                    <dl class="cfg-extra" x-show="it.extra">
+                        <template x-for="[k, v] in Object.entries(it.extra || {})" :key="k">
+                            <div><dt x-text="k"></dt><dd x-text="v"></dd></div>
+                        </template>
+                        <div x-show="it.info && it.info.ms != null"><dt>{{ tr("Latencia") }}</dt><dd x-text="(it.info?.ms ?? '') + ' ms'"></dd></div>
+                    </dl>
+                    <a class="cfg-link" x-show="it.href" :href="it.href">{{ tr("Abrir") }} →</a>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <!-- ══ COMPOSIO ══════════════════════════════════════════════ -->
+    <div class="card configuracion-integration-section" id="composio">
+        <div class="configuracion-integration-heading" >
+            <h2 class="configuracion-h2-spacing" >Composio</h2>
+            <button class="btn btn-ghost" @click="loadComposio()" :disabled="cLoading">{{ tr("Actualizar estado") }}</button>
+        </div>
+        <p class="page-sub configuracion-page-sub-spacing" >{{ tr("Conexiones gestionadas a través del dashboard de Composio. Solo se muestran las aprobadas.") }}</p>
+
+        <div class="loading" x-show="cLoading">{{ tr("Comprobando conexiones de Composio…") }}</div>
+
+        <!-- Add new connection buttons -->
+        <div x-show="!cLoading" style="margin-bottom:16px">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;margin-bottom:10px">{{ tr("Conectar plataforma") }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <template x-for="p in availablePlatforms" :key="p.toolkit">
+                    <button class="btn btn-ghost" style="display:flex;align-items:center;gap:6px"
+                            @click="connectPlatform(p.toolkit)"
+                            :disabled="!sdkConfigured || connecting === p.toolkit">
+                        <span x-text="p.icon"></span>
+                        <span x-show="connecting !== p.toolkit" x-text="p.label"></span>
+                        <span x-show="connecting === p.toolkit">{{ tr("Abriendo…") }}</span>
+                        <span class="intel-dot" :class="connectedSet.has(p.toolkit) ? 'dot-ok' : 'dot-off'" style="margin-left:2px"></span>
+                    </button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Existing connections list -->
+        <div class="configuracion-div-stack" x-show="!cLoading && cConnections.length" >
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;margin-bottom:8px">{{ tr("Conexiones activas") }}</div>
+            <template x-for="c in cConnections" :key="c.id || c.toolkit">
+                <div class="card configuracion-connection-row" >
+                    <div class="intel-dot" :class="c.status==='ACTIVE'?'dot-ok':'dot-off'"></div>
+                    <div class="configuracion-div-spacing" >
+                        <div class="configuracion-div-spacing-2"  x-text="(c.toolkit || '').replace(/_/g,' ')"></div>
+                        <div class="configuracion-div-caption"  x-text="c.status + (c.last_synced_at ? ct(' · última obs ')+fmtDate(c.last_synced_at) : '')"></div>
+                    </div>
+                    <button class="btn btn-ghost configuracion-btn-spacing"
+                            @click="connectPlatform(c.toolkit)"
+                            :disabled="!sdkConfigured || connecting === c.toolkit">
+                        <span x-show="connecting !== c.toolkit">{{ tr("Reautorizar") }}</span>
+                        <span x-show="connecting === c.toolkit">{{ tr("Abriendo…") }}</span>
+                    </button>
+                    <span class="intel-status-pill" :class="c.status==='ACTIVE'?'ok':'off'" x-text="c.status"></span>
+                </div>
+            </template>
+        </div>
+
+        <div x-show="!cLoading && !sdkConfigured" style="font-size:0.85rem;opacity:0.6;padding:8px 0">
+            {{ tr("Composio no está configurado — falta API key en el servidor.") }}
+        </div>
+        <div class="intel-error" x-show="!cLoading && cError" x-text="cError"></div>
+        <div class="intel-error configuracion-intel-error-tone" x-show="!cLoading && !cError && cWarning" x-text="cWarning" ></div>
+        <div x-show="connectError" class="intel-error" style="margin-top:8px" x-text="connectError"></div>
+    </div>
+
+    <!-- ══ GOOGLE STUDIO ══════════════════════════════════════════ -->
+    {% include "carolina/google_studio.html" %}
+
+    <!-- ══ X API ══════════════════════════════════════════════ -->
+    <div class="card configuracion-integration-section" >
+        <div class="configuracion-integration-heading" >
+            <h2 class="configuracion-h2-spacing" >X API (Twitter)</h2>
+        </div>
+        <p class="page-sub configuracion-page-sub-spacing" >{{ tr("Conexión nativa a la API de X para lectura de analíticas y publicaciones.") }}</p>
+        
+        <div class="intel-error configuracion-intel-error-tone" >
+            {{ tr("La configuración de la API de X está pendiente de habilitación.") }}
+        </div>
+    </div>
+
+    <!-- ══ WORKSPACES & PROJECTS ══════════════════════════════════════════ -->
+    <div class="card configuracion-integration-section" id="workspaces" x-data="workspacePage()">
+        <div class="configuracion-integration-heading">
+            <h2 class="configuracion-h2-spacing">{{ tr("Espacios y proyectos") }}</h2>
+            <button class="btn btn-ghost" @click="loadWorkspaces()" :disabled="wsLoading">{{ tr("Actualizar") }}</button>
+        </div>
+        <p class="page-sub configuracion-page-sub-spacing">{{ tr("Crea nuevos workspaces en Memlord y proyectos dentro de ellos. Un proyecto es una etiqueta (project:nombre) para agrupar memorias.") }}</p>
+
+        <!-- Create workspace -->
+        <div class="configuracion-create-section">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;margin-bottom:10px">{{ tr("Crear workspace") }}</div>
+            <div class="configuracion-create-row">
+                <input class="form-input" x-model="newWsName" maxlength="80"
+                       placeholder="{{ tr('Nombre del workspace') }}"
+                       aria-label="{{ tr('Nombre del workspace') }}"
+                       @keydown.enter="createWorkspace()">
+                <input class="form-input" x-model="newWsDesc" maxlength="200"
+                       placeholder="{{ tr('Descripción (opcional)') }}"
+                       aria-label="{{ tr('Descripción del workspace') }}">
+                <button class="btn btn-primary" @click="createWorkspace()" :disabled="!newWsName.trim() || wsCreating">
+                    <span x-text="wsCreating ? ct('Creando…') : ct('Crear workspace')"></span>
+                </button>
+            </div>
+            <p x-show="wsCreateMsg" x-text="wsCreateMsg" role="status"
+               :class="wsCreateError ? 'intel-error' : 'configuracion-create-success'"
+               style="margin-top:8px"></p>
+        </div>
+
+        <!-- Create project -->
+        <div class="configuracion-create-section" style="margin-top:20px">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;margin-bottom:10px">{{ tr("Crear proyecto en workspace") }}</div>
+            <div class="configuracion-create-row">
+                <select class="form-select" x-model="projWsId" aria-label="{{ tr('Workspace') }}">
+                    <option value="">{{ tr("Elegir workspace…") }}</option>
+                    <template x-for="ws in workspaces" :key="ws.id">
+                        <option :value="ws.id" x-text="ws.name + (ws.is_personal ? ' (personal)' : '')"></option>
+                    </template>
+                </select>
+                <input class="form-input" x-model="newProjName" maxlength="80"
+                       placeholder="{{ tr('Nombre del proyecto') }}"
+                       aria-label="{{ tr('Nombre del proyecto') }}"
+                       @keydown.enter="createProject()">
+                <button class="btn btn-primary" @click="createProject()" :disabled="!projWsId || !newProjName.trim() || projCreating">
+                    <span x-text="projCreating ? ct('Creando…') : ct('Crear proyecto')"></span>
+                </button>
+            </div>
+            <p x-show="projCreateMsg" x-text="projCreateMsg" role="status"
+               :class="projCreateError ? 'intel-error' : 'configuracion-create-success'"
+               style="margin-top:8px"></p>
+        </div>
+
+        <!-- Existing workspaces list -->
+        <div x-show="wsLoading" class="loading">{{ tr("Cargando espacios…") }}</div>
+        <div x-show="!wsLoading && workspaces.length > 0" style="margin-top:20px">
+            <div style="font-size:0.8rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;opacity:0.6;margin-bottom:8px">{{ tr("Workspaces accesibles") }}</div>
+            <div class="configuracion-div-stack">
+                <template x-for="ws in workspaces" :key="ws.id">
+                    <div class="card configuracion-connection-row">
+                        <div class="intel-dot dot-ok"></div>
+                        <div class="configuracion-div-spacing">
+                            <div class="configuracion-div-spacing-2" x-text="ws.name"></div>
+                            <div class="configuracion-div-caption" x-text="'ID: ' + ws.id + (ws.is_personal ? ' · Personal' : '') + (ws.role ? ' · ' + ws.role : '')"></div>
+                            <div class="configuracion-project-list" x-show="ws.projects && ws.projects.length">
+                                <template x-for="p in (ws.projects || [])" :key="p.id">
+                                    <span class="tag" :title="p.tag" x-text="p.name"></span>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        <div x-show="wsError" class="intel-error" x-text="wsError"></div>
+    </div>
+
+</div>
+
+
+<script>
+function configPage() {
+    return {
+        cConnections: [],
+        cLoading: false,
+        connecting: null,
+        connectError: null,
+        cError: null,
+        cWarning: null,
+        sdkConfigured: false,
+        connectedSet: new Set(),
+
+        availablePlatforms: [
+            { toolkit: 'instagram',   icon: '📸', label: 'Instagram' },
+            { toolkit: 'youtube',     icon: '▶',  label: 'YouTube' },
+            { toolkit: 'facebook',    icon: '👥', label: 'Facebook' },
+            { toolkit: 'googlecalendar', icon: '📅', label: 'Google Calendar' },
+            { toolkit: 'gmail',       icon: '✉️', label: 'Gmail' },
+            { toolkit: 'googledrive', icon: '📁', label: 'Google Drive' },
+            { toolkit: 'github',      icon: '🐙', label: 'GitHub' },
+        ],
+
+        async init() {
+            await this.loadComposio();
+        },
+
+        async loadComposio() {
+            this.cLoading = true;
+            this.cError = null;
+            this.cWarning = null;
+            try {
+                const r = await fetch('/memory/carolina/api/intel/connections');
+                // A redirect to login means the session expired
+                if (r.redirected || r.url.includes('/login')) {
+                    this.cError = ct('Sesión expirada — recarga la página e inicia sesión de nuevo.');
+                    this.cLoading = false;
+                    return;
+                }
+                const text = await r.text();
+                let data;
+                try { data = JSON.parse(text); }
+                catch { 
+                    this.cError = ct('Sesión expirada — recarga la página e inicia sesión de nuevo.');
+                    this.cLoading = false;
+                    return;
+                }
+                if (r.ok) {
+                    if (!data.ok) {
+                        this.cError = data.error || ct('Error verificando Composio.');
+                    } else {
+                        this.cConnections = data.connections || [];
+                        this.cWarning = data.warning;
+                        this.sdkConfigured = data.sdk_configured;
+                        this.connectedSet = new Set(
+                            this.cConnections
+                                .filter(c => c.status === 'ACTIVE')
+                                .map(c => c.toolkit)
+                        );
+                    }
+                } else {
+                    this.cError = data.error || `HTTP ${r.status}`;
+                }
+            } catch (e) {
+                this.cError = e.message;
+            }
+            this.cLoading = false;
+        },
+
+        async connectPlatform(toolkit) {
+            this.connecting = toolkit;
+            this.connectError = null;
+            try {
+                const r = await fetch(`/memory/carolina/api/intel/auth/${toolkit}`, { method: 'POST' });
+                const data = await r.json();
+                if (r.ok && data.redirect_url) {
+                    window.open(data.redirect_url, '_blank');
+                } else {
+                    this.connectError = data.detail || data.error || ct('Error al iniciar autorización.');
+                }
+            } catch(e) {
+                this.connectError = e.message;
+            }
+            this.connecting = null;
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso.replace(' ','T'));
+            return isNaN(d) ? iso : d.toLocaleString();
+        }
+    };
+}
+</script>
+<script>
+function configOverview() {
+    return {
+        items: [], loading: false, error: '',
+        async init() { await this.load(); },
+        async load() {
+            this.loading = true; this.error = '';
+            try {
+                const r = await fetch('/api/config/overview', { credentials: 'same-origin' });
+                if (!r.ok) throw new Error(ct('No se pudo comprobar el estado.') + ` (${r.status})`);
+                this.items = (await r.json()).items || [];
+            } catch (e) { this.error = e.message; }
+            finally { this.loading = false; }
+        },
+        label(state) {
+            return { ok: ct('Activo'), pending: ct('Pendiente'), off: ct('Sin configurar'), down: ct('Sin respuesta') }[state] || state;
+        },
+        summary() {
+            if (!this.items.length) return '';
+            const ok = this.items.filter((i) => i.state === 'ok').length;
+            return `${ok} / ${this.items.length} ` + ct('servicios activos');
+        },
+    };
+}
+</script>
+<script>
+function workspacePage() {
+    return {
+        workspaces: [],
+        wsLoading: false,
+        wsError: null,
+        newWsName: '',
+        newWsDesc: '',
+        wsCreating: false,
+        wsCreateMsg: '',
+        wsCreateError: false,
+        projWsId: '',
+        newProjName: '',
+        projCreating: false,
+        projCreateMsg: '',
+        projCreateError: false,
+
+        async init() {
+            await this.loadWorkspaces();
+        },
+
+        async loadWorkspaces() {
+            this.wsLoading = true;
+            this.wsError = null;
+            try {
+                const r = await fetch('/api/workspaces/list');
+                if (!r.ok) {
+                    const d = await r.json().catch(() => ({}));
+                    this.wsError = d.detail || ct('Error al cargar workspaces.');
+                    return;
+                }
+                const data = await r.json();
+                this.workspaces = Array.isArray(data) ? data : (data.items || data.workspaces || []);
+                await Promise.all(this.workspaces.map((ws) => this.loadProjects(ws)));
+            } catch (e) {
+                this.wsError = e.message;
+            } finally {
+                this.wsLoading = false;
+            }
+        },
+
+        async loadProjects(ws) {
+            try {
+                const r = await fetch(`/api/workspaces/${ws.id}/projects`);
+                ws.projects = r.ok ? ((await r.json()).items || []) : [];
+            } catch { ws.projects = []; }
+        },
+
+        async createWorkspace() {
+            const name = this.newWsName.trim();
+            if (!name) return;
+            this.wsCreating = true;
+            this.wsCreateMsg = '';
+            this.wsCreateError = false;
+            try {
+                const r = await fetch('/api/workspaces/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+                    body: JSON.stringify({ name, description: this.newWsDesc.trim() })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) {
+                    this.wsCreateError = true;
+                    this.wsCreateMsg = d.detail || ct('No se pudo crear el workspace.');
+                } else {
+                    this.wsCreateMsg = ct('Workspace creado: ') + (d.name || name);
+                    this.newWsName = '';
+                    this.newWsDesc = '';
+                    await this.loadWorkspaces();
+                }
+            } catch (e) {
+                this.wsCreateError = true;
+                this.wsCreateMsg = e.message;
+            } finally {
+                this.wsCreating = false;
+            }
+        },
+
+        async createProject() {
+            const name = this.newProjName.trim();
+            const wsId = parseInt(this.projWsId, 10);
+            if (!name || !wsId) return;
+            this.projCreating = true;
+            this.projCreateMsg = '';
+            this.projCreateError = false;
+            try {
+                const r = await fetch(`/api/workspaces/${wsId}/projects`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
+                    body: JSON.stringify({ name, workspace_id: wsId })
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) {
+                    this.projCreateError = true;
+                    this.projCreateMsg = d.detail || ct('No se pudo crear el proyecto.');
+                } else {
+                    this.projCreateMsg = ct('Proyecto creado: ') + (d.name || name) + ' · ' + (d.tag || '');
+                    this.newProjName = '';
+                    const ws = this.workspaces.find((w) => w.id === wsId);
+                    if (ws) await this.loadProjects(ws);
+                }
+            } catch (e) {
+                this.projCreateError = true;
+                this.projCreateMsg = e.message;
+            } finally {
+                this.projCreating = false;
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

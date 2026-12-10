@@ -1,0 +1,153 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr("Tareas") }} · {{ tr("Mis Memorias") }}{% endblock %}
+{% block content %}
+<div class="page-tareas" x-data="tareasPage">
+
+    <div class="page-head">
+        <div class="eyebrow">{{ tr("Gestión · Task management") }}</div>
+        <h1>{{ tr("Tareas") }} </h1>
+        <p class="page-sub">{{ tr("Pendientes, en curso y completadas para el proyecto y para ti.") }}</p>
+    </div>
+
+    <div class="portal-toolbar"><label>{{ tr("Espacio") }} <select class="form-select" x-model="scope" @change="load()"><option value="project">{{ tr("Proyecto") }}</option><option value="personal">{{ tr("Personal") }}</option></select></label></div>
+    <!-- Add task -->
+    <div class="card tareas-card-spacing" >
+        <div class="tareas-div-row" >
+            <div class="tareas-div-size" >
+                <input class="form-input tareas-new-task-spacing" x-model="newTask" placeholder="{{ tr('Nueva tarea · New task…') }}"
+                       @keydown.enter="addTask()" >
+            </div>
+            <select class="form-select tareas-new-priority-size" x-model="newPriority" >
+                <option value="high">{{ tr("🔴 Alta · High") }}</option>
+                <option value="med" selected>{{ tr("🟡 Media · Med") }}</option>
+                <option value="low">{{ tr("🟢 Baja · Low") }}</option>
+            </select>
+            <select class="form-select tareas-new-priority-size" x-model="newWs" >
+                <option value="project">{{ tr("👥 Proyecto") }}</option>
+                <option value="personal">{{ tr("🔒 Personal") }}</option>
+            </select>
+            <button class="btn btn-primary tareas-btn-spacing" @click="addTask()" :disabled="!newTask.trim()||busy"
+                    >{{ tr("+ Añadir") }}</button>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="contrib-tabs tareas-contrib-tabs-spacing" >
+        <button class="contrib-tab" :class="{ active: filter === 'all' }" @click="filter='all'">{{ tr("Todas · All") }} <span class="tab-count" x-text="tasks.length"></span></button>
+        <button class="contrib-tab" :class="{ active: filter === 'pending' }" @click="filter='pending'">{{ tr("Pendientes") }} <span class="tab-count" x-text="tasks.filter(t=>!t.done).length"></span></button>
+        <button class="contrib-tab" :class="{ active: filter === 'done' }" @click="filter='done'">{{ tr("Completadas") }} <span class="tab-count" x-text="tasks.filter(t=>t.done).length"></span></button>
+    </div>
+
+    <div class="loading" x-show="loading">{{ tr("Cargando tareas…") }}</div>
+
+    <div class="tareas-div-stack" >
+        <template x-for="t in filtered" :key="t.id">
+            <div class="todo-item" :class="{ done: t.done }">
+                <button type="button" class="todo-check" :class="{ checked: t.done }" :aria-pressed="t.done" :aria-label="t.title" :disabled="busy" @click="toggleDone(t)"></button>
+                <div class="tareas-div-size-2" >
+                    <div class="todo-text" x-text="t.title"></div>
+                    <div class="todo-meta">
+                        <span class="contrib-pill"
+                              :style="'background:'+contribColor(t.user_id)+'18;color:'+contribColor(t.user_id)"
+                              x-text="t.contributor"></span>
+                        <span class="tareas-span-spacing"  x-text="t.date"></span>
+                    </div>
+                </div>
+                <span class="todo-priority" :class="'priority-' + t.priority"
+                      x-text="{ high:ct('Alta'), med:ct('Media'), low:ct('Baja') }[t.priority] || t.priority"></span>
+            </div>
+        </template>
+    </div>
+
+    <div class="empty-state" x-show="!loading && filtered.length === 0">
+        <div class="icon">✓</div>
+        <div x-show="filter === 'done'">{{ tr("Sin completadas todavía.") }}</div>
+        <div x-show="filter !== 'done'">{{ tr("¡Todo al día! · All caught up!") }}</div>
+    </div>
+
+    <div class="portal-error" role="alert" x-show="errorMsg" x-text="errorMsg" x-cloak></div>
+    <div class="toast success" x-show="saved" x-transition>{{ tr("Tarea guardada ✦") }}</div>
+</div>
+
+<script>
+/*
+  Tasks are stored as `instruction` memories with metadata:
+  { task: true, done: false, priority: 'med' }
+  This keeps them queryable from MCP too.
+*/
+function tareasPage() {
+    return {
+        tasks: [], scope: 'project', errorMsg: '',
+        filter: 'pending',
+        newTask: '', newPriority: 'med', newWs: 'project',
+        loading: true, busy: false, saved: false,
+        COLORS: ['#B90040','#C7A46B','#5B7FBF'],
+
+        get filtered() {
+            if (this.filter === 'pending') return this.tasks.filter(t => !t.done);
+            if (this.filter === 'done') return this.tasks.filter(t => t.done);
+            return this.tasks;
+        },
+
+        async init() { await this.load(); },
+
+        async load() {
+            this.loading = true;
+            try {
+                const items=await Carolina.memories(this.scope, {memory_type:'instruction'});
+                this.tasks=items.map(m=>{ let meta=m.metadata || {}; if(typeof meta==='string') { try {meta=JSON.parse(meta);}catch{meta={};} } return {id:m.id,title:meta.task_title || m.content,done:meta.done===true,priority:meta.priority||'med',user_id:m.created_by,contributor:m.created_by_display_name,date:this.fmtDate(m.created_at),ws:m.workspace_id,tags:m.tags || [],memory_type:m.memory_type,meta,isTask:meta.task===true || (m.name||'').startsWith('tarea-')}; }).filter(t=>t.isTask);
+            } catch(error) { this.errorMsg=error.message; }
+            this.loading = false;
+        },
+
+        async addTask() {
+            try {
+            if (!this.newTask.trim()) return;
+            this.busy = true;
+            const slug = 'tarea-' + this.newTask.trim().toLowerCase()
+                .normalize('NFD').replace(/\p{Diacritic}/gu,'')
+                .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,55);
+            const wsId = this.newWs === 'personal' ? {{ personal_workspace_id or workspace_id }} : {{ workspace_id }};
+            const r = await fetch('/api/memories/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: slug,
+                    content: this.newTask,
+                    memory_type: 'instruction',
+                    workspace_id: wsId,
+                    tags: ['tarea'],
+                    metadata: { task:true, task_title:this.newTask, done:false, priority:this.newPriority },
+                }),
+            });
+            if (r.ok) {
+                this.newTask = '';
+                this.saved = true;
+                setTimeout(() => this.saved = false, 2000);
+                this.scope=this.newWs; await this.load();
+            } else { this.errorMsg=ct('No se pudo guardar.'); }
+            this.busy = false;
+            } catch(error) { Carolina.notice(error.message); } finally { this.busy=false; this.loading=false; this.uploading=false; }
+        },
+
+        async toggleDone(task) {
+            this.busy=true;this.errorMsg='';
+            try {
+                await Carolina.request('/api/memories/'+task.ws+'/'+task.id, {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({memory_type:task.memory_type,tags:task.tags,metadata:{...task.meta,done:!task.done}})});
+                task.done=!task.done;task.meta.done=task.done;
+            } catch(error) { this.errorMsg=error.message; } finally { this.busy=false; }
+        },
+
+        contribColor(uid) {
+            return this.COLORS[Math.abs(uid||0) % this.COLORS.length];
+        },
+
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso.replace(' ','T'));
+            return isNaN(d) ? '' : d.toLocaleDateString(Carolina.locale,{day:'numeric',month:'short'});
+        },
+    };
+}
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr('Publicación Social') }} · {{ tr('Mis Memorias') }}{% endblock %}
+{% block content %}
+<div class="page-social" x-data="socialPage" x-init="init()">
+    <div class="page-head">
+        <div class="eyebrow social-eyebrow-row" >
+            <span>{{ tr('Estudio Carolina') }}</span>
+        </div>
+        <h1>{{ tr('Publicación Social') }}</h1>
+        <p class="page-sub">{{ tr('Cola de publicación, borradores y despliegue a redes.') }}</p>
+    </div>
+
+    <div class="loading" x-show="loading">{{ tr('Cargando estado de integración…') }}</div>
+
+    <!-- Composio warning card -->
+    <div x-show="!loading && !sdkConfigured" class="card social-card-spacing" >
+        <h3 class="social-h3-tone" >{{ tr('⚠️ Integración no disponible') }}</h3>
+        <p class="social-p-caption"  x-text="warningMessage"></p>
+        <p class="social-p-caption-2" >
+            {{ tr('Las cuentas de redes sociales se conectan mediante Composio SDK. Verifica la configuración del servidor o contacta al administrador.') }}
+        </p>
+    </div>
+
+    <!-- Connected accounts (when available) -->
+    <div x-show="!loading && connections.length > 0" class="card">
+        <h3 class="social-h3-spacing" >{{ tr('Cuentas conectadas') }}</h3>
+        <div class="social-div-stack" >
+            <template x-for="conn in connections" :key="conn.id">
+                <div class="social-div-row" >
+                    <div class="social-div-row-2" >
+                        <div class="social-div-spacing"  x-text="platformIcon(conn.platform)"></div>
+                        <div>
+                            <div class="social-div-spacing-2"  x-text="conn.platform"></div>
+                            <div class="social-div-caption"  x-text="conn.account || ct('No especificado')"></div>
+                        </div>
+                    </div>
+                    <div class="social-div-row-3" >
+                        <span :class="conn.status === 'active' ? 'status-pill-active' : 'status-pill-inactive'"
+                              x-text="conn.status === 'active' ? ct('Activa') : ct('Inactiva')"></span>
+                        <button class="btn btn-ghost social-btn-spacing" 
+                                @click="reauth(conn.platform)">{{ tr('Reautorizar') }}</button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Publication actions (disabled when not configured) -->
+    <div x-show="!loading" class="card">
+        <h3 class="social-h3-spacing-2" >{{ tr('Acciones de publicación') }}</h3>
+        <p class="social-p-caption-3" >
+            {{ tr('Crear, programar y publicar contenido en tus redes sociales conectadas.') }}
+        </p>
+        <div class="social-div-row-4" >
+            <button class="btn btn-primary social-btn-spacing-2" disabled
+                    
+                    title="{{ tr('Disponible tras configurar Composio') }}">
+                {{ tr('Nueva publicación') }}
+            </button>
+            <button class="btn btn-ghost social-btn-spacing-2" disabled
+                    
+                    title="{{ tr('Disponible tras configurar Composio') }}">
+                {{ tr('Ver borradores') }}
+            </button>
+            <button class="btn btn-ghost social-btn-spacing-2" disabled
+                    
+                    title="{{ tr('Disponible tras configurar Composio') }}">
+                {{ tr('Calendario de publicaciones') }}
+            </button>
+        </div>
+        <p class="social-p-caption-4" >
+            <strong>{{ tr('Estado:') }}</strong> <span x-text="sdkConfigured ? ct('Configurado') : ct('Disponible tras configurar Composio')"></span>
+        </p>
+    </div>
+
+</div>
+
+
+<script>
+function socialPage() {
+    return {
+        loading: true,
+        sdkConfigured: false,
+        connections: [],
+        warningMessage: '',
+
+        async init() {
+            const r = await fetch('/memory/carolina/api/intel/connections');
+            if (r.ok) {
+                const data = await r.json();
+                this.connections = data.connections || [];
+                this.warningMessage = data.warning || '';
+                this.sdkConfigured = data.sdk_configured || false;
+            }
+            this.loading = false;
+        },
+
+        platformIcon(platform) {
+            const icons = {
+                instagram: '📷',
+                facebook: '👍',
+                twitter: '🐦',
+                linkedin: '💼',
+                youtube: '▶️'
+            };
+            return icons[platform?.toLowerCase()] || '📱';
+        },
+
+        async reauth(platform) {
+            try {
+                const r = await fetch(`/memory/carolina/api/intel/auth/${platform}`, { method: 'POST' });
+                if (!r.ok) {
+                    const err = await r.json();
+                    alert(err.detail || ct('Error al reautorizar.'));
+                }
+            } catch (e) {
+                alert(ct('No se puede conectar con el servicio de integración.'));
+            }
+        }
+    };
+}
+</script>
+{% endblock %}

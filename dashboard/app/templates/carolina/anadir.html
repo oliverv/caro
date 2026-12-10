@@ -1,0 +1,587 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr("Añadir memoria") }} · {{ tr("Mis Memorias") }}{% endblock %}
+{% block content %}
+<div class="page-anadir" x-data="nuevaMemoria()" @keydown.window.ctrl.s.prevent="save()" @keydown.window.meta.s.prevent="save()">
+
+    <div class="page-head">
+        <div class="eyebrow">{{ tr("Nueva entrada · New entry") }}</div>
+        <h1 x-text="savedId ? ct('Editar memoria') : ct('Añadir memoria')">{{ tr("Añadir memoria") }}</h1>
+        <p class="add-dest-title" :class="{ 'is-other': isOther() }" role="status">
+            <span>{{ tr("Guardando en") }}</span>
+            <strong x-text="wsLabel(currentWs())"></strong>
+            <template x-if="projectTag"><span>› <strong x-text="projectName()"></strong></span></template>
+        </p>
+        <p class="page-sub">{{ tr("Guarda un hecho, decisión o idea · Save a fact, decision or idea.") }}</p>
+    </div>
+
+    <div class="add-layout">
+
+        <!-- ── Main form ─────────────────────────────────────── -->
+        <form class="card add-card" @submit.prevent="save()">
+
+            <!-- Sticky action bar: primary actions always visible -->
+            <div class="add-toolbar" role="toolbar" aria-label="{{ tr('Acciones de la memoria') }}">
+                <span class="add-toolbar-status" role="status" aria-live="polite"
+                      x-text="dictating() ? ct('Escuchando… habla y el texto aparecerá en Contenido') : (savedId ? ct('Memoria guardada') : (content.trim() && name.trim() ? ct('Lista para guardar') : ct('Escribe un título y contenido')))"></span>
+                <div class="add-toolbar-actions">
+                    <button type="button" class="btn btn-ghost add-tool-btn" @click="runEnrich()" :disabled="enriching || content.trim().length < 20"
+                            title="{{ tr('Sugerir título, tipo, etiquetas y mejorar el texto con AI') }}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4ZM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9ZM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6Z"/></svg>
+                        <span x-text="enriching ? ct('Enriqueciendo…') : ct('Enriquecer')"></span>
+                    </button>
+                    <button type="button" class="btn btn-ghost add-tool-btn" :class="{ 'is-live': dictating() }" @click="dictate()"
+                            :aria-pressed="dictating()" :disabled="!dictationReady()"
+                            :title="dictating() ? ct('Detener dictado') : ct('Dictar en Contenido')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+                        <span x-text="dictating() ? ct('Detener') : ct('Dictar')"></span>
+                    </button>
+                    <button type="button" class="btn btn-ghost add-tool-btn" @click="reset()" :disabled="busy">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+                        <span>{{ tr("Limpiar") }}</span>
+                    </button>
+                    <button class="btn btn-primary add-tool-btn add-save-btn" type="submit" :disabled="busy || !content.trim() || !name.trim()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 3h11l3 3v15H5ZM8 3v6h8V3M8 21v-7h8v7"/></svg>
+                        <span x-text="busy ? ct('Guardando…') : ct('Guardar')"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Destination: fixed to Carolina Barcellona unless she deliberately changes it -->
+            <div class="add-dest-box" :class="{ 'is-other': isOther() }">
+                <div class="add-dest-summary">
+                    <div>
+                        <span class="form-label">{{ tr("Destino") }}</span>
+                        <div class="add-dest-value">
+                            <strong x-text="wsLabel(currentWs())"></strong>
+                            <span x-show="projectTag">› <span x-text="projectName()"></span></span>
+                            <span class="form-hint" x-text="wsHint()"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" x-show="!originalWs" @click="destOpen = !destOpen" :aria-expanded="destOpen"
+                            x-text="destOpen ? ct('Listo') : ct('Cambiar destino')"></button>
+                </div>
+
+                <p class="add-dest-warn" x-show="isOther()" role="alert">
+                    ⚠️ <span x-text="ct('Atención: esta memoria NO se guardará en Carolina Barcellona sino en') + ' ' + wsLabel(currentWs()) + (projectTag ? ' › ' + projectName() : '') + '.'"></span>
+                    <button type="button" class="fbar-clear" @click="resetDest()">{{ tr("Volver a Carolina Barcellona") }}</button>
+                </p>
+
+                <div class="add-dest" x-show="destOpen">
+                    <div class="form-group add-dest-field">
+                        <label class="form-label" for="add-ws">{{ tr("Espacio") }}</label>
+                        <select id="add-ws" class="form-select" x-model.number="wsId" :disabled="!!originalWs" @change="tagList = tagList.filter(t => !t.startsWith('project:')); loadProjects()">
+                            <template x-for="ws in workspaces" :key="ws.id">
+                                <option :value="ws.id" :selected="ws.id === wsId" x-text="wsLabel(ws)"></option>
+                            </template>
+                        </select>
+                        <div class="add-new" x-show="newWsOpen">
+                            <input class="form-input" x-model="newWsName" maxlength="80" placeholder="{{ tr('Nombre del nuevo espacio') }}" @keydown.enter.prevent="createWorkspace()">
+                            <button type="button" class="btn btn-primary btn-sm" @click="createWorkspace()" :disabled="!newWsName.trim() || creating">{{ tr("Crear") }}</button>
+                        </div>
+                        <button type="button" class="add-new-link" x-show="!newWsOpen" @click="newWsOpen = true">+ {{ tr("Nuevo espacio") }}</button>
+                    </div>
+                    <div class="form-group add-dest-field">
+                        <label class="form-label" for="add-proj">{{ tr("Proyecto") }} <span class="form-hint">{{ tr("(opcional)") }}</span></label>
+                        <select id="add-proj" class="form-select" x-model="projectTag" @change="applyProject()" :disabled="!projects.length">
+                            <option value="">{{ tr("Sin proyecto") }}</option>
+                            <template x-for="p in projects" :key="p.id">
+                                <option :value="p.tag" :selected="p.tag === projectTag" x-text="p.name"></option>
+                            </template>
+                        </select>
+                        <div class="add-new" x-show="newProjOpen">
+                            <input class="form-input" x-model="newProjName" maxlength="80" placeholder="{{ tr('Nombre del nuevo proyecto') }}" @keydown.enter.prevent="createProject()">
+                            <button type="button" class="btn btn-primary btn-sm" @click="createProject()" :disabled="!newProjName.trim() || creating">{{ tr("Crear") }}</button>
+                        </div>
+                        <button type="button" class="add-new-link" x-show="!newProjOpen" @click="newProjOpen = true">+ {{ tr("Nuevo proyecto") }}</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI enrichment suggestions -->
+            <section class="add-enrich" x-show="enrich" x-cloak aria-labelledby="add-enrich-title">
+                <div class="add-enrich-head">
+                    <h3 id="add-enrich-title">✨ {{ tr("Sugerencias del asistente") }}</h3>
+                    <div class="add-enrich-actions">
+                        <button type="button" class="btn btn-primary btn-sm" @click="applyAll()">{{ tr("Aplicar todo") }}</button>
+                        <button type="button" class="btn btn-ghost btn-sm" @click="enrich = null">{{ tr("Descartar") }}</button>
+                    </div>
+                </div>
+                <p class="add-enrich-summary" x-show="enrich?.summary" x-text="enrich?.summary"></p>
+                <dl class="add-enrich-list">
+                    <div x-show="enrich?.title"><dt>{{ tr("Título") }}</dt><dd><code x-text="enrich?.title"></code></dd>
+                        <button type="button" class="btn btn-ghost btn-sm" @click="name = enrich.title">{{ tr("Usar") }}</button></div>
+                    <div x-show="enrich?.type"><dt>{{ tr("Tipo") }}</dt><dd x-text="typeLabel(enrich?.type)"></dd>
+                        <button type="button" class="btn btn-ghost btn-sm" @click="type = enrich.type">{{ tr("Usar") }}</button></div>
+                    <div x-show="enrich?.tags?.length"><dt>{{ tr("Etiquetas") }}</dt>
+                        <dd class="add-enrich-tags"><template x-for="t in (enrich?.tags || [])" :key="t">
+                            <button type="button" class="tag-suggest-btn" :class="{ used: tagList.includes(t) }" @click="quickTag(t)" x-text="'#' + t"></button>
+                        </template></dd>
+                        <button type="button" class="btn btn-ghost btn-sm" @click="enrich.tags.forEach(t => tagList.includes(t) || tagList.push(t))">{{ tr("Todas") }}</button></div>
+                </dl>
+                <details class="add-enrich-improved" x-show="enrich?.improved">
+                    <summary>{{ tr("Texto mejorado") }}</summary>
+                    <pre x-text="enrich?.improved"></pre>
+                    <button type="button" class="btn btn-ghost btn-sm" @click="useImproved()">{{ tr("Reemplazar contenido") }}</button>
+                </details>
+            </section>
+
+            <!-- Type picker (visual cards) -->
+            <div class="form-group">
+                <label class="form-label">{{ tr("Tipo de memoria · Memory type") }}</label>
+                <div class="type-grid">
+                    <template x-for="t in TYPES" :key="t.value">
+                        <button type="button" class="type-btn" :class="{ active: type === t.value }"
+                                @click="type = t.value"
+                                :style="type === t.value ? 'border-color:' + t.color + ';background:' + t.color + '12' : ''">
+                            <span class="type-btn-icon" :style="'color:' + t.color" x-text="t.icon"></span>
+                            <span class="type-btn-name" x-text="t.es"></span>
+                            <span class="type-btn-hint" x-text="t.hint"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Title with auto-suggestion -->
+            <div class="form-group">
+                <label class="form-label" for="name">
+                    {{ tr("Título · Title") }}
+                    <span class="form-hint anadir-form-hint-spacing" >{{ tr("Escribe con normalidad") }}</span>
+                </label>
+                <div class="anadir-div-spacing" >
+                    <input class="form-input" id="name" x-model="name" required
+                           placeholder="{{ tr('p. ej. Precio del libro Keto DIOSA') }}"
+                           >
+                    <button type="button" class="suggest-btn" @click="suggestTitle()"
+                            title="{{ tr('Sugerir título · Suggest title') }}" x-show="content.length > 20">
+                        ✨
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content with character count -->
+            <div class="form-group">
+                <label class="form-label" for="content">
+                    {{ tr("Contenido · Content") }}
+                    <span class="char-count" :class="{ warn: content.length > 9000 }"
+                          x-text="content.length + ' / 10000'"></span>
+                </label>
+                <textarea class="form-textarea" id="content" x-ref="content" x-model="content" required
+                          rows="18" maxlength="10000"
+                          placeholder="{{ tr('Describe con detalle lo que quieres recordar. Sé específica: fechas, nombres, decisiones tomadas, contexto, próximos pasos…') }}"></textarea>
+            </div>
+
+            <!-- Tag input with suggestions -->
+            <div class="form-group">
+                <label class="form-label">
+                    {{ tr("Etiquetas · Tags") }}
+                    <span class="form-hint anadir-form-hint-spacing-2" >{{ tr("Enter o coma para añadir") }}</span>
+                </label>
+                <div class="tag-input-wrap">
+                    <div class="tag-chips">
+                        <template x-for="(tag, i) in tagList" :key="i">
+                            <span class="tag-chip">
+                                #<span x-text="tag"></span>
+                                <button type="button" @click="removeTag(i)">×</button>
+                            </span>
+                        </template>
+                        <input class="tag-inline-input" x-model="tagInput"
+                               placeholder="{{ tr('añadir etiqueta…') }}"
+                               @keydown.enter.prevent="addTag()"
+                               @keydown.","="addTag()"
+                               @keydown.backspace="tagInput==='' && tagList.length && removeTag(tagList.length-1)">
+                    </div>
+                </div>
+                <!-- Tag suggestions from workspace -->
+                <div class="tag-suggestions" x-show="rankedTags().length">
+                    <span class="anadir-span-caption" x-text="(content.trim() || name.trim()) ? ct('Relacionadas:') : ct('Más usadas:')"></span>
+                    <template x-for="t in rankedTags()" :key="t">
+                        <button type="button" class="tag-suggest-btn"
+                                @click="quickTag(t)"
+                                :class="{ used: tagList.includes(t) }"
+                                x-text="'#' + t"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Optional file attachment -->
+            <div class="form-group" x-show="savedId">
+                <label class="form-label">{{ tr("Adjuntar archivo · Attach file") }} <span class="form-hint">{{ tr("(opcional)") }}</span></label>
+                <div class="upload-mini" :class="{ dragover: drag }"
+                     @click="$refs.fileInput.click()"
+                     @dragover.prevent="drag=true" @dragleave.prevent="drag=false"
+                     @drop.prevent="pickFile($event)">
+                    <span x-show="!file">{{ tr("📎 Arrastra o toca · Drag or tap") }}</span>
+                    <span x-show="file" x-text="file?.name + ' (' + fmtBytes(file?.size) + ')'"></span>
+                </div>
+                <input class="anadir-input-hidden" x-ref="fileInput" type="file" 
+                       accept=".pdf,image/*,.txt,.md,.csv,.json"
+                       @change="e => { const f = e.target.files[0]; if(f) file=f; }">
+                <button type="button" class="btn btn-ghost anadir-btn-spacing" 
+                        @click="attachFile()" :disabled="!file || uploading" x-show="file">
+                    <span x-show="!uploading">{{ tr("Subir archivo") }}</span>
+                    <span x-show="uploading">{{ tr("Subiendo…") }}</span>
+                </button>
+            </div>
+
+        </form>
+
+        <!-- ── Live preview ───────────────────────────────────── -->
+        <div class="preview-panel" x-show="name || content">
+            <div class="preview-inner card">
+                <div class="preview-eyebrow">{{ tr("Vista previa · Preview") }}</div>
+                <div class="anadir-div-spacing-2" >
+                    <span class="mem-type-xs"
+                          :style="'background:' + typeColor() + '12;color:' + typeColor()"
+                          x-text="typeEs()"></span>
+                </div>
+                <div class="preview-title" x-show="name" x-text="name"></div>
+                <div class="preview-content" x-show="content"
+                     x-text="content.length > 220 ? content.slice(0,220)+'…' : content"></div>
+                <div class="preview-meta">
+                    <span class="contrib-pill anadir-contrib-pill-tone" >
+                        {{ display_name }}
+                    </span>
+                    <span class="anadir-span-caption-2"  x-text="todayStr()"></span>
+                    <template x-for="t in tagList" :key="t">
+                        <span class="tag-xs" x-text="'#'+t"></span>
+                    </template>
+                </div>
+                <div class="preview-ws"
+                     x-text="(workspaces.find(w => w.id === wsId)?.is_personal ? '🔒 ' : '👥 ') + (workspaces.find(w => w.id === wsId)?.name || '') + (projectTag ? ' · ' + (projects.find(p => p.tag === projectTag)?.name || '') : '')"></div>
+            </div>
+
+            <!-- Tips -->
+            <div class="tips-box">
+                <div class="tips-title">{{ tr("💡 Consejos · Tips") }}</div>
+                <ul>
+                    <li>{{ tr("Usa") }} <b>{{ tr("Hecho") }}</b> {{ tr("para información objetiva confirmada.") }}</li>
+                    <li>{{ tr("Usa") }} <b>{{ tr("Decisión") }}</b> {{ tr("cuando hayas elegido un camino: anota por qué.") }}</li>
+                    <li>{{ tr("Usa") }} <b>{{ tr("Instrucción") }}</b> {{ tr("para reglas que el sistema debe seguir siempre.") }}</li>
+                    <li>{{ tr("Cuanto más específico el título, mejor lo encontrará la IA.") }}</li>
+                </ul>
+
+            </div>
+        </div>
+
+    </div><!-- .add-layout -->
+
+    <!-- Toasts -->
+    <div class="toast success anadir-toast-spacing" x-show="saved" x-transition >
+        {{ tr("✦ Memoria guardada · Memory saved") }}
+    </div>
+    <div class="toast error anadir-toast-spacing" x-show="errorMsg" x-transition x-text="errorMsg"
+         ></div>
+
+</div>
+
+
+<script>
+const TYPES = [
+    { value:'fact',        icon:'📌', es:ct('Hecho'),       en:'Fact',        hint:ct('Dato confirmado'),   color:'#B90040' },
+    { value:'decision',    icon:'⚡', es:ct('Decisión'),    en:'Decision',    hint:ct('Elección + por qué'), color:'#C7A46B' },
+    { value:'insight',     icon:'💡', es:ct('Conclusión'),  en:'Insight',     hint:ct('Patrón aprendido'),  color:'#5B7FBF' },
+    { value:'preference',  icon:'♡',  es:ct('Preferencia'), en:'Preference',  hint:ct('Me gusta / no'),     color:'#5B9B6B' },
+    { value:'instruction', icon:'📋', es:ct('Instrucción'), en:'Instruction', hint:ct('Regla permanente'),  color:'#8B5B9B' },
+    { value:'feedback',    icon:'★',  es:ct('Valoración'),  en:'Feedback',    hint:ct('Evaluación'),        color:'#D47B4A' },
+];
+
+function nuevaMemoria() {
+    return {
+        TYPES,
+        name: '', type: 'fact', content: '', tagList: [], tagInput: '',
+        wsMode: 'project',
+        busy: false, saved: false, errorMsg: '',
+        suggestedTags: [],
+        savedId: null, originalWs: null, originalMetadata: {}, loading:false,
+        file: null, drag: false, uploading: false,
+
+        workspaces: [], wsId: {{ workspace_id }}, projects: [], projectTag: '',
+        enrich: null, enriching: false,
+        destOpen: false, newWsOpen: false, newProjOpen: false, newWsName: '', newProjName: '', creating: false,
+        DEFAULT_WS: {{ workspace_id }},
+
+        currentWs() { return this.workspaces.find((w) => w.id === this.wsId) || { id: this.wsId, name: 'carolinabarcellona' }; },
+        wsLabel(ws) {
+            if (!ws) return '';
+            if (ws.id === this.DEFAULT_WS) return 'Carolina Barcellona';
+            if (ws.is_personal) return ct('Personal');
+            return ws.name;
+        },
+        projectName() { return this.projects.find((p) => p.tag === this.projectTag)?.name || this.projectTag.replace('project:', ''); },
+        isOther() { return this.wsId !== this.DEFAULT_WS; },
+        resetDest() { this.wsId = this.DEFAULT_WS; this.projectTag = ''; this.applyProject(); this.loadProjects(); },
+        async createWorkspace() {
+            const name = this.newWsName.trim(); if (!name) return;
+            if (!confirm(ct('Vas a crear un espacio NUEVO, separado de Carolina Barcellona. Las memorias que guardes allí no aparecerán en el espacio principal. ¿Continuar?'))) return;
+            this.creating = true;
+            try {
+                const r = await fetch('/api/workspaces/create', { method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf() }, body: JSON.stringify({ name }) });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.detail || ct('No se pudo crear el espacio.'));
+                this.newWsName = ''; this.newWsOpen = false;
+                await this.loadWorkspaces();
+                if (d.id) { this.wsId = d.id; await this.loadProjects(); }
+                Carolina.notice(ct('Espacio creado. Ojo: ahora estás guardando en') + ' ' + this.wsLabel(this.currentWs()));
+            } catch (e) { Carolina.notice(e.message); } finally { this.creating = false; }
+        },
+        async createProject() {
+            const name = this.newProjName.trim(); if (!name) return;
+            if (!confirm(ct('Vas a crear un proyecto nuevo en') + ' ' + this.wsLabel(this.currentWs()) + '. ' + ct('Esta memoria quedará dentro de ese proyecto. ¿Continuar?'))) return;
+            this.creating = true;
+            try {
+                const r = await fetch(`/api/workspaces/${this.wsId}/projects`, { method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf() }, body: JSON.stringify({ name }) });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.detail || ct('No se pudo crear el proyecto.'));
+                this.newProjName = ''; this.newProjOpen = false;
+                await this.loadProjects();
+                this.projectTag = d.tag; this.applyProject();
+            } catch (e) { Carolina.notice(e.message); } finally { this.creating = false; }
+        },
+        // Tags ranked by how related they are to what she is writing.
+        rankedTags() {
+            const text = (this.name + ' ' + this.content).toLocaleLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+            const pool = [...new Set([...(this.enrich?.tags || []), ...this.suggestedTags])].filter((t) => !this.tagList.includes(t));
+            if (!text.trim()) return pool.slice(0, 10);
+            const words = new Set(text.split(/[^a-z0-9ñ]+/).filter((w) => w.length > 2));
+            const score = (t) => {
+                const parts = t.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').split(/[-_\s]+/);
+                let s = (this.enrich?.tags || []).includes(t) ? 5 : 0;
+                for (const p of parts) {
+                    if (p.length < 3) continue;
+                    if (words.has(p)) s += 3;
+                    else if ([...words].some((w) => w.startsWith(p.slice(0, 5)) || p.startsWith(w.slice(0, 5)))) s += 1;
+                }
+                return s;
+            };
+            const ranked = pool.map((t) => [t, score(t)]).filter(([, sc]) => sc > 0).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+            return ranked.length ? ranked.slice(0, 10) : pool.slice(0, 6);
+        },
+
+        csrf() { return document.querySelector('meta[name="csrf-token"]')?.content || ''; },
+        wsHint() {
+            const ws = this.workspaces.find((w) => w.id === this.wsId);
+            if (!ws) return '';
+            if (ws.is_personal || ws.id === {{ personal_workspace_id or 'null' }}) return ct('Solo tú · Only you');
+            if (ws.id === {{ workspace_id }}) return ct('Visible para Carolina y Oliver · Visible to Carolina & Oliver');
+            return ct('Visible para los miembros de este espacio');
+        },
+        async loadWorkspaces() {
+            const fallback = [{ id: {{ workspace_id }}, name: 'Carolina' }]
+                .concat({{ 'true' if personal_workspace_id else 'false' }} ? [{ id: {{ personal_workspace_id or 0 }}, name: ct('Personal'), is_personal: true }] : []);
+            try {
+                const r = await fetch('/api/workspaces/list');
+                const d = r.ok ? await r.json() : null;
+                const list = Array.isArray(d) ? d : (d?.items || d?.workspaces || []);
+                this.workspaces = list.length ? list : fallback;
+            } catch { this.workspaces = fallback; }
+            if (!this.workspaces.some((w) => w.id === this.wsId)) this.wsId = this.workspaces[0]?.id;
+            await this.loadProjects();
+        },
+        async loadProjects() {
+            this.projects = [];
+            try {
+                const r = await fetch(`/api/workspaces/${this.wsId}/projects`);
+                if (r.ok) this.projects = (await r.json()).items || [];
+            } catch { /* projects are optional */ }
+            const current = this.tagList.find((t) => t.startsWith('project:'));
+            this.projectTag = current && this.projects.some((p) => p.tag === current) ? current : '';
+            if (current && !this.projectTag) this.tagList = this.tagList.filter((t) => t !== current);
+        },
+        applyProject() {
+            this.tagList = this.tagList.filter((t) => !t.startsWith('project:'));
+            if (this.projectTag) this.tagList.push(this.projectTag);
+        },
+        typeLabel(value) { const t = this.TYPES.find((x) => x.value === value); return t ? t.es : value; },
+        async runEnrich() {
+            this.enriching = true;
+            try {
+                const r = await fetch('/api/memories/enrich', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf() },
+                    body: JSON.stringify({ content: this.content, name: this.name, tags: this.tagList }),
+                });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.detail || ct('No se pudo enriquecer.'));
+                this.enrich = d;
+            } catch (e) { Carolina.notice(e.message); }
+            finally { this.enriching = false; }
+        },
+        useImproved() {
+            if (!this.enrich?.improved) return;
+            this._beforeImprove = this.content;
+            this.content = this.enrich.improved;
+        },
+        applyAll() {
+            const e = this.enrich; if (!e) return;
+            if (e.title && !this.savedId) this.name = e.title;
+            if (e.type) this.type = e.type;
+            (e.tags || []).forEach((t) => this.tagList.includes(t) || this.tagList.push(t));
+            this.enrich = null;
+        },
+
+        // Dictation reuses the assistant widget's Deepgram dictation.
+        ai() {
+            const el = document.getElementById('carolina-ai');
+            return el && window.Alpine ? Alpine.$data(el) : null;
+        },
+        dictationReady() { const ai = this.ai(); return !!ai && ai.voiceAvailable && !ai.dictationFinishing; },
+        dictating() { const ai = this.ai(); return !!ai && (ai.dictationActive || ai.dictationConnecting); },
+        async dictate() {
+            const ai = this.ai();
+            if (!ai) return;
+            this.$refs.content.focus();
+            await ai.toggleDictation(this.$refs.content);
+        },
+
+        async init() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+            if (id) {
+                this.savedId = id;
+                this.loading = true;
+                try {
+                    const r = await fetch('/memory/carolina/api/memories/' + id);
+                    if (r.ok) {
+                        const data = await r.json();
+                        this.originalWs = data.workspace_id; this.wsId = data.workspace_id; this.originalMetadata=data.metadata_json || {};
+                        this.name = data.name || '';
+                        this.content = data.content || '';
+                        this.type = data.memory_type || 'fact';
+                        this.wsMode = data.workspace_id === {{ personal_workspace_id or workspace_id }} ? 'personal' : 'project';
+                        // Tags from metadata or other source if available, for now just basic parsing if possible
+                        this.tagList = data.tags || [];
+                    }
+                    else { this.errorMsg=ct('No se pudo cargar la memoria.'); }
+                } catch (e) { this.errorMsg=e.message; }
+                this.loading = false;
+            }
+
+            this.loadWorkspaces();
+            // Load popular tags from the workspace for suggestions
+            try {
+                const r = await fetch('/api/tags', { method: 'GET' });
+                if (r.ok) {
+                    const data = await r.json();
+                    this.suggestedTags = (data.tags || data || []).map(t => t.name || t).filter(t => !String(t).startsWith('project:'));
+                }
+            } catch {}
+        },
+
+        slugify() {
+            if (this.name) {
+                this.name = this.name
+                    .toLowerCase()
+                    .normalize('NFD').replace(/\p{Diacritic}/gu, '')
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '');
+            }
+        },
+
+        suggestTitle() {
+            if (!this.content.trim()) return;
+            // First sentence of the content, trimmed to a readable title.
+            const first = this.content.trim().split(/(?<=[.!?])\s|\n/)[0].trim();
+            const words = first.split(/\s+/).slice(0, 9).join(' ');
+            this.name = words.charAt(0).toUpperCase() + words.slice(1).replace(/[.,;:!?]+$/, '');
+        },
+
+        addTag() {
+            const t = this.tagInput.trim().replace(/,$/, '').toLowerCase()
+                .normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9-]/g, '-').replace(/-+/g,'-').replace(/^-+|-+$/g,'');
+            if (t && !this.tagList.includes(t)) this.tagList.push(t);
+            this.tagInput = '';
+        },
+
+        removeTag(i) { this.tagList.splice(i, 1); },
+
+        quickTag(t) {
+            if (!this.tagList.includes(t)) this.tagList.push(t);
+            else this.removeTag(this.tagList.indexOf(t));
+        },
+
+        typeColor() {
+            return (TYPES.find(t => t.value === this.type) || TYPES[0]).color;
+        },
+        typeEs() {
+            return (TYPES.find(t => t.value === this.type) || TYPES[0]).es;
+        },
+
+        todayStr() {
+            return new Date().toLocaleDateString(Carolina.locale, { day:'numeric', month:'short', year:'numeric' });
+        },
+
+        fmtBytes(b) {
+            if (!b) return '';
+            const u = ['B','KB','MB']; let v = b, i = 0;
+            while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
+            return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+        },
+
+        pickFile(e) { this.drag = false; const f = e.dataTransfer?.files[0]; if (f) this.file = f; },
+
+        reset() {
+            this.name = ''; this.content = ''; this.tagList = []; this.tagInput = '';
+            this.type = 'fact'; this.file = null; this.savedId = null; this.originalWs=null;this.originalMetadata={};
+            this.projectTag = ''; this.enrich = null;
+        },
+
+        async save() {
+            try {
+            if(this.loading || (this.savedId && !this.originalWs)) { Carolina.notice(ct('No se puede guardar hasta que se cargue la memoria.'));return; }
+            if (this.tagInput.trim()) this.addTag();
+            this.busy = true; this.errorMsg = '';
+            const wsId = this.originalWs || this.wsId;
+            const body = {
+                name: this.name, content: this.content, memory_type: this.type,
+                workspace_id: wsId,
+                tags: this.tagList, metadata: this.originalMetadata,
+            };
+            
+            const method = this.savedId ? 'PUT' : 'POST';
+            const url = this.savedId ? `/api/memories/${wsId}/${this.savedId}` : '/api/memories/create';
+            
+            const r = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': this.csrf() },
+                body: JSON.stringify(body),
+            });
+            if (!r.ok || r.redirected) throw new Error(ct('No se pudo completar la solicitud.'));
+            if (r.ok) {
+                const data = await r.json();
+                this.savedId = data.id;
+                if (this.file) {
+                    // Auto-attach the file if one was selected
+                    await this.attachFile();
+                }
+                this.saved = true;
+                setTimeout(() => {
+                    this.saved = false;
+                    window.location.href = '/memory/carolina/memorias';
+                }, 1200);
+            } else {
+                const err = await r.json().catch(() => ({}));
+                this.errorMsg = err.detail || ct('No se pudo guardar.');
+                setTimeout(() => this.errorMsg = '', 4000);
+            }
+            this.busy = false;
+            } catch(error) { Carolina.notice(error.message); } finally { this.busy=false; this.loading=false; this.uploading=false; }
+        },
+
+        async attachFile() {
+            if (!this.file || !this.savedId) return;
+            this.uploading = true;
+            const form = new FormData();
+            form.append('file', this.file);
+            const response = await fetch('/api/attachments/memories/' + this.savedId + '/attachments', {
+                method: 'POST', body: form,
+            });
+            this.uploading = false;
+            if(!response.ok) throw new Error(ct('No se pudo subir el archivo.'));
+            this.file = null;
+        },
+    };
+}
+</script>
+{% endblock %}

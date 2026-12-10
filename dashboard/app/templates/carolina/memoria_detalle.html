@@ -1,0 +1,124 @@
+{% extends "carolina/shell.html" %}
+{% block title %}{{ tr('Memoria') }} · {{ tr('Mis Memorias') }}{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.0/dist/purify.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-memoria-detalle" x-data="detallePage">
+
+    <div class="page-head" x-show="mem">
+        <div class="eyebrow memoria-detalle-eyebrow-row" >
+            <span>{{ tr("Memoria") }}</span>
+            <a :href="'/memory/carolina/anadir?id=' + mem?.id" class="btn btn-ghost memoria-detalle-btn-spacing" >{{ tr("✏️ Actualizar memoria") }}</a>
+        </div>
+        <h1 x-text="prettify(mem?.name)"></h1>
+        <p class="page-sub memoria-detalle-page-sub-row" >
+            <span class="mem-type" x-text="ct(mem?.memory_type || 'Memoria')"></span>
+            <span x-text="contributor"></span>
+            <span x-text="fmtDate(mem?.created_at)"></span>
+        </p>
+    </div>
+
+    <div class="loading" x-show="loading">{{ tr("Cargando…") }}</div>
+
+    <div class="grid memoria-detalle-layout"  id="detail-grid">
+        <div class="card">
+            <h2 class="memoria-detalle-h2-spacing" >{{ tr('Contenido') }}</h2>
+            <div class="prose" x-html="renderContent(mem?.content)"></div>
+
+            <div class="mem-tags memoria-detalle-mem-tags-spacing" x-show="mem?.tags?.length" >
+                <template x-for="t in mem?.tags || []" :key="t">
+                    <span x-text="'#' + t"></span>
+                </template>
+            </div>
+        </div>
+
+        <div class="memoria-detalle-attachments-column" >
+            <div class="card" x-show="attachments.length">
+                <h3 class="memoria-detalle-h2-spacing" >{{ tr("Documentos adjuntos") }}</h3>
+                <div class="memoria-detalle-attachment-list" >
+                    <template x-for="a in attachments" :key="a.id">
+                        <div class="memoria-detalle-attachment-row" >
+                            <div class="doc-icon" x-text="a.content_type?.startsWith('image') ? '🖼' : '📄'"></div>
+                            <div class="memoria-detalle-div-size" >
+                                <div class="doc-name" x-text="a.filename"></div>
+                                <div class="doc-meta" x-text="formatBytes(a.size_bytes) + ' · ' + a.content_type"></div>
+                            </div>
+                            <a class="btn btn-ghost memoria-detalle-btn-spacing-2"  :href="a.download_url" target="_blank">{{ tr("Ver") }}</a>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="card" x-show="attachments.some(a => a.content_type === 'application/pdf')" >
+                <h3 class="memoria-detalle-h3-spacing" >{{ tr("Vista previa del PDF") }}</h3>
+                <template x-for="a in attachments.filter(a => a.content_type === 'application/pdf')" :key="a.id">
+                    <iframe title="{{ tr('Vista previa del PDF') }}" sandbox class="preview-frame memoria-detalle-preview-frame-size" :src="a.download_url" ></iframe>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <a class="btn btn-ghost memoria-detalle-btn-spacing-3" href="/memory/carolina/memorias" >{{ tr("← Volver a mis memorias") }}</a>
+</div>
+
+
+<script>
+function detallePage() {
+    return {
+        mem: null,
+        attachments: [],
+        contributor: '',
+        loading: true,
+        viewMode: 'lectura',
+        async init() {
+            const id = {{ memory_id }};
+            const memR = await fetch('/memory/carolina/api/memories/' + id);
+            if (!memR.ok || memR.redirected) { this.loading=false; Carolina.notice(ct('No se pudo cargar la memoria.'));return; }
+            if (memR.ok) {
+                this.mem = await memR.json();
+                document.title = this.prettify(this.mem.name) + ' · Carolina Dashboard';
+                this.contributor = ct('Por ') + (this.mem.created_by_display_name || ct('desconocido'));
+                const attR = await fetch('/api/attachments/memories/' + id + '/attachments');
+                if (attR.ok) this.attachments = await attR.json();
+            }
+            this.loading = false;
+            // Re-trigger render once marked CDN loads (it may load after Alpine)
+            if (typeof marked === 'undefined') {
+                const check = setInterval(() => {
+                    if (typeof marked !== 'undefined') { clearInterval(check); this.viewMode = this.viewMode; }
+                }, 200);
+                setTimeout(() => clearInterval(check), 5000);
+            }
+        },
+        prettify(slug) {
+            if (!slug) return '';
+            return slug.replace(/-/g, ' ').replace(/_/g, ' ')
+                .replace(/\b(\w)/g, c => c.toUpperCase()).slice(0, 120);
+        },
+        fmtDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            return isNaN(d) ? iso : d.toLocaleString(Carolina.locale, { dateStyle: 'long', timeStyle: 'short' });
+        },
+        formatBytes(b) {
+            if (!b) return '';
+            const u = ['B','KB','MB','GB']; let v = b, i = 0;
+            while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
+            return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+        },
+        renderContent(text) {
+            if (!text) return '<em style="color:var(--ink-faint)">' + ct('Sin contenido') + '</em>';
+            if (this.viewMode === 'original') return '';
+            // If marked is loaded, render markdown; otherwise show plain text as HTML
+            if (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') {
+                try { return DOMPurify.sanitize(marked.parse(text)); } catch(e) {}
+            }
+            // Fallback: escape and show as plain text
+            return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+        },
+    };
+}
+</script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends "carolina/base.html" %}
+{% block body %}
+{% set navigation = [
+    ('inicio', 'Inicio', '/memory/carolina', 'M3 10.5 12 4l9 6.5V20H15v-6H9v6H3Z', []),
+    ('memorias', 'Mis memorias', '/memory/carolina/memorias', 'M4 5h6l2 2h8v13H4Z', [('anadir', 'Añadir memoria', '/memory/carolina/anadir', 'M12 5v14M5 12h14')]),
+    ('documentos', 'Documentos', '/memory/carolina/documentos', 'M14 3H6v18h12V7Zm0 0v4h4', [('subir', 'Subir archivo', '/memory/carolina/subir', 'M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4')]),
+    ('graficas', 'Gráficas', '/memory/carolina/graficas', 'M3 3v18h18M7 16l4-4 4 4 4-6', [('grafo', 'Grafo de conocimiento', '/memory/carolina/grafo', 'M6 12 18 5M6 12l12 7M3 9h6v6H3ZM15 2h6v6h-6ZM15 16h6v6h-6Z')]),
+    ('tareas', 'Tareas · To-dos', '/memory/carolina/tareas', 'M4 3h16v18H4ZM8 12l3 3 5-6', []),
+    ('notas', 'Notas', '/memory/carolina/notas', 'M11 4H4v17h16V11M8 16l1-5L18 2l4 4-9 9Z', []),
+    ('contenido', 'Contenido', '/memory/carolina/contenido', 'M14 2H5v20h14V7ZM14 2v5h5M8 12h8M8 16h8', []),
+    ('biblioteca', 'Biblioteca', '/memory/carolina/biblioteca', 'M3 3h18v18H3ZM3 17l6-6 4 4 3-3 5 5M7 7h1', []),
+    ('social', 'Publicación Social', '/memory/carolina/social', 'M6 2h12v20H6ZM10 18h4', []),
+    ('asistente', 'Asistente AI', '/memory/carolina/asistente', 'M3 4h18v13H7l-4 4Z', []),
+    ('videollamada', 'Videollamada', '/memory/carolina/videollamada', 'M3 6h12v12H3ZM15 10l6-3v10l-6-3', []),
+    ('keto-coach', 'Coach Keto DIOSA', '/memory/carolina/keto-coach', 'M19.8 4.6a5 5 0 0 0-7.1 0L12 5.3l-.7-.7a5 5 0 1 0-7.1 7.1L12 19.5l7.8-7.8a5 5 0 0 0 0-7.1Z', []),
+    ('inteligencia', 'Inteligencia Digital', '/memory/carolina/inteligencia', 'M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3M9 9h6v6H9Z', []),
+    ('configuracion', 'Configuración de integraciones', '/memory/carolina/configuracion', 'M9 3h6l1 4 4 2v6l-4 2-1 4H9l-1-4-4-2V9l4-2ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0', [])
+] %}
+<a class="skip-link" href="#main-content">{{ tr("Ir al contenido") }}</a>
+<div class="app-layout" x-data="{
+        menuOpen: false,
+        navExpanded: window.innerWidth >= 1024,
+        aiOpen: false
+     }"
+     :class="{'nav-expanded':navExpanded,'ai-open':aiOpen}"
+     @keydown.escape.window="menuOpen=false"
+     @carolina-ai-toggle.window="aiOpen=$event.detail.open">
+    <header class="app-header" role="banner">
+        <button type="button" class="mobile-hamburger" @click="menuOpen=!menuOpen"
+                :aria-expanded="menuOpen" aria-controls="portal-sidebar" aria-label="{{ tr('Abrir menú') }}">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <button type="button" class="rail-toggle" @click="navExpanded=!navExpanded"
+                :aria-expanded="navExpanded" aria-controls="portal-sidebar" aria-label="{{ tr('Navegación principal') }}" title="{{ tr('Navegación principal') }}">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9l3 3-3 3"/></svg>
+        </button>
+        <div class="app-header-title">
+            <span>Carolina</span><span class="header-divider" aria-hidden="true">/</span>
+            <span>{% for key, label, href, icon, children in navigation %}{% if active == key %}{{ tr(label) }}{% endif %}{% for child in children %}{% if active == child[0] %}{{ tr(child[1]) }}{% endif %}{% endfor %}{% endfor %}</span>
+        </div>
+        <div class="app-header-actions">
+            <div class="language-switch" role="group" aria-label="{{ tr('Idioma') }}">
+                <button type="button" aria-pressed="{{ 'true' if language == 'es' else 'false' }}" onclick="Carolina.preferences('es')">ES</button>
+                <button type="button" aria-pressed="{{ 'true' if language == 'en' else 'false' }}" onclick="Carolina.preferences('en')">EN</button>
+            </div>
+            <button type="button" class="theme-toggle" onclick="Carolina.toggleTheme()" title="{{ tr('Cambiar tema') }}" aria-label="{{ tr('Cambiar tema') }}">
+                <svg class="icon-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/></svg>
+                <svg class="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+            </button>
+            <details class="profile-menu">
+                <summary class="user-chip" aria-label="{{ display_name }}">
+                    <img class="avatar avatar-photo" src="/caro_assets/carolina-portrait.jpg" alt="{{ display_name }}">
+                    <span class="name">{{ display_name }}</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="profile-dropdown">
+                    <strong>{{ display_name }}</strong><span class="role">{{ tr(role) }}</span>
+                    <a href="/memory/carolina/configuracion">{{ tr("Configuración de integraciones") }}</a>
+                    <a href="/memory/carolina/logout">{{ tr("Cerrar sesión") }}</a>
+                </div>
+            </details>
+        </div>
+    </header>
+    <div class="menu-backdrop" x-show="menuOpen" x-cloak @click="menuOpen=false" aria-hidden="true"></div>
+    <div class="shell">
+        <aside class="sidebar" id="portal-sidebar" :class="{open:menuOpen,expanded:navExpanded}" @click.outside="menuOpen=false">
+            <a class="brand" href="/memory/carolina" title="Carolina Dashboard" @click="menuOpen=false">
+                <img src="/caro_assets/Logo-C_barcellona_bicolor_2.png" alt="Carolina Barcellona" class="brand-logo">
+                <span class="brand-name">Carolina Dashboard</span><span class="brand-sub">{{ tr("Espacio privado") }}</span>
+            </a>
+            <nav class="nav" aria-label="{{ tr('Navegación principal') }}">
+                {% for key, label, href, icon, children in navigation %}
+                {% if key in ['contenido', 'inteligencia'] %}<div class="nav-section-divider"><span>{{ tr('Espacio creativo' if key == 'contenido' else 'Integraciones') }}</span></div>{% endif %}
+                {% if children %}<div class="nav-group" x-data="{expanded:{{ 'true' if active == key or active in children | map(attribute=0) | list else 'false' }}}">
+                <div class="nav-parent">{% endif %}
+                    <a href="{{ href }}" aria-current="{{ 'page' if active == key else 'false' }}"
+                       class="{{ 'active' if active == key else '' }}" title="{{ tr(label) }}" data-label="{{ tr(label) }}" aria-label="{{ tr(label) }}" @click="menuOpen=false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ icon }}"/></svg>
+                        <span class="nav-label">{{ tr(label) }}</span>
+                    </a>
+                {% if children %}
+                    <button type="button" class="nav-expand" @click="expanded=!expanded" :aria-expanded="expanded" aria-label="{{ tr(label) }}">⌄</button>
+                </div>
+                <div class="nav-children" x-show="expanded" x-cloak>
+                    {% for child_key, child_label, child_href, child_icon in children %}
+                    <a href="{{ child_href }}" aria-current="{{ 'page' if active == child_key else 'false' }}"
+                       class="{{ 'active' if active == child_key else '' }}" title="{{ tr(child_label) }}" data-label="{{ tr(child_label) }}" aria-label="{{ tr(child_label) }}" @click="menuOpen=false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ child_icon }}"/></svg>
+                        <span class="nav-label">{{ tr(child_label) }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </nav>
+            <div class="sidebar-foot">
+                <div class="user-chip" title="{{ display_name }}">
+                    <img class="avatar avatar-photo" src="/caro_assets/carolina-portrait.jpg" alt="{{ display_name }}">
+                    <span class="nav-label"><span class="name">{{ display_name }}</span><span class="role">{{ tr(role) }}</span></span>
+                </div>
+                <a class="logout-btn" href="/memory/carolina/logout" aria-label="{{ tr('Cerrar sesión') }}" title="{{ tr('Cerrar sesión') }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4H4v16h5M15 7l5 5-5 5M9 12h11"/></svg>
+                    <span class="nav-label">{{ tr("Cerrar sesión") }}</span>
+                </a>
+            </div>
+        </aside>
+        <main class="main" id="main-content" tabindex="-1" @click="menuOpen = false">
+        {% if daily_pref_due and display_name %}
+        <section class="daily-pref" x-data="dailyPref()" aria-label="{{ tr('Preferencias del día') }}">
+            <p class="daily-pref-greeting">
+                {{ tr("Hola") }}, <strong>{{ display_name }}</strong>. {{ tr("¿cómo quieres tu espacio hoy?") }}
+            </p>
+            <div class="daily-pref-row">
+                <div class="daily-pref-group">
+                    <span class="daily-pref-label">{{ tr("Color de hoy") }}</span>
+                    <div class="daily-pref-colors">
+                        <button type="button" class="color-dot color-raspberry" :class="{selected: color === 'raspberry'}" @click="pick('raspberry')" :title="ct('Frambuesa')" aria-label="{{ tr('Frambuesa') }}"></button>
+                        <button type="button" class="color-dot color-gold" :class="{selected: color === 'gold'}" @click="pick('gold')" :title="ct('Dorado')" aria-label="{{ tr('Dorado') }}"></button>
+                        <button type="button" class="color-dot color-rosa" :class="{selected: color === 'rosa'}" @click="pick('rosa')" :title="ct('Rosa')" aria-label="{{ tr('Rosa') }}"></button>
+                        <button type="button" class="color-dot color-olive" :class="{selected: color === 'olive'}" @click="pick('olive')" :title="ct('Oliva')" aria-label="{{ tr('Oliva') }}"></button>
+                    </div>
+                </div>
+                <div class="daily-pref-group">
+                    <span class="daily-pref-label">{{ tr("Idioma de hoy") }}</span>
+                    <div class="language-switch" role="group" aria-label="{{ tr('Idioma de hoy') }}">
+                        <button type="button" :aria-pressed="String(lang === 'es')" @click="lang = 'es'">ES</button>
+                        <button type="button" :aria-pressed="String(lang === 'en')" @click="lang = 'en'">EN</button>
+                    </div>
+                </div>
+                <div class="daily-pref-actions">
+                    <button type="button" class="btn btn-primary" @click="save()" :disabled="saving">{{ tr("Listo") }}</button>
+                    <button type="button" class="btn btn-ghost" @click="skip()" :disabled="saving">{{ tr("Omitir por hoy") }}</button>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+        {% block content %}{% endblock %}</main>
+    </div>
+    {% if active != 'asistente' %}{% include "carolina/assistant_panel.html" %}{% endif %}
+</div>
+{% endblock %}
