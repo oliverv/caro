@@ -82,7 +82,7 @@
     </div>
 
     <!-- ══ WORKSPACES & PROJECTS ══════════════════════════════════════════ -->
-    <div class="card configuracion-integration-section" x-data="workspacePage" x-init="init()">
+    <div class="card configuracion-integration-section" x-data="workspacePage()">
         <div class="configuracion-integration-heading">
             <h2 class="configuracion-h2-spacing">{{ tr("Espacios y proyectos") }}</h2>
             <button class="btn btn-ghost" @click="loadWorkspaces()" :disabled="wsLoading">{{ tr("Actualizar") }}</button>

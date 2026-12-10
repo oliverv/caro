@@ -2,7 +2,7 @@ from typing import Optional
 from fastapi import APIRouter, Request, Response, Depends, Form, Cookie, HTTPException, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
-from app.auth import authenticate_user, verify_member_session, MemberContext, get_member, get_optional_member
+from app.auth import authenticate_user, verify_member_session, MemberContext, get_member, get_member_api, get_optional_member
 from app.services.memlord_client import memlord_client, _http_client
 from app.config import settings
 
@@ -270,7 +270,7 @@ async def api_memory_detail_portal(memory_id: int, member: MemberContext = Depen
     return await memlord_client.get_memory_detail(member, memory_id)
 
 @router.get("/memory/carolina/api/documents")
-async def api_documents(scope: Literal["project", "personal"] = "project", member: MemberContext = Depends(get_member)):
+async def api_documents(scope: Literal["project", "personal"] = "project", member: MemberContext = Depends(get_member_api)):
     if scope == "personal" and not member.personal_workspace_id:
         return {"items": []}
     response = await _http_client.get(
@@ -491,7 +491,7 @@ async def api_update_memory(ws_id: int, memory_id: int, body: MemoryUpdateReques
 
 
 @router.get("/api/tags")
-async def api_tags(member: MemberContext = Depends(get_member)):
+async def api_tags(member: MemberContext = Depends(get_member_api)):
     """Get the tags used in the Carolina workspace.
 
     Proxies Memlord's real tag route (``/api/tags-manage/list``, verified
@@ -534,7 +534,7 @@ class ProjectCreateRequest(BaseModel):
 
 
 @router.get("/api/workspaces/list")
-async def api_list_workspaces(member: MemberContext = Depends(get_member)):
+async def api_list_workspaces(member: MemberContext = Depends(get_member_api)):
     """List all workspaces the authenticated member can access."""
     cookies = {"memlord_session": member.memlord_session}
     resp = await _http_client.get(f"{settings.MEMLORD_BASE_URL}/api/workspaces", cookies=cookies)
@@ -543,9 +543,21 @@ async def api_list_workspaces(member: MemberContext = Depends(get_member)):
     return resp.json()
 
 
+def _require_same_origin(request: Request) -> None:
+    """CSRF guard for cookie-authenticated mutations: Origin/Referer must match the host."""
+    from urllib.parse import urlparse
+    source = request.headers.get("origin") or request.headers.get("referer")
+    if not source:
+        raise HTTPException(status_code=403, detail="Missing Origin header")
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
+    if urlparse(source).netloc != host.split(",")[0].strip():
+        raise HTTPException(status_code=403, detail="Cross-origin request blocked")
+
+
 @router.post("/api/workspaces/create")
-async def api_create_workspace(body: WorkspaceCreateRequest, member: MemberContext = Depends(get_member)):
+async def api_create_workspace(body: WorkspaceCreateRequest, request: Request, member: MemberContext = Depends(get_member_api)):
     """Create a new workspace via Memlord REST API."""
+    _require_same_origin(request)
     name = body.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Workspace name is required")
@@ -564,7 +576,7 @@ async def api_create_workspace(body: WorkspaceCreateRequest, member: MemberConte
 
 
 @router.get("/api/workspaces/{workspace_id}/projects")
-async def api_list_projects(workspace_id: int, member: MemberContext = Depends(get_member)):
+async def api_list_projects(workspace_id: int, member: MemberContext = Depends(get_member_api)):
     """List projects within a workspace."""
     cookies = {"memlord_session": member.memlord_session}
     resp = await _http_client.get(
@@ -580,8 +592,9 @@ async def api_list_projects(workspace_id: int, member: MemberContext = Depends(g
 
 
 @router.post("/api/workspaces/{workspace_id}/projects")
-async def api_create_project(workspace_id: int, body: ProjectCreateRequest, member: MemberContext = Depends(get_member)):
+async def api_create_project(workspace_id: int, body: ProjectCreateRequest, request: Request, member: MemberContext = Depends(get_member_api)):
     """Create a new project within a workspace via Memlord REST API."""
+    _require_same_origin(request)
     name = body.name.strip()
     if not name:
         raise HTTPException(status_code=422, detail="Project name is required")
