@@ -4,7 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from app.routers import portal, modules, intel, google_studio, assistant, library, voice, preferences, keto_coach
+from app.routers import portal, modules, intel, google_studio, assistant, library, voice, preferences, keto_coach, nuance
 from app.config import settings
 from app.services.library_catalog import index_archive
 
@@ -20,6 +20,7 @@ app.include_router(library.router)
 app.include_router(voice.router)
 app.include_router(preferences.router)
 app.include_router(keto_coach.router)
+app.include_router(nuance.router)
 
 # Hold a reference so the task is not garbage-collected mid-run.
 _index_task: asyncio.Task | None = None

@@ -62,6 +62,7 @@
                         <p class="ai-audio-note" x-show="micMuted && voiceActive">{{ tr('Micrófono silenciado') }}</p>
                     </div>
                 </template>
+                <div x-show="mode === 'voice'">{% include "carolina/nuance_live.html" %}</div>
                 <div class="ai-dictation-controls" x-show="mode === 'dictation'">
                     <p class="ai-audio-note">{{ tr('Dicta en el mensaje o usa el botón Dictar junto a un campo de texto.') }}</p>
                     <button type="button" class="ai-action" :class="dictationActive || dictationConnecting ? 'ai-action-end' : 'ai-action-primary'" @click="toggleDictation($refs.input)" :disabled="!voiceAvailable || dictationFinishing" x-text="dictationActive || dictationConnecting ? ct('Detener dictado') : ct('Iniciar dictado')"></button>

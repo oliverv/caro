@@ -105,45 +105,72 @@ from app.routers.portal import templates
 
 @router.get("/memory/carolina/contenido", response_class=HTMLResponse)
 async def contenido(request: Request, member: MemberContext = Depends(get_member)):
-    return templates.TemplateResponse("carolina/contenido.html", {
-        "request": request,
-        "display_name": member.display_name,
-        "role": member.role,
-        "personal_workspace_id": member.personal_workspace_id
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/contenido.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
 
 @router.get("/memory/carolina/video-studio", response_class=HTMLResponse)
 async def video_studio(request: Request, member: MemberContext = Depends(get_member)):
-    return templates.TemplateResponse("carolina/video_studio.html", {
-        "request": request,
-        "display_name": member.display_name,
-        "role": member.role,
-        "personal_workspace_id": member.personal_workspace_id
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/video_studio.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
 
 @router.get("/memory/carolina/biblioteca", response_class=HTMLResponse)
 async def biblioteca(request: Request, member: MemberContext = Depends(get_member)):
-    return templates.TemplateResponse("carolina/biblioteca.html", {
-        "request": request,
-        "display_name": member.display_name,
-        "role": member.role,
-        "personal_workspace_id": member.personal_workspace_id
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/biblioteca.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
 
 @router.get("/memory/carolina/social", response_class=HTMLResponse)
 async def social(request: Request, member: MemberContext = Depends(get_member)):
-    return templates.TemplateResponse("carolina/social.html", {
-        "request": request,
-        "display_name": member.display_name,
-        "role": member.role,
-        "personal_workspace_id": member.personal_workspace_id
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/social.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
+
+@router.get("/memory/carolina/videollamada", response_class=HTMLResponse)
+async def videollamada(request: Request, member: MemberContext = Depends(get_member)):
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/videollamada.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
 
 @router.get("/memory/carolina/asistente", response_class=HTMLResponse)
 async def asistente(request: Request, member: MemberContext = Depends(get_member)):
-    return templates.TemplateResponse("carolina/asistente.html", {
-        "request": request,
-        "display_name": member.display_name,
-        "role": member.role,
-        "personal_workspace_id": member.personal_workspace_id
-    })
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/asistente.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
