@@ -246,7 +246,7 @@ class MemoriesRequest(BaseModel):
     q: Optional[str] = None
 
 @router.post("/memory/carolina/api/memories")
-async def api_memories(req: MemoriesRequest, member: MemberContext = Depends(get_member)):
+async def api_memories(req: MemoriesRequest, member: MemberContext = Depends(get_member_api)):
     return await memlord_client.list_memories(
         ctx=member,
         scope=req.scope,
@@ -259,14 +259,14 @@ async def api_memories(req: MemoriesRequest, member: MemberContext = Depends(get
     )
 
 @router.get("/api/memories/{ws_id}/{memory_id}")
-async def api_memory_detail(ws_id: int, memory_id: int, member: MemberContext = Depends(get_member)):
+async def api_memory_detail(ws_id: int, memory_id: int, member: MemberContext = Depends(get_member_api)):
     # Detail proxy ensures proper workspace access
     if ws_id != settings.CAROLINA_WORKSPACE_ID and ws_id != member.personal_workspace_id:
         raise HTTPException(status_code=403, detail="Access denied to this workspace")
     return await memlord_client.get_memory_detail(member, memory_id)
 
 @router.get("/memory/carolina/api/memories/{memory_id}")
-async def api_memory_detail_portal(memory_id: int, member: MemberContext = Depends(get_member)):
+async def api_memory_detail_portal(memory_id: int, member: MemberContext = Depends(get_member_api)):
     return await memlord_client.get_memory_detail(member, memory_id)
 
 @router.get("/memory/carolina/api/documents")
@@ -298,11 +298,11 @@ async def api_documents(scope: Literal["project", "personal"] = "project", membe
 
 
 @router.get("/api/attachments/memories/{memory_id}/attachments")
-async def api_attachments(memory_id: int, member: MemberContext = Depends(get_member)):
+async def api_attachments(memory_id: int, member: MemberContext = Depends(get_member_api)):
     return await memlord_client.list_attachments(member, memory_id)
 
 @router.get("/api/attachments/memories/{memory_id}/attachments/{attachment_id}/download")
-async def api_attachment_download(memory_id: int, attachment_id: int, member: MemberContext = Depends(get_member)):
+async def api_attachment_download(memory_id: int, attachment_id: int, member: MemberContext = Depends(get_member_api)):
     from fastapi.responses import StreamingResponse
     from app.services.memlord_client import _http_client
     from starlette.background import BackgroundTask
@@ -347,7 +347,7 @@ def _upload_allowed(content_type: str | None) -> bool:
 
 
 @router.post("/api/attachments/memories/{memory_id}/attachments")
-async def api_attachment_upload(memory_id: int, file: UploadFile = File(...), member: MemberContext = Depends(get_member)):
+async def api_attachment_upload(memory_id: int, file: UploadFile = File(...), member: MemberContext = Depends(get_member_api)):
     """Upload an attachment to a memory."""
     await memlord_client.get_memory_detail(member, memory_id)
     from app.services.memlord_client import _http_client
@@ -400,7 +400,7 @@ async def api_graph(
     include_kg: bool = False, 
     include_semantic: bool = False,
     similarity_threshold: float = 0.72,
-    member: MemberContext = Depends(get_member)
+    member: MemberContext = Depends(get_member_api)
 ):
     return await memlord_client.get_graph(
         ctx=member,
@@ -433,7 +433,7 @@ class MemoryUpdateRequest(BaseModel):
 
 
 @router.post("/api/memories/create")
-async def api_create_memory(body: MemoryCreateRequest, member: MemberContext = Depends(get_member)):
+async def api_create_memory(body: MemoryCreateRequest, member: MemberContext = Depends(get_member_api)):
     """Create a new memory via Memlord REST API."""
     memlord_client.require_memory_write_enabled()
 
@@ -468,7 +468,7 @@ async def api_create_memory(body: MemoryCreateRequest, member: MemberContext = D
 
 
 @router.put("/api/memories/{ws_id}/{memory_id}")
-async def api_update_memory(ws_id: int, memory_id: int, body: MemoryUpdateRequest, member: MemberContext = Depends(get_member)):
+async def api_update_memory(ws_id: int, memory_id: int, body: MemoryUpdateRequest, member: MemberContext = Depends(get_member_api)):
     """Update a memory via Memlord REST API (proxied, field-whitelisted)."""
     memlord_client.require_memory_write_enabled()
     # Verify workspace access
