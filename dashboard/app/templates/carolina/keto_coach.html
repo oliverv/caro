@@ -1,0 +1,309 @@
+{% extends "carolina/shell.html" %}
+{% set active = 'keto-coach' %}
+{% block title %}{{ tr('Coach Keto DIOSA') }} · Carolina{% endblock %}
+
+{% block content %}
+<div class="keto-coach-page" x-data="ketoCoach()" x-init="init()">
+    <header class="page-head">
+        <div class="eyebrow">{{ tr('Nutrición cetogénica · Método DIOSA') }}</div>
+        <h1>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                 aria-hidden="true" style="vertical-align:-3px;margin-right:6px;color:var(--accent)">
+                <path d="M19.8 4.6a5 5 0 0 0-7.1 0L12 5.3l-.7-.7a5 5 0 1 0-7.1 7.1L12 19.5l7.8-7.8a5 5 0 0 0 0-7.1Z"/>
+            </svg>
+            {{ tr('Coach Keto DIOSA') }}
+        </h1>
+        <p class="page-sub">{{ tr('Tu guía personalizada de nutrición cetogénica para mujeres 40+.') }}</p>
+    </header>
+
+    <div class="card keto-card">
+        <!-- Phase badge -->
+        <div class="keto-phase-row" x-show="currentPhase" x-cloak>
+            <span class="keto-phase-badge" :class="'keto-phase-' + currentPhase?.toLowerCase()" x-text="'Fase: ' + currentPhase"></span>
+        </div>
+
+        <!-- Messages area -->
+        <div class="keto-messages" id="keto-messages" x-ref="messages" role="log" aria-live="polite" aria-label="{{ tr('Conversación con Coach Keto') }}">
+            <template x-if="loadingGreeting">
+                <div class="keto-msg keto-msg-assistant">
+                    <div class="keto-bubble keto-bubble-greeting">
+                        <span class="keto-typing"><span></span><span></span><span></span></span>
+                    </div>
+                </div>
+            </template>
+
+            <template x-for="(msg, i) in messages" :key="i">
+                <div class="keto-msg" :class="msg.role === 'user' ? 'keto-msg-user' : 'keto-msg-assistant'">
+                    <div class="keto-bubble" :class="msg.role === 'user' ? 'keto-bubble-user' : (msg.greeting ? 'keto-bubble-greeting' : 'keto-bubble-assistant')"
+                         x-html="formatMessage(msg.content)">
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="streaming">
+                <div class="keto-msg keto-msg-assistant">
+                    <div class="keto-bubble keto-bubble-assistant" x-html="formatMessage(streamingText) + (streamingText ? '' : '<span class=\'keto-typing\'><span></span><span></span><span></span></span>')"></div>
+                </div>
+            </template>
+        </div>
+
+        <!-- Error banner -->
+        <p class="keto-error" x-show="error" x-text="error" role="alert" x-cloak></p>
+
+        <!-- Input row -->
+        <form class="keto-input-row" @submit.prevent="send()" aria-label="{{ tr('Enviar mensaje') }}">
+            <textarea
+                class="form-input keto-textarea"
+                x-model="inputText"
+                :disabled="streaming"
+                placeholder="{{ tr('Escribe tu pregunta sobre keto, fases, alimentación…') }}"
+                rows="2"
+                maxlength="2000"
+                aria-label="{{ tr('Tu mensaje') }}"
+                @keydown.enter.prevent="if (!$event.shiftKey) send()"
+            ></textarea>
+            <button type="submit" class="btn btn-primary keto-send-btn" :disabled="streaming || !inputText.trim()" aria-label="{{ tr('Enviar') }}">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M22 2 11 13M22 2 15 22l-4-9-9-4Z"/>
+                </svg>
+            </button>
+        </form>
+        <p class="keto-disclaimer">{{ tr('Coaching nutricional · no reemplaza consultas médicas') }}</p>
+    </div>
+</div>
+
+<style>
+.keto-card { padding: 0; overflow: hidden; }
+.keto-phase-row { padding: 10px 20px 0; }
+.keto-phase-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+}
+.keto-phase-regular { background: #d1fae5; color: #065f46; }
+.keto-phase-reparar { background: #ffedd5; color: #9a3412; }
+.keto-phase-optimizar { background: #ede9fe; color: #5b21b6; }
+html.dark .keto-phase-regular { background: #064e3b; color: #6ee7b7; }
+html.dark .keto-phase-reparar { background: #431407; color: #fdba74; }
+html.dark .keto-phase-optimizar { background: #2e1065; color: #c4b5fd; }
+
+.keto-messages {
+    min-height: 320px;
+    max-height: 56vh;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+}
+.keto-msg { display: flex; }
+.keto-msg-user { justify-content: flex-end; }
+.keto-msg-assistant { justify-content: flex-start; }
+
+.keto-bubble {
+    max-width: 76%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.keto-bubble-user {
+    background: linear-gradient(135deg, var(--accent) 0%, #e879a0 100%);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+.keto-bubble-greeting {
+    background: linear-gradient(135deg, #f97316 0%, #e879a0 100%);
+    color: #fff;
+    border-bottom-left-radius: 4px;
+    max-width: 88%;
+}
+.keto-bubble-assistant {
+    background: var(--surface-secondary, #f8f8fa);
+    color: var(--text-primary);
+    border: 1px solid var(--accent, #9b59b6);
+    border-opacity: 0.25;
+    border-bottom-left-radius: 4px;
+    max-width: 88%;
+}
+html.dark .keto-bubble-assistant { background: var(--surface-secondary, #1e1e2e); }
+
+/* Bold in bubble messages */
+.keto-bubble strong { font-weight: 700; }
+.keto-bubble ul { margin: 6px 0 6px 18px; }
+.keto-bubble li { margin: 2px 0; }
+
+/* Typing indicator */
+.keto-typing { display: inline-flex; gap: 4px; align-items: center; padding: 2px 0; }
+.keto-typing span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: currentColor; opacity: 0.5;
+    animation: keto-bounce 1.1s infinite ease-in-out;
+}
+.keto-typing span:nth-child(1) { animation-delay: 0s; }
+.keto-typing span:nth-child(2) { animation-delay: 0.18s; }
+.keto-typing span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes keto-bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+    40% { transform: translateY(-5px); opacity: 1; }
+}
+
+.keto-error {
+    margin: 0 20px;
+    padding: 8px 12px;
+    background: #fef2f2;
+    color: #991b1b;
+    border-radius: 8px;
+    font-size: 0.85rem;
+}
+html.dark .keto-error { background: #3b1212; color: #fca5a5; }
+
+.keto-input-row {
+    display: flex;
+    gap: 8px;
+    padding: 14px 20px 10px;
+    border-top: 1px solid var(--border-color, #e5e7eb);
+    align-items: flex-end;
+}
+html.dark .keto-input-row { border-top-color: var(--border-color, #2e2e3e); }
+.keto-textarea {
+    flex: 1;
+    resize: none;
+    font-size: 0.9rem;
+    min-height: 44px;
+    max-height: 120px;
+    overflow-y: auto;
+}
+.keto-send-btn { flex-shrink: 0; height: 44px; width: 44px; padding: 0; display: flex; align-items: center; justify-content: center; }
+
+.keto-disclaimer {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-tertiary, #9ca3af);
+    padding: 4px 20px 14px;
+    margin: 0;
+}
+</style>
+
+<script>
+function ketoCoach() {
+    return {
+        messages: [],
+        inputText: '',
+        streaming: false,
+        streamingText: '',
+        currentPhase: null,
+        error: '',
+        loadingGreeting: false,
+        conversationId: null,
+
+        async init() {
+            this.loadingGreeting = true;
+            try {
+                const resp = await fetch('/api/keto-coach/greeting');
+                if (!resp.ok) throw new Error(ct('No se pudo cargar el saludo'));
+                const data = await resp.json();
+                this.messages.push({ role: 'assistant', content: data.greeting, greeting: true });
+            } catch (e) {
+                this.error = e.message;
+            }
+            this.loadingGreeting = false;
+            this.$nextTick(() => this.scrollToBottom());
+        },
+
+        async send() {
+            const text = this.inputText.trim();
+            if (!text || this.streaming) return;
+            this.inputText = '';
+            this.error = '';
+            this.messages.push({ role: 'user', content: text });
+            this.streaming = true;
+            this.streamingText = '';
+            this.$nextTick(() => this.scrollToBottom());
+
+            try {
+                const body = { message: text };
+                if (this.conversationId) body.conversation_id = this.conversationId;
+
+                const resp = await fetch('/api/keto-coach/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (!resp.ok) throw new Error(ct('Error del servidor') + ': ' + resp.status);
+
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) {
+                        if (!line.startsWith('data: ')) continue;
+                        try {
+                            const payload = JSON.parse(line.slice(6));
+                            if (payload.phase) this.currentPhase = payload.phase;
+                            if (payload.chunk) {
+                                this.streamingText += payload.chunk;
+                                this.$nextTick(() => this.scrollToBottom());
+                            }
+                            if (payload.done) {
+                                if (payload.conversation_id) this.conversationId = payload.conversation_id;
+                            }
+                            if (payload.error) throw new Error(payload.error);
+                        } catch (parseErr) {
+                            if (parseErr.message !== 'Unexpected end of JSON input') throw parseErr;
+                        }
+                    }
+                }
+
+                this.messages.push({ role: 'assistant', content: this.streamingText });
+            } catch (e) {
+                this.error = e.message || ct('Error desconocido');
+            }
+
+            this.streaming = false;
+            this.streamingText = '';
+            this.$nextTick(() => this.scrollToBottom());
+        },
+
+        scrollToBottom() {
+            const el = this.$refs.messages;
+            if (el) el.scrollTop = el.scrollHeight;
+        },
+
+        formatMessage(text) {
+            if (!text) return '';
+            // Escape HTML
+            let s = text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            // Bold: **text**
+            s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // Bullet list lines starting with - or •
+            s = s.replace(/(^|\n)([ \t]*[-•]\s+)(.+)/g, (_, pre, bullet, content) => {
+                return (pre ? '\n' : '') + '<li>' + content + '</li>';
+            });
+            if (s.includes('<li>')) {
+                s = s.replace(/(<li>.*<\/li>\n?)+/gs, match => '<ul>' + match + '</ul>');
+            }
+            // Line breaks
+            s = s.replace(/\n/g, '<br>');
+            return s;
+        }
+    };
+}
+</script>
+{% endblock %}

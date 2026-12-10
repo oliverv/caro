@@ -1,54 +1,92 @@
 {% extends "carolina/shell.html" %}
-{% block title %}Subir archivo · Mis Memorias{% endblock %}
+{% block title %}{{ tr("Subir archivo") }} · {{ tr("Mis Memorias") }}{% endblock %}
 {% block content %}
-<div x-data="subirPage" x-init="init()">
+<div class="page-subir" x-data="subirPage">
 
     <div class="page-head">
-        <div class="eyebrow">Archivos</div>
-        <h1>Subir archivo</h1>
-        <p class="page-sub">Adjunta un documento o imagen a una de tus memorias existentes.</p>
+        <div class="eyebrow">{{ tr("Archivos") }}</div>
+        <h1>{{ tr("Subir archivos") }}</h1>
+        <p class="page-sub">{{ tr("Adjunta uno o varios documentos a una de tus memorias existentes.") }}</p>
     </div>
 
-    <form class="card" style="max-width:680px" @submit.prevent="upload()">
+    <div class="portal-toolbar"><label>{{ tr("Espacio") }} <select class="form-select" x-model="scope" @change="init()"><option value="project">{{ tr("Proyecto") }}</option><option value="personal">{{ tr("Personal") }}</option></select></label></div>
+    <div class="loading" x-show="loading">{{ tr("Cargando…") }}</div>
+    <div class="empty-state" x-show="!loading && !memories.length">{{ tr("Crea una memoria antes de adjuntar archivos.") }}</div>
+    <form class="card subir-card-size"  @submit.prevent="upload()">
         <div class="form-group">
-            <label class="form-label" for="memory">Memoria de destino</label>
+            <label class="form-label" for="memory">{{ tr("Memoria de destino") }}</label>
             <select class="form-select" id="memory" x-model="memoryId" required>
                 <template x-for="m in memories" :key="m.id">
                     <option :value="m.id" x-text="m.name"></option>
                 </template>
             </select>
-            <span class="form-hint" x-show="!loading">Se adjuntará a esta memoria en tu espacio privado.</span>
+            <span class="form-hint" x-show="!loading">{{ tr("Todos los archivos se adjuntarán a esta memoria.") }}</span>
         </div>
 
-        <div class="upload-zone" :class="{ dragover }"
+        <div role="button" tabindex="0"
+             @keydown.enter.prevent="$refs.fileInput.click()"
+             @keydown.space.prevent="$refs.fileInput.click()"
+             class="upload-zone" :class="{ dragover }"
              @click="$refs.fileInput.click()"
              @dragover.prevent="dragover = true"
              @dragleave.prevent="dragover = false"
              @drop.prevent="handleDrop($event)">
             <div class="icon">✽</div>
-            <div style="font-family:var(--font-head);font-size:1.15rem;margin-bottom:.3rem">Arrastra un archivo o toca para elegir</div>
-            <div style="font-size:.8rem;color:var(--ink-faint)">PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB</div>
-            <input x-ref="fileInput" type="file" style="display:none"
+            <div class="subir-div-spacing" >{{ tr("Arrastra archivos o toca para elegir") }}</div>
+            <div class="subir-div-caption" >{{ tr("PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB por archivo · varios archivos permitidos") }}</div>
+            <input class="subir-input-hidden" x-ref="fileInput" type="file" 
                    accept=".pdf,image/*,.txt,.md,.csv,.json"
+                   multiple
                    @change="handleFileSelect($event)">
         </div>
 
-        <div class="card" x-show="file" style="margin-top:1.2rem;display:flex;align-items:center;gap:1rem">
-            <div class="doc-icon" x-text="file?.type?.startsWith('image') ? '🖼' : '📄'"></div>
-            <div style="flex:1;min-width:0">
-                <div class="doc-name" x-text="file?.name"></div>
-                <div class="doc-meta" x-text="formatBytes(file?.size)"></div>
-            </div>
-            <button type="button" class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="file = null">Quitar</button>
-        </div>
+        <!-- File queue -->
+        <template x-if="files.length">
+            <div class="subir-div-stack" >
+                <template x-for="(f, idx) in files" :key="idx">
+                    <div class="card subir-card-row" >
+                        <div class="doc-icon" x-text="f.file.type.startsWith('image') ? '🖼' : '📄'"></div>
+                        <div class="subir-div-size" >
+                            <div class="doc-name" x-text="f.file.name"></div>
+                            <div class="doc-meta" x-text="formatBytes(f.file.size)"></div>
+                            <!-- per-file progress bar -->
+                            <template x-if="f.state === 'uploading'">
+                                <div class="subir-div-spacing-2" >
+                                    <progress class="subir-progress-size" max="100" :value="f.progress" ></progress>
+                                    <span class="subir-span-caption"  x-text="f.progress + '%'"></span>
+                                </div>
+                            </template>
+                            <template x-if="f.state === 'done'">
+                                <div class="subir-div-tone" >✓ {{ tr("Subido") }}</div>
+                            </template>
+                            <template x-if="f.state === 'error'">
+                                <div class="subir-div-tone-2"  x-text="f.error"></div>
+                            </template>
+                        </div>
+                        <button type="button" class="btn btn-ghost subir-btn-spacing"
+                                
+                                :disabled="busy"
+                                @click="removeFile(idx)">{{ tr("Quitar") }}</button>
+                    </div>
+                </template>
 
-        <button class="btn btn-primary" type="submit" :disabled="!file || !memoryId || busy" style="margin-top:1.4rem">
-            <span x-show="!busy">Subir archivo</span>
-            <span x-show="busy">Subiendo…</span>
+                <div class="subir-div-caption-2" 
+                     x-text="`${files.length} {{ tr('archivo(s) en cola') }}`"></div>
+            </div>
+        </template>
+
+        <button class="btn btn-primary subir-btn-spacing-2" type="submit"
+                :disabled="!files.length || !memoryId || busy"
+                >
+            <span x-show="!busy">
+                <span x-show="files.length <= 1">{{ tr("Subir archivo") }}</span>
+                <span x-show="files.length > 1" x-text="`{{ tr('Subir') }} ${files.length} {{ tr('archivos') }}`"></span>
+            </span>
+            <span x-show="busy">{{ tr("Subiendo…") }} (<span x-text="doneCount"></span>/<span x-text="files.length"></span>)</span>
         </button>
     </form>
 
-    <div class="toast success" x-show="done" x-transition>Archivo guardado en tu espacio. ✦</div>
+    <div class="toast success" x-show="done" x-transition>{{ tr("Archivos guardados en tu espacio. ✦") }}</div>
     <div class="toast error" x-show="error" x-transition x-text="error"></div>
 
 </div>
@@ -56,60 +94,77 @@
 <script>
 function subirPage() {
     return {
+        scope: 'project',
         memories: [],
         memoryId: null,
-        file: null,
+        files: [],
         dragover: false,
         loading: true,
         busy: false,
         done: false,
+        doneCount: 0,
         error: '',
         async init() {
-            const r = await fetch('/memory/carolina/api/memories', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ page: 1, page_size: 50, scope: 'project' }),
-            });
-            if (r.ok) {
-                const data = await r.json();
-                this.memories = data.items;
-                this.memoryId = data.items[0]?.id || null;
+            this.loading = true; this.error = '';
+            try {
+                this.memories = await Carolina.memories(this.scope);
+                this.memoryId = this.memories[0]?.id || null;
+            } catch(e) { this.error = e.message; } finally { this.loading = false; }
+        },
+        _addFiles(fileList) {
+            const incoming = Array.from(fileList || []);
+            for (const f of incoming) {
+                // skip duplicates by name+size
+                if (!this.files.some(e => e.file.name === f.name && e.file.size === f.size)) {
+                    this.files.push({ file: f, state: 'pending', progress: 0, error: '' });
+                }
             }
-            this.loading = false;
         },
         handleFileSelect(e) {
-            const files = Array.from(e.target.files || []);
-            if (files.length) this.file = files[0];
+            this._addFiles(e.target.files);
+            // reset input so the same file can be re-added after removal
+            e.target.value = '';
         },
         handleDrop(e) {
             this.dragover = false;
-            const files = Array.from(e.dataTransfer?.files || []);
-            if (files.length) this.file = files[0];
+            this._addFiles(e.dataTransfer?.files);
+        },
+        removeFile(idx) {
+            this.files.splice(idx, 1);
         },
         async upload() {
-            if (!this.file || !this.memoryId) return;
-            this.busy = true; this.error = '';
-            const body = new FormData();
-            body.append('file', this.file);
-            const r = await fetch('/api/attachments/memories/' + this.memoryId + '/attachments', {
-                method: 'POST',
-                body,
-            });
-            if (r.ok) {
-                this.done = true;
-                this.file = null;
-                setTimeout(() => { this.done = false; window.location.href = '/memory/carolina/documentos'; }, 900);
-            } else {
-                const err = await r.json().catch(() => ({}));
-                this.error = err.detail || 'No se pudo subir el archivo.';
-                setTimeout(() => this.error = '', 4000);
+            if (!this.files.length || !this.memoryId) return;
+            this.busy = true; this.error = ''; this.done = false; this.doneCount = 0;
+            // reset states for any retry
+            for (const f of this.files) { f.state = 'pending'; f.progress = 0; f.error = ''; }
+            let hadError = false;
+            for (const entry of this.files) {
+                entry.state = 'uploading';
+                try {
+                    await Carolina.upload(this.memoryId, entry.file, v => { entry.progress = v; });
+                    entry.state = 'done';
+                    this.doneCount++;
+                } catch(e) {
+                    entry.state = 'error';
+                    entry.error = e.message;
+                    hadError = true;
+                }
             }
             this.busy = false;
+            if (!hadError) {
+                this.done = true;
+                this.files = [];
+                setTimeout(() => location.href = '/memory/carolina/documentos', 1200);
+            } else {
+                // keep failed files in the queue so user can retry or remove them
+                this.error = ct('Algunos archivos no se pudieron subir. Revisa los errores en la lista.');
+                this.files = this.files.filter(f => f.state !== 'done');
+            }
         },
         formatBytes(b) {
             if (!b) return '';
             const u = ['B','KB','MB','GB']; let v = b, i = 0;
-            while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
+            while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
             return v.toFixed(i ? 1 : 0) + ' ' + u[i];
         },
     };

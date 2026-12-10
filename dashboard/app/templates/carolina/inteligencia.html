@@ -1,27 +1,27 @@
 {% extends "carolina/shell.html" %}
-{% block title %}Inteligencia Digital · Mis Memorias{% endblock %}
+{% block title %}{{ tr('Inteligencia Digital') }} · {{ tr('Mis Memorias') }}{% endblock %}
 {% block content %}
 
-<div x-data="intelPage" x-init="init()">
+<div class="page-inteligencia" x-data="intelPage" x-init="init()">
 
     <!-- ── Header (visually distinct from memory pages) ─────────── -->
     <div class="intel-header">
         <div>
-            <div class="eyebrow" style="color:var(--raspberry)">Beta · Experimental</div>
-            <h1>Inteligencia Digital</h1>
-            <p class="page-sub">Social media, Google Business y analítica — solo lectura · Read-only beta.</p>
+            <div class="eyebrow inteligencia-eyebrow-tone" >{{ tr('Beta · Experimental') }}</div>
+            <h1>{{ tr('Inteligencia Digital') }}</h1>
+            <p class="page-sub">{{ tr('Social media, Google Business y analítica — solo lectura · Read-only beta.') }}</p>
         </div>
         <div class="intel-status-badge" :class="healthy ? 'ok' : 'loading'">
-            <span x-show="healthy">● Conectado</span>
-            <span x-show="!healthy && !loadError">● Cargando…</span>
-            <span x-show="loadError" style="color:#c04020">● Error</span>
+            <span x-show="healthy">{{ tr('● Conectado') }}</span>
+            <span x-show="!healthy && !loadError">{{ tr('● Cargando…') }}</span>
+            <span class="inteligencia-span-tone" x-show="loadError" >{{ tr('● Error') }}</span>
         </div>
     </div>
 
     <!-- ── Platform tabs ─────────────────────────────────────────── -->
     <div class="intel-tabs">
         <button class="intel-tab" :class="{active: tab==='overview'}" @click="tab='overview'">
-            Resumen · Overview
+            {{ tr('Resumen · Overview') }}
         </button>
         <button class="intel-tab" :class="{active: tab==='instagram'}" @click="tab='instagram'; loadInstagram()">
             📸 Instagram
@@ -36,11 +36,11 @@
             🔍 Google
         </button>
         <button class="intel-tab" :class="{active: tab==='history'}" @click="tab='history'; loadHistory()">
-            📚 Datos Históricos y Salud
+            {{ tr('📚 Datos Históricos y Salud') }}
         </button>
     </div>
-    <div style="font-size: .85rem; color: var(--ink-faint); margin-bottom: 1.5rem;">
-        Gestionar conexiones en la página de <a href="/memory/carolina/configuracion" style="font-weight: 600;">Configuración de integraciones</a>.
+    <div class="inteligencia-div-tone" >
+        {{ tr('Gestionar conexiones en la página de') }} <a class="inteligencia-a-spacing" href="/memory/carolina/configuracion" >{{ tr('Configuración de integraciones') }}</a>.
     </div>
 
     <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
@@ -54,39 +54,39 @@
                     <div class="intel-card-name" x-text="platform.name"></div>
                     <div class="intel-card-status">
                         <span class="intel-dot" :class="platform.connected ? 'dot-ok' : 'dot-off'"></span>
-                        <span x-text="platform.connected ? 'Activo · Active' : 'Sin conexión'"></span>
+                        <span x-text="platform.connected ? ct('Activo · Active') : ct('Sin conexión')"></span>
                     </div>
                 </div>
             </template>
         </div>
 
-        <div class="card" style="margin-top:1.4rem;padding:1.3rem 1.5rem;background:rgba(238,41,92,.04);border-color:rgba(238,41,92,.2)">
-            <div style="font-size:.8rem;font-weight:700;color:var(--raspberry);margin-bottom:.5rem">⚠️ Beta — Solo lectura · Read-only</div>
-            <div style="font-size:.82rem;color:var(--ink-soft);line-height:1.6">
-                Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.
+        <div class="card inteligencia-readonly-notice" >
+            <div class="inteligencia-div-tone-2" >{{ tr('⚠️ Beta — Solo lectura · Read-only') }}</div>
+            <div class="inteligencia-div-caption" >
+                {{ tr('Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.') }}
                 <br><br>
-                <em>All data is read-only. No publishing, account changes or ad spend until explicitly enabled.</em>
+                <em>{{ tr('All data is read-only. No publishing, account changes or ad spend until explicitly enabled.') }}</em>
             </div>
         </div>
 
         <!-- Sync All to Memlord MCP -->
-        <div class="card" style="margin-top:1rem;padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem">
+        <div class="card inteligencia-sync-actions" >
             <div>
-                <div style="font-weight:700;font-size:.95rem">📥 Sincronizar con almacenamiento local</div>
-                <div style="font-size:.8rem;color:var(--ink-soft);margin-top:.2rem">Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.</div>
+                <div class="inteligencia-div-spacing" >{{ tr('📥 Sincronizar con almacenamiento local') }}</div>
+                <div class="inteligencia-div-caption-2" >{{ tr('Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.') }}</div>
             </div>
-            <button class="btn btn-primary" @click="syncAll()" :disabled="syncing" style="border-radius:999px;white-space:nowrap">
-                <span x-show="!syncing">Sincronizar datos locales</span>
-                <span x-show="syncing">Sincronizando…</span>
+            <button class="btn btn-primary inteligencia-btn-spacing" @click="syncAll()" :disabled="syncing" >
+                <span x-show="!syncing">{{ tr('Sincronizar datos locales') }}</span>
+                <span x-show="syncing">{{ tr('Sincronizando…') }}</span>
             </button>
         </div>
-        <div x-show="syncResults.length" style="margin-top:.6rem;display:flex;flex-direction:column;gap:.35rem">
+        <div class="inteligencia-div-stack" x-show="syncResults.length" >
             <template x-for="res in syncResults" :key="res.platform">
                 <div class="intel-sync-result" :class="res.ok ? 'ok' : 'err'">
                     <span x-text="res.ok ? '✓' : '✗'"></span>
-                    <span style="font-weight:600;text-transform:capitalize" x-text="res.platform"></span>
-                    <span x-show="res.ok" x-text="res.name" style="color:var(--ink-faint);font-size:.8rem;margin-left:.4rem"></span>
-                    <span x-show="!res.ok" x-text="res.error" style="color:#a02020;font-size:.78rem;margin-left:.4rem"></span>
+                    <span class="inteligencia-span-spacing"  x-text="res.platform === 'memoria' ? ct('Memoria') : res.platform"></span>
+                    <span class="inteligencia-span-caption" x-show="res.ok" x-text="res.name" ></span>
+                    <span class="inteligencia-span-tone-2" x-show="!res.ok" x-text="res.error" ></span>
                 </div>
             </template>
         </div>
@@ -96,43 +96,43 @@
     <div x-show="tab === 'instagram'">
         <div class="intel-section-head">
             <h2>📸 Instagram</h2>
-            <div style="display:flex;gap:.5rem">
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('instagram')" :disabled="syncing">📥 Sincronizar datos locales</button>
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadInstagram(true)">↻ Actualizar</button>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="syncOne('instagram')" :disabled="syncing">{{ tr('📥 Sincronizar datos locales') }}</button>
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadInstagram(true)">{{ tr('↻ Actualizar') }}</button>
             </div>
         </div>
-        <div class="loading" x-show="igLoading">Cargando Instagram…</div>
+        <div class="loading" x-show="igLoading">{{ tr('Cargando Instagram…') }}</div>
         <div class="intel-grid" x-show="!igLoading && igProfile">
-            <div class="card" style="background:var(--cream);border-color:var(--gold-line)">
-                <div class="intel-metric-label">Cuenta (Composio)</div>
+            <div class="card inteligencia-card-tone-2" >
+                <div class="intel-metric-label">{{ tr('Cuenta (Composio)') }}</div>
                 <div class="intel-metric-val" x-text="'@' + (igProfile?.username || '—')"></div>
             </div>
             <div class="card">
-                <div class="intel-metric-label">Seguidores</div>
+                <div class="intel-metric-label">{{ tr('Seguidores') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(igProfile?.followers_count)"></div>
             </div>
             <div class="card">
-                <div class="intel-metric-label">Seguidos</div>
+                <div class="intel-metric-label">{{ tr('Seguidos') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(igProfile?.follows_count)"></div>
             </div>
             <div class="card">
-                <div class="intel-metric-label">Publicaciones</div>
+                <div class="intel-metric-label">{{ tr('Publicaciones') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(igProfile?.media_count)"></div>
             </div>
         </div>
         
-        <div x-show="!igLoading && igRaw && igRaw.recent_media && igRaw.recent_media.data" style="margin-top:1.5rem">
-            <h3 style="font-size:1rem;margin-bottom:.8rem;font-family:var(--font-head)">Publicaciones recientes</h3>
-            <div class="intel-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+        <div class="inteligencia-div-spacing-2" x-show="!igLoading && igRaw && igRaw.recent_media && igRaw.recent_media.data" >
+            <h3 class="inteligencia-h3-spacing" >{{ tr('Publicaciones recientes') }}</h3>
+            <div class="intel-grid inteligencia-intel-grid-spacing" >
                 <template x-for="media in igRaw.recent_media.data" :key="media.id">
-                    <div class="card" style="padding:0;overflow:hidden">
-                        <div style="height:150px;background:#eee;position:relative">
-                            <img :src="media.media_url || media.thumbnail_url" style="width:100%;height:100%;object-fit:cover" x-show="media.media_url || media.thumbnail_url">
-                            <div style="position:absolute;top:.4rem;right:.4rem;background:rgba(0,0,0,0.6);color:#fff;font-size:.65rem;padding:.15rem .4rem;border-radius:4px;font-weight:600" x-text="media.media_type"></div>
+                    <div class="card inteligencia-card-spacing" >
+                        <div class="inteligencia-media-preview" >
+                            <img class="inteligencia-img-size" :src="media.media_url || media.thumbnail_url"  x-show="media.media_url || media.thumbnail_url">
+                            <div class="inteligencia-media-type"  x-text="media.media_type"></div>
                         </div>
-                        <div style="padding:1rem">
-                            <div style="font-size:.8rem;color:var(--ink-soft);margin-bottom:.4rem" x-text="fmtDate(media.timestamp)"></div>
-                            <div style="font-size:.85rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden" x-text="media.caption || '—'"></div>
+                        <div class="inteligencia-div-spacing-3" >
+                            <div class="inteligencia-div-caption-3"  x-text="fmtDate(media.timestamp)"></div>
+                            <div class="inteligencia-div-size-2"  x-text="media.caption || '—'"></div>
                         </div>
                     </div>
                 </template>
@@ -140,9 +140,9 @@
         </div>
         
         <div class="intel-error" x-show="!igLoading && igError" x-text="igError"></div>
-        <details class="intel-raw card" x-show="!igLoading && igRaw" style="margin-top:2rem">
-            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
-            <pre x-text="JSON.stringify(igRaw, null, 2)" style="margin-top:1rem"></pre>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!igLoading && igRaw" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(igRaw, null, 2)" ></pre>
         </details>
     </div>
 
@@ -150,16 +150,16 @@
     <div x-show="tab === 'facebook'">
         <div class="intel-section-head">
             <h2>👥 Facebook</h2>
-            <div style="display:flex;gap:.5rem">
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('facebook')" :disabled="syncing">📥 Sincronizar datos locales</button>
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadFacebook(true)">↻ Actualizar</button>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="syncOne('facebook')" :disabled="syncing">{{ tr('📥 Sincronizar datos locales') }}</button>
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadFacebook(true)">{{ tr('↻ Actualizar') }}</button>
             </div>
         </div>
-        <div class="loading" x-show="fbLoading">Cargando Facebook…</div>
+        <div class="loading" x-show="fbLoading">{{ tr('Cargando Facebook…') }}</div>
         <div class="intel-error" x-show="!fbLoading && fbError" x-text="fbError"></div>
-        <details class="intel-raw card" x-show="!fbLoading && fbData" style="margin-top:2rem">
-            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
-            <pre x-text="JSON.stringify(fbData, null, 2)" style="margin-top:1rem"></pre>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!fbLoading && fbData" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(fbData, null, 2)" ></pre>
         </details>
     </div>
 
@@ -167,34 +167,47 @@
     <div x-show="tab === 'youtube'">
         <div class="intel-section-head">
             <h2>▶ YouTube</h2>
-            <div style="display:flex;gap:.5rem">
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="syncOne('youtube')" :disabled="syncing">📥 Sincronizar datos locales</button>
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadYoutube(true)">↻ Actualizar</button>
-            </div>
+            <button class="btn btn-ghost inteligencia-btn-spacing-2" @click="loadYoutube(true)">{{ tr('↻ Actualizar') }}</button>
         </div>
-        <div class="loading" x-show="ytLoading">Cargando YouTube…</div>
+        <div class="loading" x-show="ytLoading">{{ tr('Cargando YouTube…') }}</div>
+        <div class="intel-error" x-show="!ytLoading && ytError" x-text="ytError"></div>
+
+        <!-- Stats cards -->
         <div class="intel-grid" x-show="!ytLoading && ytChannel">
-            <div class="card" style="background:var(--cream);border-color:var(--gold-line)">
-                <div class="intel-metric-label">Canal (Composio)</div>
-                <div class="intel-metric-val" style="font-size:1.2rem" x-text="ytChannel?.title || '—'"></div>
-            </div>
             <div class="card">
-                <div class="intel-metric-label">Suscriptores</div>
+                <div class="intel-metric-label">{{ tr('Suscriptores') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(ytChannel?.subscriberCount)"></div>
             </div>
             <div class="card">
-                <div class="intel-metric-label">Vídeos</div>
+                <div class="intel-metric-label">{{ tr('Vídeos') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(ytChannel?.videoCount)"></div>
             </div>
             <div class="card">
-                <div class="intel-metric-label">Visitas totales</div>
+                <div class="intel-metric-label">{{ tr('Visitas totales') }}</div>
                 <div class="intel-metric-val" x-text="fmtNum(ytChannel?.viewCount)"></div>
             </div>
         </div>
-        <div class="intel-error" x-show="!ytLoading && ytError" x-text="ytError"></div>
-        <details class="intel-raw card" x-show="!ytLoading && ytRaw" style="margin-top:2rem">
-            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
-            <pre x-text="JSON.stringify(ytRaw, null, 2)" style="margin-top:1rem"></pre>
+
+        <!-- Recent videos -->
+        <div x-show="!ytLoading && ytRecent && ytRecent.length" style="margin-top:16px">
+            <h3 style="font-size:0.95rem;font-weight:600;margin-bottom:12px">{{ tr('Vídeos recientes') }}</h3>
+            <div class="intel-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">
+                <template x-for="v in ytRecent" :key="v.video_id">
+                    <div class="card" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                        <img x-show="v.thumbnail" :src="v.thumbnail" :alt="v.title"
+                             style="width:100%;border-radius:6px;aspect-ratio:16/9;object-fit:cover">
+                        <div style="font-size:0.82rem;font-weight:500;line-height:1.4" x-text="v.title"></div>
+                        <div style="font-size:0.75rem;opacity:0.55" x-text="fmtDate(v.published_at)"></div>
+                        <a x-show="v.video_id" :href="'https://youtube.com/watch?v=' + v.video_id"
+                           target="_blank" rel="noopener" class="btn btn-ghost" style="font-size:0.78rem;padding:4px 8px">▶ {{ tr('Ver') }}</a>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!ytLoading && ytRaw">
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing">{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(ytRaw, null, 2)"></pre>
         </details>
     </div>
 
@@ -202,78 +215,78 @@
     <div x-show="tab === 'google'">
         <div class="intel-section-head">
             <h2>🔍 Google &amp; Analytics</h2>
-            <div style="display:flex;gap:.5rem">
-                <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadGoogle(true)">↻ Actualizar</button>
+            <div class="inteligencia-div-row" >
+                <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadGoogle(true)">{{ tr('↻ Actualizar') }}</button>
             </div>
         </div>
-        <div class="loading" x-show="gLoading">Cargando Google…</div>
+        <div class="loading" x-show="gLoading">{{ tr('Cargando Google…') }}</div>
         
-        <div x-show="!gLoading && gData" style="display:flex;flex-direction:column;gap:2rem">
+        <div class="inteligencia-div-stack-2" x-show="!gLoading && gData" >
             
             <!-- Composio Google Business -->
-            <div class="card" x-show="gData?.google?.ok" style="background:var(--cream);border-color:var(--gold-line)">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="card inteligencia-card-tone-2" x-show="gData?.google?.ok" >
+                <div class="inteligencia-div-row-2" >
                     <div>
                         <div class="intel-metric-label">Google Business Profile (Composio)</div>
                         <template x-for="item in (gData?.google?.summary?.items || [])" :key="item.name">
-                            <div style="margin-bottom:.5rem">
-                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.accountName || item.account_name || '—'"></div>
-                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.name + ' · ' + (item.verificationState || item.verification_state || 'Desconocido')"></div>
+                            <div class="inteligencia-div-spacing-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-2"  x-text="item.accountName || item.account_name || '—'"></div>
+                                <div class="inteligencia-div-caption-4"  x-text="item.name + ' · ' + (item.verificationState || item.verification_state || ct('Desconocido'))"></div>
                             </div>
                         </template>
                     </div>
-                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('google')" :disabled="syncing">📥 Guardar</button>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('google')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
                 </div>
             </div>
             <div class="intel-error" x-show="gData?.google?.error" x-text="gData.google.error"></div>
             
             <!-- Composio Google Analytics -->
             <div class="card" x-show="gData?.analytics?.ok">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="inteligencia-div-row-2" >
                     <div>
                         <div class="intel-metric-label">Google Analytics GA4 (Composio)</div>
                         <template x-for="item in (gData?.analytics?.summary?.items || [])" :key="item.account">
-                            <div style="margin-bottom:.5rem">
-                                <div class="intel-metric-val" style="font-size:1.1rem" x-text="item.displayName || '—'"></div>
-                                <div style="font-size:.75rem;color:var(--ink-soft)" x-text="item.account"></div>
+                            <div class="inteligencia-div-spacing-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-2"  x-text="item.displayName || '—'"></div>
+                                <div class="inteligencia-div-caption-4"  x-text="item.account"></div>
                             </div>
                         </template>
                     </div>
-                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('analytics')" :disabled="syncing">📥 Guardar</button>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('analytics')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
                 </div>
             </div>
             <div class="intel-error" x-show="gData?.analytics?.error" x-text="gData.analytics.error"></div>
 
             <!-- Composio Google Ads -->
             <div class="card" x-show="gData?.ads?.ok">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="inteligencia-div-row-2" >
                     <div>
                         <div class="intel-metric-label">Google Ads (Composio)</div>
-                        <div style="font-size:.75rem;color:var(--ink-soft);margin-bottom:.5rem" x-text="gData?.ads?.summary?.ownership_note || '—'"></div>
-                        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                        <div class="inteligencia-div-caption-5"  x-text="gData?.ads?.summary?.ownership_note || '—'"></div>
+                        <div class="inteligencia-div-row-3" >
                             <template x-for="item in (gData?.ads?.summary?.items || [])" :key="item">
-                                <span style="font-size:.75rem;padding:.2rem .5rem;background:rgba(0,0,0,0.05);border-radius:4px" x-text="item"></span>
+                                <span class="inteligencia-span-spacing-2"  x-text="item"></span>
                             </template>
                         </div>
                     </div>
-                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('ads')" :disabled="syncing">📥 Guardar</button>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('ads')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
                 </div>
             </div>
             <div class="intel-error" x-show="gData?.ads?.error" x-text="gData.ads.error"></div>
 
             <!-- Composio Google Search Console -->
             <div class="card" x-show="gData?.search?.ok">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start">
+                <div class="inteligencia-div-row-2" >
                     <div>
                         <div class="intel-metric-label">Google Search Console (Composio)</div>
                         <template x-for="item in (gData?.search?.summary?.items || [])" :key="item.siteUrl">
-                            <div style="margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem">
-                                <div class="intel-metric-val" style="font-size:1rem" x-text="item.siteUrl || '—'"></div>
+                            <div class="inteligencia-div-row-4" >
+                                <div class="intel-metric-val inteligencia-intel-metric-val-spacing-3"  x-text="item.siteUrl || '—'"></div>
                                 <span class="intel-status-pill ok" x-text="item.permissionLevel"></span>
                             </div>
                         </template>
                     </div>
-                    <button class="btn btn-ghost" style="padding:.3rem .6rem;font-size:.7rem" @click="syncGoogleComponent('search')" :disabled="syncing">📥 Guardar</button>
+                    <button class="btn btn-ghost inteligencia-btn-spacing-3"  @click="syncGoogleComponent('search')" :disabled="syncing">{{ tr('📥 Guardar') }}</button>
                 </div>
             </div>
             <div class="intel-error" x-show="gData?.search?.error" x-text="gData.search.error"></div>
@@ -281,121 +294,77 @@
         </div>
         
         <!-- Native Google Studio (Analytics & YouTube) -->
-        <div x-data="googleStudio()" x-init="loadStatus()" class="card" style="margin-top:2rem;border-top:3px solid var(--primary)">
-            <div class="intel-section-head" style="margin-bottom:1.5rem">
-                <h2>Analítica directa · Native Google Studio</h2>
-                <span class="intel-status-pill" :class="status?.connected ? 'ok' : 'off'" x-text="status?.connected ? 'Conectado' : 'Sin conexión'"></span>
+        <div x-data="googleStudio()" x-init="loadStatus()" class="card inteligencia-card-spacing-2" >
+            <div class="intel-section-head inteligencia-intel-section-head-spacing" >
+                <h2>{{ tr('Analítica directa · Native Google Studio') }}</h2>
+                <span class="intel-status-pill" :class="status?.connected ? 'ok' : 'off'" x-text="status?.connected ? ct('Conectado') : ct('Sin conexión')"></span>
             </div>
             <div x-show="!status?.connected">
-                <p style="font-size:.85rem;color:var(--ink-soft)">Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.</p>
+                <p class="inteligencia-p-caption" >{{ tr('Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.') }}</p>
             </div>
             <div x-show="status?.connected" x-cloak>
-                <div class="google-studio-query" style="display:flex;gap:.8rem;align-items:end;flex-wrap:wrap">
-                    <label style="display:flex;flex-direction:column;gap:.3rem">Consulta
+                <div class="google-studio-query inteligencia-google-studio-query-row" >
+                    <label class="inteligencia-label-stack" >{{ tr('Consulta') }}
                         <select class="form-select" x-model="capability">
-                            <option value="channel">Canal y audiencia</option><option value="videos">Biblioteca de vídeos</option>
-                            <option value="video">Metadatos de un vídeo</option><option value="playlists">Listas de reproducción</option>
-                            <option value="comments">Comentarios</option><option value="overview">Vistas, tiempo y suscriptores</option>
-                            <option value="traffic">Fuentes de tráfico</option><option value="geography">Distribución geográfica</option>
-                            <option value="demographics">Demografía disponible</option><option value="video_performance">Rendimiento por vídeo</option>
-                            <option value="retention">Retención de un vídeo</option><option value="shorts">Shorts con actividad</option>
-                            <option value="report_types">Tipos de informe masivo</option><option value="report_jobs">Trabajos de informes existentes</option>
-                            <option value="reports">Informes históricos disponibles</option><option value="bulk_report">Descargar informe al caché local</option>
+                            <option value="channel">{{ tr('Canal y audiencia') }}</option><option value="videos">{{ tr('Biblioteca de vídeos') }}</option>
+                            <option value="video">{{ tr('Metadatos de un vídeo') }}</option><option value="playlists">{{ tr('Listas de reproducción') }}</option>
+                            <option value="comments">{{ tr('Comentarios') }}</option><option value="overview">{{ tr('Vistas, tiempo y suscriptores') }}</option>
+                            <option value="traffic">{{ tr('Fuentes de tráfico') }}</option><option value="geography">{{ tr('Distribución geográfica') }}</option>
+                            <option value="demographics">{{ tr('Demografía disponible') }}</option><option value="video_performance">{{ tr('Rendimiento por vídeo') }}</option>
+                            <option value="retention">{{ tr('Retención de un vídeo') }}</option><option value="shorts">{{ tr('Shorts con actividad') }}</option>
+                            <option value="report_types">{{ tr('Tipos de informe masivo') }}</option><option value="report_jobs">{{ tr('Trabajos de informes existentes') }}</option>
+                            <option value="reports">{{ tr('Informes históricos disponibles') }}</option><option value="bulk_report">{{ tr('Descargar informe al caché local') }}</option>
                         </select>
                     </label>
-                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Desde <input class="form-input" type="date" x-model="startDate"></label>
-                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="isAnalytics()">Hasta <input class="form-input" type="date" x-model="endDate"></label>
-                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['video','retention'].includes(capability)">ID del vídeo <input class="form-input" x-model="videoId" maxlength="11" placeholder="ID"></label>
-                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="['reports','bulk_report'].includes(capability)">ID del trabajo <input class="form-input" x-model="jobId" maxlength="128"></label>
-                    <label style="display:flex;flex-direction:column;gap:.3rem" x-show="capability === 'bulk_report'">ID del informe <input class="form-input" x-model="reportId" maxlength="128"></label>
-                    <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">Consultar y guardar</button>
+                    <label class="inteligencia-label-stack"  x-show="isAnalytics()">{{ tr('Desde') }} <input class="form-input" type="date" x-model="startDate"></label>
+                    <label class="inteligencia-label-stack"  x-show="isAnalytics()">{{ tr('Hasta') }} <input class="form-input" type="date" x-model="endDate"></label>
+                    <label class="inteligencia-label-stack"  x-show="['video','retention'].includes(capability)">{{ tr('ID del vídeo') }} <input class="form-input" x-model="videoId" maxlength="11" placeholder="ID"></label>
+                    <label class="inteligencia-label-stack"  x-show="['reports','bulk_report'].includes(capability)">{{ tr('ID del trabajo') }} <input class="form-input" x-model="jobId" maxlength="128"></label>
+                    <label class="inteligencia-label-stack"  x-show="capability === 'bulk_report'">{{ tr('ID del informe') }} <input class="form-input" x-model="reportId" maxlength="128"></label>
+                    <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">{{ tr('Consultar y guardar') }}</button>
                 </div>
-                <p x-show="busy" role="status" style="font-size:.8rem;color:var(--primary);margin-top:.5rem">Consultando Google…</p>
+                <p class="inteligencia-p-tone" x-show="busy" role="status" >{{ tr('Consultando Google…') }}</p>
                 <div class="intel-error" x-show="error" x-text="error"></div>
                 
-                <div x-show="result" x-cloak style="margin-top:1.5rem">
-                    <p style="font-size:.75rem;color:var(--ink-faint);margin-bottom:.5rem" x-text="result ? `Datos del ${formatTime(result.fetched_at)}${result.cached ? ' · caché' : ''}` : ''"></p>
-                    <div class="google-studio-results" tabindex="0" style="max-height:28rem;overflow:auto;border:1px solid var(--ink-soft);padding:1rem;border-radius:8px">
-                        <pre x-text="result ? JSON.stringify(result.data, null, 2) : ''" style="font-size:.75rem;color:var(--ink-soft);white-space:pre-wrap"></pre>
+                <div class="inteligencia-div-spacing-2" x-show="result" x-cloak >
+                    <p class="inteligencia-div-caption-5"  x-text="result ? `${ct('Datos del')} ${formatTime(result.fetched_at)}${result.cached ? ct(' · caché') : ''}` : ''"></p>
+                    <div class="google-studio-results inteligencia-google-studio-results-size" tabindex="0" >
+                        <pre class="inteligencia-pre-caption" x-text="result ? JSON.stringify(result.data, null, 2) : ''" ></pre>
                     </div>
-                    <button type="button" class="btn btn-ghost" style="margin-top:1rem" x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">Página siguiente</button>
+                    <button type="button" class="btn btn-ghost inteligencia-pre-spacing"  x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">{{ tr('Página siguiente') }}</button>
                 </div>
             </div>
         </div>
 
         <div class="intel-error" x-show="!gLoading && gError" x-text="gError"></div>
-        <details class="intel-raw card" x-show="!gLoading && gData" style="margin-top:2rem">
-            <summary class="intel-raw-label" style="cursor:pointer">Vista técnica (Raw JSON)</summary>
-            <pre x-text="JSON.stringify(gData, null, 2)" style="margin-top:1rem"></pre>
+        <details class="intel-raw card inteligencia-intel-raw-spacing" x-show="!gLoading && gData" >
+            <summary class="intel-raw-label inteligencia-intel-raw-label-spacing" >{{ tr('Vista técnica (Raw JSON)') }}</summary>
+            <pre class="inteligencia-pre-spacing" x-text="JSON.stringify(gData, null, 2)" ></pre>
         </details>
     </div>
 
     <!-- ══ HISTORY ══════════════════════════════════════════════ -->
     <div x-show="tab === 'history'">
         <div class="intel-section-head">
-            <h2>📚 Datos Históricos y Salud</h2>
-            <button class="btn btn-ghost" style="padding:.5rem 1rem;font-size:.8rem" @click="loadHistory(true)">↻ Actualizar</button>
+            <h2>{{ tr('📚 Datos Históricos y Salud') }}</h2>
+            <button class="btn btn-ghost inteligencia-btn-spacing-2"  @click="loadHistory(true)">{{ tr('↻ Actualizar') }}</button>
         </div>
-        <div class="loading" x-show="hLoading">Cargando historial…</div>
+        <div class="loading" x-show="hLoading">{{ tr('Cargando historial…') }}</div>
         <div class="intel-error" x-show="!hLoading && hError" x-text="hError"></div>
-        <div x-show="!hLoading && history && history.length" style="display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem">
+        <div class="inteligencia-div-stack-3" x-show="!hLoading && history && history.length" >
             <template x-for="snap in history" :key="snap.id || snap.captured_at">
                 <div class="card">
-                    <div style="font-weight:600;font-size:1rem;margin-bottom:.4rem" x-text="fmtDate(snap.captured_at) + ' · ' + (snap.platform || 'General')"></div>
-                    <pre style="font-size:.75rem;color:var(--ink-soft);white-space:pre-wrap;max-height:300px;overflow-y:auto;" x-text="JSON.stringify(snap.data || snap, null, 2)"></pre>
+                    <div class="inteligencia-div-spacing-5"  x-text="fmtDate(snap.captured_at) + ' · ' + (snap.platform || ct('General'))"></div>
+                    <pre class="inteligencia-pre-caption-2"  x-text="JSON.stringify(snap.data || snap, null, 2)"></pre>
                 </div>
             </template>
         </div>
         <div class="empty-state" x-show="!hLoading && (!history || history.length === 0) && !hError">
-            No hay snapshots históricos guardados.
+            {{ tr('No hay snapshots históricos guardados.') }}
         </div>
     </div>
 
-<style>
-/* ── Isolates from memory pages by using intel- prefix ───────── */
-.intel-header { display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:.8rem; margin-bottom:1.5rem; }
-.intel-status-badge { padding:.45rem 1rem; border-radius:999px; border:1.5px solid var(--gold-line); font-size:.78rem; font-weight:600; color:var(--ink-soft); }
-.intel-status-badge.ok { border-color:rgba(91,155,91,.5); color:#2a6a2a; background:rgba(91,155,91,.08); }
-
-.intel-tabs { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:1.4rem; padding-bottom:1rem; border-bottom:1px solid var(--gold-line); }
-.intel-tab { padding:.55rem 1.1rem; border-radius:12px; border:1px solid var(--gold-line); background:transparent; color:var(--ink-soft); font-size:.82rem; font-weight:500; cursor:pointer; font-family:var(--font-body); transition:all .15s; }
-.intel-tab:hover { border-color:var(--raspberry); color:var(--raspberry); }
-.intel-tab.active { background:var(--ink); color:var(--cream); border-color:var(--ink); }
-
-.intel-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:1rem; }
-.intel-card { padding:1.2rem 1.3rem; cursor:pointer; display:flex; flex-direction:column; gap:.5rem; }
-.intel-card.disconnected { opacity:.55; }
-.intel-card-icon { font-size:1.6rem; }
-.intel-card-name { font-family:var(--font-head); font-size:1rem; font-weight:600; }
-.intel-card-status { display:flex; align-items:center; gap:.4rem; font-size:.74rem; color:var(--ink-soft); }
-
-.intel-dot { width:8px; height:8px; border-radius:50%; flex:none; }
-.dot-ok { background:#3a8a3a; }
-.dot-off { background:#aaa; }
-
-.intel-section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:.5rem; }
-.intel-section-head h2 { font-family:var(--font-head); font-size:1.3rem; }
-
-.intel-metric-label { font-size:.7rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:.3rem; }
-.intel-metric-val { font-family:var(--font-head); font-size:1.7rem; font-weight:700; color:var(--ink); }
-
-.intel-raw { margin-top:1rem; }
-.intel-raw-label { font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:.6rem; }
-.intel-raw pre { font-size:.74rem; color:var(--ink-soft); overflow-x:auto; max-height:400px; overflow-y:auto; white-space:pre-wrap; word-break:break-all; }
-
-.intel-error { background:rgba(255,97,97,.08); border:1px solid rgba(255,97,97,.25); border-radius:14px; padding:1rem 1.2rem; color:#a02020; font-size:.85rem; margin-top:.8rem; }
-
-.intel-status-pill { font-size:.68rem; font-weight:700; border-radius:999px; padding:.18rem .65rem; letter-spacing:.08em; }
-.intel-status-pill.ok { background:rgba(91,155,91,.12); color:#2a6a2a; }
-.intel-status-pill.off { background:rgba(170,170,170,.12); color:#666; }
-
-.intel-sync-result {
-    display: flex; align-items: center; gap: .5rem;
-    padding: .6rem 1rem; border-radius: 10px; font-size: .82rem; font-weight: 500;
-}
-.intel-sync-result.ok { background: rgba(91,155,91,.1); color: #2a6a2a; }
-.intel-sync-result.err { background: rgba(255,97,97,.08); color: #a02020; }
-</style>
+</div>
 
 <script>
 function intelPage() {
@@ -412,7 +381,7 @@ function intelPage() {
         // Facebook
         fbLoading: false, fbData: null, fbError: '', fbLoaded: false,
         // YouTube
-        ytLoading: false, ytChannel: null, ytRaw: null, ytError: '', ytLoaded: false,
+        ytLoading: false, ytChannel: null, ytRecent: [], ytRaw: null, ytError: '', ytLoaded: false,
         // Google
         gLoading: false, gData: null, gError: '', gLoaded: false,
         // History
@@ -450,7 +419,7 @@ function intelPage() {
                 }
             } catch (e) {
                 this.loadError = true;
-                this.connsError = 'Error al cargar conexiones: ' + e.message;
+                this.connsError = ct('Error al cargar conexiones: ') + e.message;
             }
             this.connsLoading = false;
         },
@@ -467,7 +436,7 @@ function intelPage() {
                     this.igProfile = data.profile || {};
                     this.igLoaded = true;
                 } else {
-                    this.igError = data.error || 'Error al cargar Instagram.';
+                    this.igError = data.error || ct('Error al cargar Instagram.');
                 }
             } catch (e) { this.igError = e.message; }
             this.igLoading = false;
@@ -480,7 +449,7 @@ function intelPage() {
                 const r = await fetch('/memory/carolina/api/intel/facebook');
                 const data = await this.readResponse(r);
                 if (r.ok && data.ok) { this.observations.facebook = data.observation_id; this.fbData = data.raw; this.fbLoaded = true; }
-                else this.fbError = data.error || 'Error al cargar Facebook.';
+                else this.fbError = data.error || ct('Error al cargar Facebook.');
             } catch (e) { this.fbError = e.message; }
             this.fbLoading = false;
         },
@@ -490,14 +459,17 @@ function intelPage() {
             this.ytLoading = true; this.ytError = '';
             try {
                 const r = await fetch('/memory/carolina/api/intel/youtube');
-                const data = await this.readResponse(r);
+                const data = await r.json();
                 if (r.ok && data.ok) {
-                    this.observations.youtube = data.observation_id;
-                    this.ytRaw = data.raw;
                     this.ytChannel = data.channel || {};
+                    this.ytRecent = data.recent || [];
+                    this.ytRaw = data.raw;
                     this.ytLoaded = true;
+                    // Mark YouTube as connected in overview
+                    const p = this.platforms.find(p => p.id === 'youtube');
+                    if (p) p.connected = true;
                 } else {
-                    this.ytError = data.error || 'Error al cargar YouTube.';
+                    this.ytError = data.error || ct('Error al cargar YouTube.');
                 }
             } catch (e) { this.ytError = e.message; }
             this.ytLoading = false;
@@ -510,7 +482,7 @@ function intelPage() {
                 const r = await fetch('/memory/carolina/api/intel/google');
                 const data = await this.readResponse(r);
                 if (r.ok && data.ok) { this.observations.google = data.observation_id; this.gData = data.services; this.gLoaded = true; }
-                else this.gError = data.error || 'Error al cargar Google.';
+                else this.gError = data.error || ct('Error al cargar Google.');
             } catch (e) { this.gError = e.message; }
             this.gLoading = false;
         },
@@ -528,7 +500,7 @@ function intelPage() {
                 });
                 const json = await res.json().catch(() => ({}));
                 if (res.ok && json.ok) {
-                    this.syncResults.push({ platform: `Google ${plat}`, ok: true, name: 'Sincronizado' });
+                    this.syncResults.push({ platform: `Google ${plat}`, ok: true, name: ct('Sincronizado') });
                 } else {
                     this.syncResults.push({ platform: `Google ${plat}`, ok: false, error: json.error || `Error ${res.status}` });
                 }
@@ -548,7 +520,7 @@ function intelPage() {
                     this.history = data.history || data.items || data;
                     this.hLoaded = true;
                 } else {
-                    this.hError = data.error || 'Error al cargar el historial.';
+                    this.hError = data.error || ct('Error al cargar el historial.');
                 }
             } catch (e) { this.hError = e.message; }
             this.hLoading = false;
@@ -556,25 +528,25 @@ function intelPage() {
 
         fmtNum(n) {
             if (!n && n !== 0) return '—';
-            return parseInt(n).toLocaleString('es-ES');
+            return parseInt(n).toLocaleString(Carolina.locale);
         },
         fmtDate(iso) {
             if (!iso) return '';
             const d = new Date(iso);
-            return isNaN(d) ? '' : d.toLocaleDateString('es-ES', {day:'numeric',month:'short'});
+            return isNaN(d) ? '' : d.toLocaleDateString(Carolina.locale, {day:'numeric',month:'short'});
         },
 
         async readResponse(response) {
-            const data = await response.json().catch(() => ({error: 'Respuesta del servidor no válida.'}));
+            const data = await response.json().catch(() => ({error: ct('Respuesta del servidor no válida.')}));
             if (!response.ok || data.ok !== true) {
-                throw new Error(typeof data.error === 'string' ? data.error : 'No se pudo completar la operación.');
+                throw new Error(typeof data.error === 'string' ? data.error : ct('No se pudo completar la operación.'));
             }
             return data;
         },
 
         async saveObservation(platform) {
             const observation_id = this.observations[platform];
-            if (!observation_id) throw new Error('Primero consulta los datos de esta plataforma.');
+            if (!observation_id) throw new Error(ct('Primero consulta los datos de esta plataforma.'));
             return this.readResponse(await fetch(`/memory/carolina/api/intel/sync/${platform}`, {
                 method: 'POST', credentials: 'same-origin',
                 headers: {'Content-Type': 'application/json', 'X-Carolina-Intent': 'save-memory'},
@@ -604,7 +576,7 @@ function intelPage() {
             this.syncResults = [];
             const platforms = Object.keys(this.observations);
             if (!platforms.length) {
-                this.syncResults = [{platform: 'memoria', ok: false, error: 'Primero consulta y verifica los datos de una plataforma.'}];
+                this.syncResults = [{platform: 'memoria', ok: false, error: ct('Primero consulta y verifica los datos de una plataforma.')}];
             }
             for (const platform of platforms) {
                 try {

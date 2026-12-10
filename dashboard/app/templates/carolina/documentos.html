@@ -1,88 +1,108 @@
 {% extends "carolina/shell.html" %}
-{% block title %}Documentos · Mis Memorias{% endblock %}
+{% block title %}{{ tr("Documentos") }} · {{ tr("Mis Memorias") }}{% endblock %}
 {% block content %}
-<div x-data="docsPage" x-init="init()">
-
-    <div class="page-head">
-        <div class="eyebrow">Archivos</div>
-        <h1>Documentos</h1>
-        <p class="page-sub">Todos los archivos adjuntos guardados en tu espacio privado.</p>
-    </div>
-
-    <div class="loading" x-show="loading">Cargando…</div>
-
-    <div class="grid docs">
-        <template x-for="d in docs" :key="d.id">
-            <div class="card doc-card hoverable">
-                <div style="display:flex;align-items:center;gap:.9rem">
-                    <div class="doc-icon" x-text="d.isImage ? '🖼' : (d.isPdf ? '📄' : '📎')"></div>
-                    <div style="flex:1;min-width:0">
-                        <div class="doc-name" x-text="d.filename"></div>
-                        <div class="doc-meta" x-text="d.size + ' · ' + d.content_type"></div>
-                    </div>
-                </div>
-                <div style="font-size:.78rem;color:var(--ink-faint)">
-                    <span x-text="'En: ' + d.memory_name"></span>
-                </div>
-                <div class="doc-actions">
-                    <a class="btn btn-ghost" style="padding:.5rem 1.1rem;font-size:.8rem" :href="d.download_url" target="_blank">Ver / Descargar</a>
-                    <a class="btn btn-ghost" style="padding:.5rem 1.1rem;font-size:.8rem" :href="'/memory/carolina/memorias/' + d.memory_id">Memoria</a>
-                </div>
+<div class="page-documentos" x-data="docsPage">
+    <div class="page-head"><h1>{{ tr("Documentos") }}</h1><p class="page-sub">{{ tr("Todos los archivos adjuntos guardados en tu espacio privado.") }}</p></div>
+    <section class="fbar" aria-label="{{ tr('Filtros') }}">
+        <div class="fbar-row">
+            <label class="fbar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" x-model.debounce.200ms="query" placeholder="{{ tr('Buscar archivos…') }}" aria-label="{{ tr('Buscar archivos') }}">
+            </label>
+            <div class="fbar-seg" role="group" aria-label="{{ tr('Espacio') }}">
+                <button type="button" :class="{ active: scope === 'project' }" :aria-pressed="scope === 'project'" @click="scope = 'project'; load()">{{ tr("Proyecto") }}</button>
+                <button type="button" :class="{ active: scope === 'personal' }" :aria-pressed="scope === 'personal'" @click="scope = 'personal'; load()">{{ tr("Personal") }}</button>
             </div>
+            <select class="fbar-select" x-model="author" x-show="authors.length > 1" aria-label="{{ tr('Autor') }}">
+                <option value="">{{ tr("Todos los autores") }}</option>
+                <template x-for="name in authors" :key="name"><option :value="name" x-text="name"></option></template>
+            </select>
+            <select class="fbar-select" x-model="sort" aria-label="{{ tr('Ordenar') }}">
+                <option value="newest">{{ tr("Más recientes") }}</option><option value="oldest">{{ tr("Más antiguos") }}</option>
+                <option value="name">{{ tr("Nombre") }}</option><option value="size">{{ tr("Tamaño") }}</option>
+            </select>
+            <div class="fbar-seg fbar-view" role="group" aria-label="{{ tr('Vista') }}">
+                <button type="button" :class="{ active: view === 'list' }" :aria-pressed="view === 'list'" @click="view = 'list'" title="{{ tr('Lista') }}" aria-label="{{ tr('Lista') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+                <button type="button" :class="{ active: view === 'grid' }" :aria-pressed="view === 'grid'" @click="view = 'grid'" title="{{ tr('Cuadrícula') }}" aria-label="{{ tr('Cuadrícula') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg></button>
+            </div>
+            <a class="btn btn-primary fbar-cta" href="/memory/carolina/subir">{{ tr("Subir archivo") }}</a>
+        </div>
+        <div class="fbar-row fbar-chips" role="group" aria-label="{{ tr('Tipo de archivo') }}">
+            <button type="button" class="fchip" :class="{ active: !type }" :aria-pressed="!type" @click="type = ''">{{ tr("Todos") }} <span class="fchip-n" x-text="docs.length"></span></button>
+            <button type="button" class="fchip" :class="{ active: type === 'image' }" :aria-pressed="type === 'image'" @click="type = type === 'image' ? '' : 'image'">{{ tr("Imágenes") }} <span class="fchip-n" x-text="count('image')"></span></button>
+            <button type="button" class="fchip" :class="{ active: type === 'pdf' }" :aria-pressed="type === 'pdf'" @click="type = type === 'pdf' ? '' : 'pdf'">{{ tr("PDF") }} <span class="fchip-n" x-text="count('pdf')"></span></button>
+            <button type="button" class="fchip" :class="{ active: type === 'text' }" :aria-pressed="type === 'text'" @click="type = type === 'text' ? '' : 'text'">{{ tr("Texto") }} <span class="fchip-n" x-text="count('text')"></span></button>
+            <button type="button" class="fchip" :class="{ active: type === 'audio' }" :aria-pressed="type === 'audio'" @click="type = type === 'audio' ? '' : 'audio'">{{ tr("Audio") }} <span class="fchip-n" x-text="count('audio')"></span></button>
+            <button type="button" class="fchip" :class="{ active: type === 'other' }" :aria-pressed="type === 'other'" @click="type = type === 'other' ? '' : 'other'">{{ tr("Otros") }} <span class="fchip-n" x-text="count('other')"></span></button>
+            <span class="fbar-meta">
+                <span x-text="filtered.length + ' ' + ct('archivos')"></span>
+                <button type="button" class="fbar-clear" x-show="type || author || query" @click="type = ''; author = ''; query = ''">{{ tr("Limpiar filtros") }}</button>
+            </span>
+        </div>
+    </section>
+    <div class="loading" x-show="loading" role="status">{{ tr("Cargando…") }}</div>
+    <div class="portal-error" x-show="error" x-cloak role="alert"><span x-text="error"></span> <button class="btn btn-ghost" @click="load()">{{ tr("Reintentar") }}</button></div>
+    <div class="document-library" :class="view" x-show="!loading">
+        <template x-for="d in filtered" :key="d.id">
+            <article class="card document-card">
+                <div class="document-thumb"><template x-if="kind(d)==='image'"><img :src="d.download_url" :alt="d.filename" loading="lazy"></template><span x-show="kind(d)!=='image'" x-text="ct({pdf:'PDF',text:'Texto',audio:'Audio',other:'Otros'}[kind(d)] || kind(d).toUpperCase())"></span></div>
+                <div><button class="document-title" @click="preview(d)" x-text="d.filename"></button><div class="document-meta"><span x-text="d.author || ct('Desconocido')"></span> · <time x-text="date(d.created_at)"></time><br><span x-text="d.content_type + ' · ' + bytes(d.size_bytes)"></span></div><a :href="'/memory/carolina/memorias/'+d.memory_id" x-text="d.memory_name"></a></div>
+                <div class="document-actions"><button class="btn btn-ghost" @click="preview(d)">{{ tr("Vista previa") }}</button><a class="btn btn-ghost" :href="d.download_url" :download="d.filename">{{ tr("Descargar") }}</a></div>
+            </article>
         </template>
     </div>
-
-    <div class="empty-state" x-show="!loading && docs.length === 0">
-        <div class="icon">📎</div>
-        <div>Todavía no hay archivos. Sube el primero desde <b>Subir archivo</b>.</div>
-    </div>
-
+    <div class="empty-state" x-show="!loading && !error && !filtered.length" x-cloak><p x-text="docs.length ? ct('No hay archivos que coincidan.') : ct('Todavía no hay archivos en este espacio.')"></p><a class="btn btn-primary" href="/memory/carolina/subir">{{ tr("Subir archivo") }}</a></div>
+    <dialog x-ref="reader" class="reader" @close="closePreview()" @click="if ($event.target === $refs.reader) $refs.reader.close()">
+        <div class="reader-header"><h2 x-text="selected?.filename"></h2><a class="btn btn-ghost" :href="selected?.download_url" :download="selected?.filename">{{ tr("Descargar") }}</a><button class="btn btn-ghost" @click="$refs.reader.close()">{{ tr("Cerrar") }}</button></div>
+        <div class="reader-content">
+            <div class="loading" x-show="previewLoading">{{ tr("Cargando…") }}</div><div class="portal-error" x-show="previewError" role="alert" x-text="previewError"></div>
+            <template x-if="previewUrl && selected && kind(selected)==='pdf'"><iframe sandbox="allow-scripts allow-same-origin" :src="previewUrl" :title="selected.filename"></iframe></template>
+            <template x-if="previewUrl && selected && kind(selected)==='image'"><img :src="previewUrl" :alt="selected.filename"></template>
+            <template x-if="previewUrl && selected && kind(selected)==='audio'"><audio controls :src="previewUrl"></audio></template>
+            <pre x-show="selected && kind(selected)==='text'" x-text="previewText"></pre>
+            <p x-show="selected && kind(selected)==='other'">{{ tr("Vista previa no disponible. Descarga el archivo para abrirlo.") }}</p>
+        </div>
+    </dialog>
 </div>
-
 <script>
 function docsPage() {
+    let controller;
     return {
-        docs: [],
-        loading: true,
-        async init() {
-            // Recent memories in the workspace, then their attachments.
-            const r = await fetch('/memory/carolina/api/memories', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ page: this.page, page_size: 40, scope: 'project' }),
-            });
-            if (!r.ok) { this.loading = false; return; }
-            const data = await r.json();
-            const docs = [];
-            for (const m of data.items) {
-                try {
-                    const ar = await fetch('/api/attachments/memories/' + m.id + '/attachments');
-                    if (!ar.ok) continue;
-                    const atts = await ar.json();
-                    for (const a of atts) {
-                        docs.push({
-                            id: a.id,
-                            memory_id: m.id,
-                            memory_name: m.name,
-                            filename: a.filename,
-                            content_type: a.content_type,
-                            size: this.formatBytes(a.size_bytes),
-                            download_url: a.download_url,
-                            isImage: (a.content_type || '').startsWith('image/'),
-                            isPdf: a.content_type === 'application/pdf',
-                        });
-                    }
-                } catch (e) { /* memory without attachments */ }
-            }
-            this.docs = docs;
-            this.loading = false;
+        docs:[], loading:true, error:'', query:'', type:'', author:'', sort:'newest', view:'list', scope:'project',
+        selected:null, previewUrl:'', previewText:'', previewLoading:false, previewError:'',
+        init() { return this.load(); },
+        count(k) { return this.docs.filter((d) => this.kind(d) === k).length; },
+        get authors() { return [...new Set(this.docs.map(d=>d.author).filter(Boolean))].sort(); },
+        get filtered() {
+            const q=this.query.toLocaleLowerCase(Carolina.locale);
+            return this.docs.filter(d=>(!this.type || this.kind(d)===this.type) && (!this.author || d.author===this.author) && [d.filename,d.author,d.memory_name].some(v=>(v||'').toLocaleLowerCase(Carolina.locale).includes(q))).sort((a,b)=>this.sort==='name' ? a.filename.localeCompare(b.filename,Carolina.locale) : this.sort==='size' ? b.size_bytes-a.size_bytes : (this.sort==='oldest'?1:-1)*(new Date(a.created_at)-new Date(b.created_at)));
         },
-        formatBytes(b) {
-            if (!b) return '';
-            const u = ['B','KB','MB','GB']; let v = b, i = 0;
-            while (v >= 1024 && i < u.length-1) { v /= 1024; i++; }
-            return v.toFixed(i ? 1 : 0) + ' ' + u[i];
+        async load() {
+            this.loading=true;this.error=''; this.author=''; this.docs=[];
+            const scope=this.scope;
+            try { const data=await Carolina.request('/memory/carolina/api/documents?scope='+scope); if(this.scope===scope) this.docs=data.items; }
+            catch(error) { if(this.scope===scope) this.error=error.message; } finally { if(this.scope===scope) this.loading=false; }
         },
+        kind(d) { const t=d.content_type||''; return t.startsWith('image/')?'image':t==='application/pdf'?'pdf':t.startsWith('text/')||t==='application/json'?'text':t.startsWith('audio/')?'audio':'other'; },
+        bytes(n) { return new Intl.NumberFormat(Carolina.locale,{maximumFractionDigits:1}).format(n>=1048576?n/1048576:n/1024)+(n>=1048576?' MB':' KB'); },
+        date(v) { return v ? new Date(v).toLocaleDateString(Carolina.locale) : ''; },
+        closePreview() { if(controller)controller.abort(); if(this.previewUrl)URL.revokeObjectURL(this.previewUrl);this.previewUrl='';this.previewText='';this.selected=null; },
+        destroy() { this.closePreview(); },
+        async preview(d) {
+            this.closePreview();this.selected=d;this.previewError='';this.previewLoading=true;this.$refs.reader.showModal();
+            controller=new AbortController();const current=controller;
+            try {
+                if(this.kind(d)==='other')return;
+                const r=await fetch(d.download_url,{signal:current.signal});
+                if(!r.ok||r.redirected)throw new Error(ct('No se pudo abrir el documento.'));
+                const blob=await r.blob();
+                if(current!==controller || !this.selected)return;
+                if(this.kind(d)==='text')this.previewText=await blob.text();
+                else this.previewUrl=URL.createObjectURL(blob);
+            } catch(error) { if(error.name!=='AbortError')this.previewError=error.message; } finally {if(current===controller)this.previewLoading=false;}
+        }
     };
 }
 </script>

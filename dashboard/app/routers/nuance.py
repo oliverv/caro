@@ -13,7 +13,6 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from app.auth import MemberContext, get_member_api
 from app.config import settings
 from app.routers.portal import _require_same_origin
-from app.services.context import build_context_from_memories
 from app.services.local_store import local_store
 from app.services.memlord_client import memlord_client
 
@@ -109,7 +108,7 @@ async def nuance_session(request: Request, member: MemberContext = Depends(get_m
                     "instructions": (
                         "Use show_note to show the note the user asked for, "
                         "then say in one short sentence that it is on their screen. "
-                        "Use search_memories for questions about Carolina's work and answer from what it finds. "
+                        "Use search_memories for questions about Carolina's work, with short keywords (a name, project or topic), and answer from what it finds. If nothing matches, try other keywords once before saying so. "
                         "Use create_task, save_note and open_page when she asks, then confirm in one short sentence."
                     ),
                     "tools": TOOLS,
@@ -134,6 +133,56 @@ async def nuance_session(request: Request, member: MemberContext = Depends(get_m
     return {"token": data["token"], "api_url": settings.NUANCE_API_URL.rstrip("/")}
 
 
+def _brief(mem: dict) -> dict:
+    content = (mem.get("content") or "").strip()
+    return {
+        "title": mem.get("name") or "",
+        "type": mem.get("memory_type"),
+        "tags": mem.get("tags") or [],
+        "created_at": mem.get("created_at"),
+        "content": content[:600] + ("…" if len(content) > 600 else ""),
+    }
+
+
+async def _search_memories(query: str, member: MemberContext) -> dict:
+    """Keyword search over project + personal memories.
+
+    Memlord matches keywords, so a phrase with no hits is retried word by word.
+    An empty result never claims the workspace is empty: it reports how many
+    memories exist and the most recent titles, so Mira can try other words.
+    """
+    async def run(q: str | None, size: int = 6) -> tuple[list[dict], int]:
+        items, total, seen = [], 0, set()
+        for scope in ("project", "personal"):
+            try:
+                res = await memlord_client.list_memories(ctx=member, scope=scope, page=1, page_size=size, q=q)
+            except HTTPException:
+                continue
+            total += int(res.get("total") or 0)
+            for m in res.get("items", []):
+                if m.get("id") not in seen:
+                    seen.add(m.get("id")); items.append(m)
+        return items, total
+
+    items, _ = await run(query)
+    if not items:
+        words = [w for w in query.replace(",", " ").split() if len(w) > 3]
+        for w in sorted(words, key=len, reverse=True)[:3]:
+            items, _ = await run(w)
+            if items:
+                break
+    if items:
+        return {"query": query, "matches": [_brief(m) for m in items[:6]]}
+    recent, total = await run(None, size=5)
+    return {
+        "query": query,
+        "matches": [],
+        "note": f"No memory mentions '{query}'. The workspace is not empty: it has {total} memories. "
+                "Try other keywords, or tell Carolina nothing mentions this.",
+        "recent_titles": [m.get("name") for m in recent[:5]],
+    }
+
+
 @router.post("/tools/{name}")
 async def nuance_tool(name: str, request: Request, member: MemberContext = Depends(get_member_api)):
     """Runs a server-side persona tool as the logged-in member."""
@@ -146,7 +195,7 @@ async def nuance_tool(name: str, request: Request, member: MemberContext = Depen
             query = str(args.get("query", "")).strip()[:200]
             if not query:
                 return {"error": "query is required"}
-            return {"results": await build_context_from_memories(query, member, limit=6)}
+            return await _search_memories(query, member)
         if name == "create_task":
             title = str(args.get("title", "")).strip()[:200]
             if not title:

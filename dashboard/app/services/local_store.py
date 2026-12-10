@@ -26,6 +26,18 @@ class LocalStore:
                 )
             """)
             conn.execute("""
+                CREATE TABLE IF NOT EXISTS dashboard_projects (
+                    id TEXT PRIMARY KEY,
+                    workspace_id INTEGER NOT NULL,
+                    name TEXT NOT NULL,
+                    slug TEXT NOT NULL,
+                    description TEXT,
+                    created_by INTEGER,
+                    created_at TEXT NOT NULL,
+                    UNIQUE (workspace_id, slug)
+                )
+            """)
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS content_items (
                     id TEXT PRIMARY KEY,
                     title TEXT NOT NULL,
@@ -72,6 +84,40 @@ class LocalStore:
         return dict(row)
 
     # --- Tasks ---
+    # --- Projects: named tags (project:<slug>) inside a Memlord workspace ---
+
+    def list_projects(self, workspace_id: int) -> List[Dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            conn.row_factory = sqlite3.Row
+            rows = conn.execute(
+                "SELECT * FROM dashboard_projects WHERE workspace_id = ? ORDER BY name COLLATE NOCASE",
+                (workspace_id,),
+            ).fetchall()
+            return [self._project(dict(r)) for r in rows]
+
+    def create_project(self, workspace_id: int, name: str, slug: str, description: str | None, created_by: int) -> Dict[str, Any] | None:
+        """Returns the new project, or None when the slug already exists in that workspace."""
+        item = {
+            "id": str(uuid.uuid4()), "workspace_id": workspace_id, "name": name, "slug": slug,
+            "description": description, "created_by": created_by,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.execute(
+                    "INSERT INTO dashboard_projects (id, workspace_id, name, slug, description, created_by, created_at) "
+                    "VALUES (:id, :workspace_id, :name, :slug, :description, :created_by, :created_at)",
+                    item,
+                )
+        except sqlite3.IntegrityError:
+            return None
+        return self._project(item)
+
+    @staticmethod
+    def _project(row: Dict[str, Any]) -> Dict[str, Any]:
+        row["tag"] = f"project:{row['slug']}"
+        return row
+
     def list_tasks(self) -> List[Dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

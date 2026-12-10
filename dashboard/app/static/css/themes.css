@@ -1,0 +1,178 @@
+/*
+ * Canonical Carolina theme tokens.
+ * Components live in carolina.css; page-specific presentation lives in pages.css.
+ * Legacy names remain aliases so existing templates and runtime renderers share
+ * the same palette rather than introducing a second theme cascade.
+ */
+:root {
+  color-scheme: light;
+
+  --light-canvas: #EFE9E0;
+  --light-sidebar: #DFD3C3;
+  --light-surface-primary: #F6F1EA;
+  --light-surface-secondary: #E8DED2;
+  --light-surface-tertiary: var(--light-sidebar);
+  --light-border: #CBBCAF;
+  --light-text-primary: #201415;
+  --light-text-secondary: #685354;
+  --light-text-tertiary: var(--light-text-secondary);
+  --light-primary-action: #B90040;
+  --light-gold-accent: #C7A46B;
+  --light-rose-accent: var(--light-primary-action);
+  --light-blush: #E8DED2;
+  --light-shadow-sm: 0 1px 2px rgb(32 20 21 / 5%);
+  --light-shadow-md: 0 8px 24px rgb(32 20 21 / 9%);
+  --light-shadow-lg: 0 16px 48px rgb(32 20 21 / 16%);
+
+  --dark-canvas: #201A1B;
+  --dark-sidebar: #2D2326;
+  --dark-surface-primary: #302529;
+  --dark-surface-secondary: #3B3033;
+  --dark-surface-tertiary: var(--dark-sidebar);
+  --dark-border: #655258;
+  --dark-text-primary: #F6F1EA;
+  --dark-text-secondary: #CBBAB8;
+  --dark-text-tertiary: var(--dark-text-secondary);
+  --dark-primary-action: #B90040;
+  --dark-gold-accent: #C7A46B;
+  --dark-rose-accent: var(--dark-primary-action);
+  --dark-blush: #3B3033;
+  --dark-shadow-sm: 0 1px 2px rgb(0 0 0 / 12%);
+  --dark-shadow-md: 0 8px 24px rgb(0 0 0 / 20%);
+  --dark-shadow-lg: 0 16px 48px rgb(0 0 0 / 32%);
+
+  --canvas: var(--light-canvas);
+  --sidebar: var(--light-sidebar);
+  --surface-primary: var(--light-surface-primary);
+  --surface-secondary: var(--light-surface-secondary);
+  --surface-tertiary: var(--light-surface-tertiary);
+  --border: var(--light-border);
+  --text-primary: var(--light-text-primary);
+  --text-secondary: var(--light-text-secondary);
+  --text-tertiary: var(--light-text-tertiary);
+  --primary-action: var(--light-primary-action);
+  --gold-accent: var(--light-gold-accent);
+  --rose-accent: var(--light-rose-accent);
+  --blush: var(--light-blush);
+  --shadow-sm: var(--light-shadow-sm);
+  --shadow-md: var(--light-shadow-md);
+  --shadow-lg: var(--light-shadow-lg);
+
+  --on-primary: #F6F1EA;
+  --accent-soft: rgb(185 0 64 / 8%);
+  --accent-border: rgb(185 0 64 / 28%);
+  --link: #B90040;
+  --focus-ring: #B90040;
+  --gold-text: #785B2D;
+  --success: #326548;
+  --success-soft: rgb(50 101 72 / 10%);
+  --warning: #805B29;
+  --warning-soft: rgb(199 164 107 / 18%);
+  --error: #A3133E;
+  --error-soft: rgb(185 0 64 / 8%);
+  --info: var(--text-secondary);
+  --overlay: rgb(32 20 21 / 54%);
+  --media-canvas: #201A1B;
+  --media-ink: #F6F1EA;
+
+  --font-head: "Vollkorn", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sign: var(--font-head);
+  --card-radius: 12px;
+  --card-radius-sm: 8px;
+  --control-radius: 8px;
+  --rail-width: 76px;
+  --rail-expanded-width: 240px;
+  --header-height: 56px;
+  --ai-panel-width: 360px;
+  --content-gutter: clamp(20px, 2.5vw, 36px);
+
+  /* Compatibility aliases used by existing templates and JS-generated content. */
+  --bg: var(--canvas);
+  --surface: var(--surface-primary);
+  --cream: var(--surface-primary);
+  --ink: var(--text-primary);
+  --ink-soft: var(--text-secondary);
+  --ink-faint: var(--text-tertiary);
+  --primary: var(--primary-action);
+  --accent: var(--primary-action);
+  --raspberry: var(--primary-action);
+  --rose: var(--error);
+  --coral: var(--error);
+  --gold: var(--gold-accent);
+  --gold-soft: var(--warning-soft);
+  --gold-line: var(--border);
+}
+
+html.dark {
+  color-scheme: dark;
+  --canvas: var(--dark-canvas);
+  --sidebar: var(--dark-sidebar);
+  --surface-primary: var(--dark-surface-primary);
+  --surface-secondary: var(--dark-surface-secondary);
+  --surface-tertiary: var(--dark-surface-tertiary);
+  --border: var(--dark-border);
+  --text-primary: var(--dark-text-primary);
+  --text-secondary: var(--dark-text-secondary);
+  --text-tertiary: var(--dark-text-tertiary);
+  --primary-action: var(--dark-primary-action);
+  --gold-accent: var(--dark-gold-accent);
+  --rose-accent: var(--dark-rose-accent);
+  --blush: var(--dark-blush);
+  --shadow-sm: var(--dark-shadow-sm);
+  --shadow-md: var(--dark-shadow-md);
+  --shadow-lg: var(--dark-shadow-lg);
+  --accent-soft: rgb(185 0 64 / 18%);
+  --accent-border: rgb(199 164 107 / 48%);
+  --link: #F6F1EA;
+  --focus-ring: #C7A46B;
+  --gold-text: #C7A46B;
+  --success: #A6C8AE;
+  --success-soft: rgb(166 200 174 / 10%);
+  --warning: #C7A46B;
+  --warning-soft: rgb(199 164 107 / 12%);
+  --error: #E9AABA;
+  --error-soft: rgb(185 0 64 / 14%);
+  --overlay: rgb(12 9 10 / 72%);
+}
+
+/* ── Accent of the day (cookie-driven, html[data-accent]) ───────────────
+   Placed after html.dark so an attribute selector of equal specificity
+   wins in both color schemes. */
+html[data-accent="gold"] {
+  --primary-action: #8A6A2F;
+  --link: #8A6A2F;
+  --focus-ring: #8A6A2F;
+  --accent-soft: rgb(199 164 107 / 14%);
+  --accent-border: rgb(199 164 107 / 45%);
+}
+html.dark[data-accent="gold"] {
+  --primary-action: #C7A46B;
+  --link: #C7A46B;
+  --focus-ring: #C7A46B;
+}
+html[data-accent="rosa"] {
+  --primary-action: #C4406C;
+  --link: #C4406C;
+  --focus-ring: #D4517A;
+  --accent-soft: rgb(212 81 122 / 10%);
+  --accent-border: rgb(212 81 122 / 34%);
+}
+html.dark[data-accent="rosa"] {
+  --primary-action: #D4517A;
+  --link: #D4517A;
+  --focus-ring: #D4517A;
+}
+html[data-accent="olive"] {
+  --primary-action: #326548;
+  --link: #326548;
+  --focus-ring: #326548;
+  --accent-soft: rgb(50 101 72 / 10%);
+  --accent-border: rgb(50 101 72 / 36%);
+}
+html.dark[data-accent="olive"] {
+  --primary-action: #A6C8AE;
+  --link: #A6C8AE;
+  --focus-ring: #A6C8AE;
+}

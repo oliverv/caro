@@ -1,85 +1,70 @@
-<script src="/static/carolina/google-studio.js"></script>
-<section id="google-studio" class="card google-studio" x-data="googleStudio()" x-init="loadStatus()" aria-labelledby="google-studio-title">
+<script src="/static/carolina/google-studio.js?v={{ asset_version('carolina/google-studio.js') }}"></script>
+<section id="google-studio" class="card google-studio page-google-studio" x-data="googleStudio()" x-init="loadStatus()" aria-labelledby="google-studio-title">
     <div class="google-studio-heading">
         <div>
-            <div class="eyebrow">Google Studio · Beta privada</div>
-            <h2 id="google-studio-title">Google Studio — Conexión directa</h2>
-            <p class="page-sub">YouTube y analítica directamente desde Google. Independiente de Composio; solo lectura.</p>
+            <div class="eyebrow">{{ tr('Google Studio · Beta privada') }}</div>
+            <h2 id="google-studio-title">{{ tr('Google Studio — Conexión directa') }}</h2>
+            <p class="page-sub">{{ tr('YouTube y analítica directamente desde Google. Independiente de Composio; solo lectura.') }}</p>
         </div>
-        <span class="google-studio-badge" x-text="healthLabel()">Comprobando…</span>
+        <span class="google-studio-badge" x-text="healthLabel()">{{ tr('Comprobando…') }}</span>
     </div>
     <p role="alert" x-show="error" x-text="error" class="google-studio-error"></p>
     <p role="status" aria-live="polite" x-show="notice" x-text="notice"></p>
-    <p x-show="status && !status.configured">El operador debe completar la configuración segura antes de conectar.</p>
+    <p x-show="status && !status.configured">{{ tr('El operador debe completar la configuración segura antes de conectar.') }}</p>
     <ul x-show="status?.configuration_problems?.length">
         <template x-for="problem in (status?.configuration_problems || [])" :key="problem"><li x-text="problem"></li></template>
     </ul>
     <div class="google-studio-actions">
         <button type="button" class="btn btn-primary" @click="connect()" :disabled="busy || !status?.can_manage || !status?.enabled || !status?.configured"
-                x-text="status?.connected ? 'Volver a autorizar Google' : 'Conectar Google'">Conectar Google</button>
-        <button type="button" class="btn btn-ghost" @click="loadStatus()" :disabled="busy">Actualizar estado</button>
-        <button type="button" class="btn btn-ghost" x-show="status?.connected && status?.can_manage" @click="disconnect()" :disabled="busy">Desconectar</button>
+                x-text="status?.connected ? ct('Volver a autorizar Google') : ct('Conectar Google')">{{ tr('Conectar Google') }}</button>
+        <button type="button" class="btn btn-ghost" @click="loadStatus()" :disabled="busy">{{ tr('Actualizar estado') }}</button>
+        <button type="button" class="btn btn-ghost" x-show="status?.connected && status?.can_manage" @click="disconnect()" :disabled="busy">{{ tr('Desconectar') }}</button>
     </div>
     <div x-show="status?.connected" x-cloak>
         <dl class="google-studio-identity">
-            <div><dt>Canal verificado</dt><dd x-text="status?.verified_channel?.title || '—'"></dd></div>
-            <div><dt>Identificador</dt><dd x-text="status?.verified_channel?.id || '—'"></dd></div>
-            <div><dt>Cuenta Google</dt><dd x-text="status?.account?.email || '—'"></dd></div>
-            <div><dt>Última consulta guardada</dt><dd x-text="formatTime(status?.last_successful_sync)"></dd></div>
+            <div><dt>{{ tr('Canal verificado') }}</dt><dd x-text="status?.verified_channel?.title || '—'"></dd></div>
+            <div><dt>{{ tr('Identificador') }}</dt><dd x-text="status?.verified_channel?.id || '—'"></dd></div>
+            <div><dt>{{ tr('Cuenta Google') }}</dt><dd x-text="status?.account?.email || '—'"></dd></div>
+            <div><dt>{{ tr('Última consulta guardada') }}</dt><dd x-text="formatTime(status?.last_successful_sync)"></dd></div>
         </dl>
-        <details><summary>Permisos concedidos</summary><ul>
+        <details><summary>{{ tr('Permisos concedidos') }}</summary><ul>
             <template x-for="scope in (status?.scopes || [])" :key="scope"><li class="google-studio-scope" x-text="scope"></li></template>
         </ul></details>
         <div class="google-studio-query">
-            <label>Consulta
+            <label>{{ tr('Consulta') }}
                 <select x-model="capability">
-                    <option value="channel">Canal y audiencia</option><option value="videos">Biblioteca de vídeos</option>
-                    <option value="video">Metadatos de un vídeo</option><option value="playlists">Listas de reproducción</option>
-                    <option value="comments">Comentarios</option><option value="overview">Vistas, tiempo y suscriptores</option>
-                    <option value="traffic">Fuentes de tráfico</option><option value="geography">Distribución geográfica</option>
-                    <option value="demographics">Demografía disponible</option><option value="video_performance">Rendimiento por vídeo</option>
-                    <option value="retention">Retención de un vídeo</option><option value="shorts">Shorts con actividad</option>
-                    <option value="report_types">Tipos de informe masivo</option><option value="report_jobs">Trabajos de informes existentes</option>
-                    <option value="reports">Informes históricos disponibles</option><option value="bulk_report">Descargar informe al caché local</option>
+                    <option value="channel">{{ tr('Canal y audiencia') }}</option><option value="videos">{{ tr('Biblioteca de vídeos') }}</option>
+                    <option value="video">{{ tr('Metadatos de un vídeo') }}</option><option value="playlists">{{ tr('Listas de reproducción') }}</option>
+                    <option value="comments">{{ tr('Comentarios') }}</option><option value="overview">{{ tr('Vistas, tiempo y suscriptores') }}</option>
+                    <option value="traffic">{{ tr('Fuentes de tráfico') }}</option><option value="geography">{{ tr('Distribución geográfica') }}</option>
+                    <option value="demographics">{{ tr('Demografía disponible') }}</option><option value="video_performance">{{ tr('Rendimiento por vídeo') }}</option>
+                    <option value="retention">{{ tr('Retención de un vídeo') }}</option><option value="shorts">{{ tr('Shorts con actividad') }}</option>
+                    <option value="report_types">{{ tr('Tipos de informe masivo') }}</option><option value="report_jobs">{{ tr('Trabajos de informes existentes') }}</option>
+                    <option value="reports">{{ tr('Informes históricos disponibles') }}</option><option value="bulk_report">{{ tr('Descargar informe al caché local') }}</option>
                 </select>
             </label>
-            <label x-show="isAnalytics()">Desde <input type="date" x-model="startDate"></label>
-            <label x-show="isAnalytics()">Hasta <input type="date" x-model="endDate"></label>
-            <label x-show="['video','retention'].includes(capability)">ID del vídeo <input x-model="videoId" maxlength="11" placeholder="ID de 11 caracteres"></label>
-            <label x-show="['reports','bulk_report'].includes(capability)">ID del trabajo <input x-model="jobId" maxlength="128"></label>
-            <label x-show="capability === 'bulk_report'">ID del informe <input x-model="reportId" maxlength="128"></label>
-            <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">Consultar y guardar analítica</button>
+            <label x-show="isAnalytics()">{{ tr('Desde') }} <input type="date" x-model="startDate"></label>
+            <label x-show="isAnalytics()">{{ tr('Hasta') }} <input type="date" x-model="endDate"></label>
+            <label x-show="['video','retention'].includes(capability)">{{ tr('ID del vídeo') }} <input x-model="videoId" maxlength="11" placeholder="{{ tr('ID de 11 caracteres') }}"></label>
+            <label x-show="['reports','bulk_report'].includes(capability)">{{ tr('ID del trabajo') }} <input x-model="jobId" maxlength="128"></label>
+            <label x-show="capability === 'bulk_report'">{{ tr('ID del informe') }} <input x-model="reportId" maxlength="128"></label>
+            <button type="button" class="btn btn-primary" @click="read()" :disabled="busy">{{ tr('Consultar y guardar analítica') }}</button>
         </div>
-        <p class="page-sub">La analítica se guarda en el almacenamiento privado de Google Studio. No se convierte automáticamente en memoria compartida. Las consultas idénticas usan caché durante cinco minutos.</p>
-        <p x-show="busy" role="status">Consultando Google…</p>
+        <p class="page-sub">{{ tr('La analítica se guarda en el almacenamiento privado de Google Studio. No se convierte automáticamente en memoria compartida. Las consultas idénticas usan caché durante cinco minutos.') }}</p>
+        <p x-show="busy" role="status">{{ tr('Consultando Google…') }}</p>
         <div x-show="result" x-cloak>
-            <p x-text="result ? `Datos del ${formatTime(result.fetched_at)}${result.cached ? ' · caché' : ''}` : ''"></p>
-            <div class="google-studio-results" tabindex="0" aria-label="Datos de Google">
+            <p x-text="result ? `${ct('Datos del')} ${formatTime(result.fetched_at)}${result.cached ? ct(' · caché') : ''}` : ''"></p>
+            <div class="google-studio-results" tabindex="0" aria-label="{{ tr('Datos de Google') }}">
                 <pre x-text="result ? JSON.stringify(result.data, null, 2) : ''"></pre>
             </div>
-            <button type="button" class="btn btn-ghost" x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">Página siguiente</button>
+            <button type="button" class="btn btn-ghost" x-show="result?.data?.nextPageToken" @click="read(result.data.nextPageToken)" :disabled="busy">{{ tr('Página siguiente') }}</button>
         </div>
     </div>
-    <details class="google-studio-limits"><summary>Capacidades y límites de esta beta</summary>
-        <p>Publicación, subidas, cambios de miniaturas y gastos publicitarios están desactivados. Los subtítulos necesitan permisos adicionales. Solo se consultan trabajos de Reporting ya existentes; no se crean trabajos en Google.</p>
-        <p>Los Shorts se identifican mediante Analytics y solo aparecen si tienen actividad en el período. Los datos demográficos pueden estar limitados por privacidad.</p>
-        <p>Analytics, Search Console, Business Profile, Ads, Drive y Calendar se habilitarán por separado tras validar permisos.</p>
+    <details class="google-studio-limits"><summary>{{ tr('Capacidades y límites de esta beta') }}</summary>
+        <p>{{ tr('Publicación, subidas, cambios de miniaturas y gastos publicitarios están desactivados. Los subtítulos necesitan permisos adicionales. Solo se consultan trabajos de Reporting ya existentes; no se crean trabajos en Google.') }}</p>
+        <p>{{ tr('Los Shorts se identifican mediante Analytics y solo aparecen si tienen actividad en el período. Los datos demográficos pueden estar limitados por privacidad.') }}</p>
+        <p>{{ tr('Analytics, Search Console, Business Profile, Ads, Drive y Calendar se habilitarán por separado tras validar permisos.') }}</p>
         <p x-text="status?.quota_note || ''"></p>
         <pre x-show="status?.request_attempts_last_24h" x-text="JSON.stringify(status?.request_attempts_last_24h || {}, null, 2)"></pre>
     </details>
 </section>
-<style>
-.google-studio { margin-bottom:2rem; padding:1.5rem; border-top:3px solid var(--raspberry); }
-.google-studio-heading,.google-studio-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; justify-content:space-between; }
-.google-studio-actions { justify-content:flex-start; margin:1rem 0; }
-.google-studio-badge { border:1px solid currentColor; border-radius:999px; padding:.3rem .8rem; font-size:.8rem; }
-.google-studio-error { color:var(--ink); border-left:3px solid var(--raspberry); padding:.6rem; }
-.google-studio-identity { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
-.google-studio-identity dt { font-weight:700; font-size:.8rem; }.google-studio-identity dd { margin:0; overflow-wrap:anywhere; }
-.google-studio-query { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; margin:1rem 0; }
-.google-studio-query label { display:flex; flex-direction:column; gap:.3rem; max-width:100%; }
-.google-studio-query input,.google-studio-query select { padding:.6rem; border:1px solid var(--ink-soft); border-radius:8px; max-width:100%; background:var(--cream,#F6F1EA); color:var(--ink); }
-.google-studio-results { max-height:28rem; overflow:auto; border:1px solid var(--ink-soft); padding:1rem; border-radius:8px; }
-.google-studio pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.78rem; }.google-studio-scope { overflow-wrap:anywhere; }
-.google-studio-limits { margin-top:1rem; }.google-studio :focus-visible { outline:3px solid var(--raspberry); outline-offset:3px; }
-</style>

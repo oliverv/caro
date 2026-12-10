@@ -1,97 +1,75 @@
 {% extends "carolina/shell.html" %}
-{% block title %}Mis memorias · Carolina Barcellona{% endblock %}
+{% block title %}{{ tr("Mis memorias") }} · {{ tr("Carolina Barcellona") }}{% endblock %}
 {% block content %}
-<div x-data="memoriasPage({{ workspace_id }}, {{ personal_workspace_id or 'null' }}, {{ current_user_id }})"
-     x-init="init()">
+<div class="page-memorias" x-data="memoriasPage({{ workspace_id }}, {{ personal_workspace_id or 'null' }}, {{ current_user_id }})"
+    >
 
     <!-- ── Header ──────────────────────────────────────────────── -->
-    <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.6rem">
+    <div class="memorias-list-heading" >
         <div>
-            <div class="eyebrow">Biblioteca · Library</div>
-            <h1 style="margin-bottom:.2rem">Mis memorias</h1>
-            <p style="font-size:.88rem;color:var(--ink-soft)" x-text="total + ' memorias en total · ' + total + ' total memories'"></p>
-            <!-- Workspace tabs -->
-            <div class="ws-toggle" style="margin-top: .8rem">
-                <div class="ws-toggle-btns">
-                    <button type="button" class="ws-btn" :class="{ active: wsMode === 'project' }" @click="wsMode='project'; contrib='all'; page=1; load()">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                        Proyecto
-                    </button>
-                    <button type="button" class="ws-btn" :class="{ active: wsMode === 'personal' }" @click="wsMode='personal'; contrib='all'; page=1; load()" x-show="personalWsId !== null">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        Personal
-                    </button>
-                </div>
-            </div>
+            <div class="eyebrow">{{ tr("Biblioteca · Library") }}</div>
+            <h1 class="memorias-h1-spacing" >{{ tr("Mis memorias") }}</h1>
+            <p class="memorias-p-caption"  x-text="total + ct(' memorias en total')"></p>
         </div>
-        <div style="display:flex;gap:.4rem">
-            <button class="view-btn" :class="{active: view==='list'}" @click="view='list'" title="Lista · List">
+        <div class="memorias-div-row-2" >
+            <button class="view-btn" :class="{active: view==='list'}" @click="view='list'" title="{{ tr('Lista · List') }}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
             </button>
-            <button class="view-btn" :class="{active: view==='grid'}" @click="view='grid'" title="Cuadrícula · Grid">
+            <button class="view-btn" :class="{active: view==='grid'}" @click="view='grid'" title="{{ tr('Cuadrícula · Grid') }}">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
             </button>
         </div>
     </div>
 
-    <!-- ── Filters row ──────────────────────────────────────────── -->
-    <div class="filters-bar">
-
-        <!-- Contributor pills -->
-        <div class="contrib-pills" x-show="wsMode === 'project' && contributors.length > 1">
-            <button class="cpill" :class="{ active: contrib === 'all' }" @click="contrib='all'; page=1; load()">
-                Todos <span x-text="totalAll||''"></span>
-            </button>
-            <template x-for="c in contributors" :key="c.user_id">
-                <button class="cpill" :class="{ active: contrib === c.user_id }"
-                        :style="contrib===c.user_id ? 'background:'+c.color+';border-color:'+c.color+';color:#fff' : 'border-color:'+c.color+';color:'+c.color"
-                        @click="contrib=c.user_id; page=1; load()">
-                    <span class="cpill-dot" :style="'background:'+(contrib===c.user_id?'rgba(255,255,255,.7)':c.color)"></span>
-                    <span x-text="c.name.split(' ')[0]"></span>
-                    <span x-text="c.count||''"></span>
-                </button>
-            </template>
+    <!-- ── Filters ─────────────────────────────────────────────── -->
+    <section class="fbar" aria-label="{{ tr('Filtros') }}">
+        <div class="fbar-row">
+            <label class="fbar-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" x-model="query" @input.debounce.400ms="search()" @keydown.enter.prevent="search()"
+                       placeholder="{{ tr('Buscar en memorias…') }}" aria-label="{{ tr('Buscar en memorias') }}">
+                <span class="fbar-spin" x-show="loading" aria-hidden="true"></span>
+            </label>
+            <div class="fbar-seg" role="group" aria-label="{{ tr('Espacio') }}">
+                <button type="button" :class="{ active: wsMode === 'project' }" :aria-pressed="wsMode === 'project'" @click="setScope('project')">{{ tr("Proyecto") }}</button>
+                <button type="button" x-show="personalWsId !== null" :class="{ active: wsMode === 'personal' }" :aria-pressed="wsMode === 'personal'" @click="setScope('personal')">{{ tr("Personal") }}</button>
+            </div>
+            <select class="fbar-select" x-model="tagFilter" @change="page=1; load()" x-show="projects.length" aria-label="{{ tr('Proyecto') }}">
+                <option value="">{{ tr("Todos los proyectos") }}</option>
+                <template x-for="p in projects" :key="p.id"><option :value="p.tag" x-text="p.name"></option></template>
+            </select>
+            <select class="fbar-select" x-model="contrib" @change="page=1; load()" x-show="wsMode === 'project' && contributors.length > 1" aria-label="{{ tr('Autor') }}">
+                <option value="all">{{ tr("Todos los autores") }}</option>
+                <template x-for="c in contributors" :key="c.user_id"><option :value="c.user_id" x-text="c.name + (c.count ? ' (' + c.count + ')' : '')"></option></template>
+            </select>
         </div>
+        <div class="fbar-row fbar-chips" role="group" aria-label="{{ tr('Tipo') }}">
+            <button type="button" class="fchip" :class="{ active: !typeFilter }" :aria-pressed="!typeFilter" @click="setType('')">{{ tr("Todos") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'fact' }" :aria-pressed="typeFilter === 'fact'" @click="setType('fact')"><i :style="'background:' + typeColor('fact')"></i>{{ tr("Hecho") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'decision' }" :aria-pressed="typeFilter === 'decision'" @click="setType('decision')"><i :style="'background:' + typeColor('decision')"></i>{{ tr("Decisión") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'insight' }" :aria-pressed="typeFilter === 'insight'" @click="setType('insight')"><i :style="'background:' + typeColor('insight')"></i>{{ tr("Conclusión") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'preference' }" :aria-pressed="typeFilter === 'preference'" @click="setType('preference')"><i :style="'background:' + typeColor('preference')"></i>{{ tr("Preferencia") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'instruction' }" :aria-pressed="typeFilter === 'instruction'" @click="setType('instruction')"><i :style="'background:' + typeColor('instruction')"></i>{{ tr("Instrucción") }}</button>
+                <button type="button" class="fchip" :class="{ active: typeFilter === 'feedback' }" :aria-pressed="typeFilter === 'feedback'" @click="setType('feedback')"><i :style="'background:' + typeColor('feedback')"></i>{{ tr("Valoración") }}</button>
+            <span class="fbar-meta">
+                <span x-text="total + ' ' + ct('resultados')"></span>
+                <button type="button" class="fbar-clear" x-show="activeFilters() > 0" @click="clearFilters()">{{ tr("Limpiar filtros") }} (<span x-text="activeFilters()"></span>)</button>
+            </span>
+        </div>
+    </section>
 
-        <div class="filters-divider"></div>
-
-        <!-- Type filter -->
-        <select class="form-select" x-model="typeFilter" @change="page=1; load()"
-                style="padding:.5rem .8rem;font-size:.8rem;border-radius:999px;width:auto">
-            <option value="">Todos los tipos · All types</option>
-            <option value="fact">Hecho · Fact</option>
-            <option value="decision">Decisión · Decision</option>
-            <option value="insight">Conclusión · Insight</option>
-            <option value="preference">Preferencia · Preference</option>
-            <option value="instruction">Instrucción · Instruction</option>
-            <option value="feedback">Valoración · Feedback</option>
-        </select>
-
-        <!-- Search -->
-        <form @submit.prevent="search()" style="display:flex;gap:.4rem;margin-left:auto">
-            <input class="form-input" type="search" x-model="query" placeholder="Buscar… / Search…"
-                   style="border-radius:999px;padding:.5rem 1rem;font-size:.85rem;min-width:180px">
-            <button class="btn btn-primary" type="submit" :disabled="searching"
-                    style="border-radius:999px;padding:.5rem 1rem;font-size:.85rem">
-                <span x-show="!searching">🔍</span><span x-show="searching">…</span>
-            </button>
-            <button type="button" class="btn btn-ghost" @click="query='';page=1;load()" x-show="query"
-                    style="border-radius:999px;padding:.5rem .9rem">✕</button>
-        </form>
-    </div>
-
-    <div class="loading" x-show="loading" style="padding:2rem 0;text-align:center">Cargando…</div>
+    <div class="loading memorias-loading-spacing" x-show="loading" >{{ tr("Cargando…") }}</div>
 
     <!-- ══ LIST VIEW ═══════════════════════════════════════════════ -->
     <div x-show="view === 'list' && !loading">
         <div class="mem-list">
             <!-- Header row -->
             <div class="mem-list-header">
-                <div class="mlh-type">Tipo</div>
-                <div class="mlh-title">Nombre · Name</div>
-                <div class="mlh-preview">Contenido · Content</div>
-                <div class="mlh-contrib">Por · By</div>
-                <div class="mlh-date">Fecha</div>
+                <div class="mlh-type">{{ tr("Tipo") }}</div>
+                <div class="mlh-title">{{ tr("Nombre · Name") }}</div>
+                <div class="mlh-preview">{{ tr("Contenido · Content") }}</div>
+                <div class="mlh-contrib">{{ tr("Por · By") }}</div>
+                <div class="mlh-date">{{ tr("Fecha") }}</div>
             </div>
             <template x-for="m in items" :key="m.id">
                 <a class="mem-list-row" :href="'/memory/carolina/memorias/' + m.id"
@@ -131,7 +109,7 @@
         <template x-for="m in items" :key="m.id">
             <a class="mem-grid-card card hoverable" :href="'/memory/carolina/memorias/' + m.id"
                :style="'border-top:3px solid '+contribColor(m.created_by_user_id)">
-                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+                <div class="memorias-div-row-3" >
                     <span class="type-badge-sm"
                           :style="'background:'+typeColor(m.memory_type)+'14;color:'+typeColor(m.memory_type)"
                           x-text="typeEs(m.memory_type)"></span>
@@ -141,13 +119,13 @@
                 </div>
                 <div class="mgc-title" x-text="prettify(m.name)"></div>
                 <div class="mgc-preview" x-text="(m.content||'').slice(0,140)+((m.content||'').length>140?'…':'')"></div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.8rem">
+                <div class="memorias-div-row-4" >
                     <div class="mlr-tags">
                         <template x-for="t in (m.tags||[]).slice(0,2)" :key="t">
                             <span class="tag-xs" x-text="'#'+t"></span>
                         </template>
                     </div>
-                    <span style="font-size:.72rem;color:var(--ink-faint)" x-text="fmtDate(m.created_at)"></span>
+                    <span class="memorias-span-caption"  x-text="fmtDate(m.created_at)"></span>
                 </div>
             </a>
         </template>
@@ -156,15 +134,15 @@
     <!-- Empty -->
     <div class="empty-state" x-show="!loading && items.length === 0">
         <div class="icon">✦</div>
-        <div x-show="query">Sin resultados · No results for «<span x-text="query"></span>»</div>
-        <div x-show="!query && wsMode==='personal'">Tu espacio personal está vacío.</div>
-        <div x-show="!query && wsMode==='project'">Sin memorias en el proyecto.</div>
+        <div x-show="query">{{ tr("Sin resultados · No results for «") }}<span x-text="query"></span>»</div>
+        <div x-show="!query && wsMode==='personal'">{{ tr("Tu espacio personal está vacío.") }}</div>
+        <div x-show="!query && wsMode==='project'">{{ tr("Sin memorias en el proyecto.") }}</div>
     </div>
 
     <!-- Pagination -->
     <div class="pagination" x-show="total > page_size">
-        <span class="page-info" x-text="((page-1)*page_size+1)+'–'+Math.min(page*page_size,total)+' de '+total"></span>
-        <div style="display:flex;gap:.4rem">
+        <span class="page-info" x-text="((page-1)*page_size+1)+'–'+Math.min(page*page_size,total)+ct(' de ')+total"></span>
+        <div class="memorias-div-row-2" >
             <button class="btn btn-ghost page-btn" @click="page>1&&(page--,load())" :disabled="page<=1">←</button>
             <template x-for="n in pageNumbers" :key="n">
                 <button class="btn page-num" :class="{active:n===page}" @click="n!=='…'&&(page=n,load())"
@@ -176,111 +154,17 @@
 
 </div>
 
-<style>
-/* ── Filters bar ──────────────────────────────────────────────── */
-.filters-bar {
-    display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
-    background: var(--cream); border: 1px solid var(--gold-line);
-    border-radius: 16px; padding: .7rem 1rem; margin-bottom: 1.4rem;
-}
-.filters-divider { width: 1px; height: 24px; background: var(--gold-line); flex: none; }
-
-.contrib-pills { display: flex; gap: .35rem; flex-wrap: wrap; }
-.cpill {
-    display: inline-flex; align-items: center; gap: .3rem;
-    padding: .32rem .8rem; border-radius: 999px; border: 1.5px solid var(--gold-line);
-    background: transparent; color: var(--ink-soft); font-size: .77rem; font-weight: 600;
-    cursor: pointer; font-family: var(--font-body); transition: all .15s;
-}
-.cpill.active { font-weight: 700; }
-.cpill-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
-.cpill-inline { font-size: .7rem; font-weight: 600; border-radius: 999px; padding: .15rem .6rem; white-space: nowrap; }
-
-/* ── View toggle ──────────────────────────────────────────────── */
-.view-btn {
-    padding: .5rem .7rem; border-radius: 10px; border: 1px solid var(--gold-line);
-    background: transparent; cursor: pointer; color: var(--ink-soft); transition: all .15s;
-}
-.view-btn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-
-/* ── List view ────────────────────────────────────────────────── */
-.mem-list { border-radius: 16px; overflow: hidden; border: 1px solid var(--gold-line); background: var(--cream); }
-.mem-list-header {
-    display: grid;
-    grid-template-columns: 100px 1fr 2fr 110px 80px;
-    gap: 0; padding: .7rem 1.1rem;
-    background: var(--cream); border-bottom: 1px solid var(--gold-line);
-    font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--ink-faint);
-}
-.mem-list-row {
-    display: grid;
-    grid-template-columns: 100px 1fr 2fr 110px 80px;
-    gap: 0; padding: 1rem 1.1rem; color: inherit; text-decoration: none;
-    border-bottom: 1px solid rgba(199,164,107,.1);
-    border-left: 3px solid var(--accent, transparent);
-    transition: background .15s, border-left-color .15s;
-    align-items: center;
-}
-.mem-list-row:last-child { border-bottom: none; }
-.mem-list-row:hover { background: rgba(248,207,213,.12); }
-
-.type-badge-sm { font-size: .67rem; font-weight: 700; border-radius: 999px; padding: .2rem .6rem; white-space: nowrap; }
-.mlr-title { font-family: var(--font-head); font-size: .95rem; font-weight: 600; padding: 0 .8rem; line-height: 1.35; }
-.mlr-tags { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .3rem; }
-.mlr-preview { font-size: .81rem; color: var(--ink-soft); line-height: 1.5; padding: 0 .8rem; }
-.mlr-contrib { padding: 0 .4rem; }
-.mlr-date { font-size: .75rem; color: var(--ink-faint); text-align: right; }
-
-.mlh-type, .mlh-title, .mlh-preview, .mlh-contrib, .mlh-date { padding: 0 .4rem; }
-.mlh-title { padding-left: .8rem; }
-.mlh-preview { padding-left: .8rem; }
-
-/* ── Grid view ────────────────────────────────────────────────── */
-.mem-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.1rem; }
-.mem-grid-card { padding: 1.3rem 1.4rem; color: inherit; text-decoration: none; }
-.mgc-title { font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; margin-bottom: .5rem; line-height: 1.3; }
-.mgc-preview { font-size: .83rem; color: var(--ink-soft); line-height: 1.55;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-
-/* ── Pagination ───────────────────────────────────────────────── */
-.pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 1.4rem; flex-wrap: wrap; gap: .6rem; }
-.page-info { font-size: .8rem; color: var(--ink-faint); }
-.page-btn { padding: .6rem 1rem; }
-.page-num { padding: .6rem .9rem; border: 1px solid var(--gold-line); border-radius: 10px; font-size: .82rem; cursor: pointer; font-family: var(--font-body); background: transparent; }
-.page-num.active { background: var(--ink); color: var(--cream); border-color: var(--ink); font-weight: 700; }
-
-/* ── Shared micro ─────────────────────────────────────────────── */
-.tag-xs { font-size: .67rem; color: var(--ink-faint); background: var(--cream); border-radius: 999px; padding: .1rem .48rem; }
-
-/* Mobile: list becomes cards */
-@media (max-width: 860px) {
-    .mem-list-header { display: none; }
-    .mem-list-row {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        gap: .3rem;
-        padding: 1rem 1.1rem;
-    }
-    .mlr-type { grid-row: 1; }
-    .mlr-title { grid-row: 2; padding: 0; }
-    .mlr-preview { grid-row: 3; padding: 0; }
-    .mlr-contrib { grid-row: 4; }
-    .mlr-date { grid-row: 4; text-align: left; }
-    .mem-grid { grid-template-columns: 1fr; }
-}
-</style>
 
 <script>
 const CC = ['#B90040','#C7A46B','#5B7FBF','#5B9B6B','#8B5B9B'];
 const TC = { fact:'#B90040', decision:'#C7A46B', insight:'#5B7FBF', preference:'#5B9B6B', instruction:'#8B5B9B', feedback:'#D47B4A' };
-const TES = { fact:'Hecho', decision:'Decisión', insight:'Conclusión', preference:'Preferencia', instruction:'Instrucción', feedback:'Valoración' };
-const TSH = { fact:'Hecho', decision:'Decis.', insight:'Concl.', preference:'Pref.', instruction:'Instr.', feedback:'Valor.' };
+const TES = { fact:ct('Hecho'), decision:ct('Decisión'), insight:ct('Conclusión'), preference:ct('Preferencia'), instruction:ct('Instrucción'), feedback:ct('Valoración') };
+const TSH = { fact:ct('Hecho'), decision:ct('Decis.'), insight:ct('Concl.'), preference:ct('Pref.'), instruction:ct('Instr.'), feedback:ct('Valor.') };
 
 function memoriasPage(projectWsId, personalWsId, currentUserId) {
     return {
         projectWsId, personalWsId, currentUserId,
-        wsMode: 'project', contrib: 'all', typeFilter: '',
+        wsMode: 'project', contrib: 'all', typeFilter: '', tagFilter: '', projects: [],
         contributors: [], totalAll: 0,
         items: [], total: 0, page: 1, page_size: 25,
         query: '', loading: true, searching: false, view: 'list',
@@ -295,29 +179,58 @@ function memoriasPage(projectWsId, personalWsId, currentUserId) {
             return pages;
         },
 
-        async init() { await this.load(); },
+        async init() {
+            const q = new URLSearchParams(location.search);
+            this.typeFilter = q.get('type') || ''; this.query = q.get('q') || ''; this.tagFilter = q.get('tag') || '';
+            if (q.get('scope') === 'personal' && this.personalWsId !== null) this.wsMode = 'personal';
+            this.loadProjects();
+            await this.load();
+        },
+        async loadProjects() {
+            const ws = this.wsMode === 'personal' ? this.personalWsId : this.projectWsId;
+            try { const r = await fetch(`/api/workspaces/${ws}/projects`); this.projects = r.ok ? ((await r.json()).items || []) : []; }
+            catch { this.projects = []; }
+        },
+        setScope(mode) { if (this.wsMode === mode) return; this.wsMode = mode; this.contrib = 'all'; this.tagFilter = ''; this.page = 1; this.loadProjects(); this.load(); },
+        setType(t) { this.typeFilter = this.typeFilter === t ? '' : t; this.page = 1; this.load(); },
+        activeFilters() { return [this.typeFilter, this.tagFilter, this.query.trim(), this.contrib !== 'all' ? 1 : ''].filter(Boolean).length; },
+        clearFilters() { this.typeFilter = ''; this.tagFilter = ''; this.query = ''; this.contrib = 'all'; this.page = 1; this.load(); },
+        syncUrl() {
+            const q = new URLSearchParams();
+            if (this.typeFilter) q.set('type', this.typeFilter);
+            if (this.tagFilter) q.set('tag', this.tagFilter);
+            if (this.query.trim()) q.set('q', this.query.trim());
+            if (this.wsMode === 'personal') q.set('scope', 'personal');
+            history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+        },
 
         async load() {
+            try {
             this.loading = true;
             const body = {
                 page: this.page,
                 page_size: this.page_size,
                 scope: this.wsMode,
-                created_by_user_id: this.contrib === 'all' ? null : this.contrib,
+                created_by_user_id: this.contrib === 'all' ? null : Number(this.contrib),
                 memory_type: this.typeFilter || null,
+                tag: this.tagFilter || null,
                 q: this.query.trim()
             };
+            this.syncUrl();
+            const seq = (this._seq = (this._seq || 0) + 1);
 
             const r = await fetch('/memory/carolina/api/memories', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
             });
+            if (!r.ok || r.redirected) throw new Error(ct('No se pudo completar la solicitud.'));
             if (r.ok) {
                 const data = await r.json();
+                if (seq !== this._seq) return; // a newer request superseded this one
                 this.items = data.items;
                 this.total = data.total;
                 this.totalAll = data.total_all;
-                this.contributors = data.contributors.map((c, i) => ({
+                this.contributors = (data.contributors || []).map((c, i) => ({
                     user_id: c.user_id,
                     name: c.display_name,
                     color: CC[i % CC.length],
@@ -325,6 +238,7 @@ function memoriasPage(projectWsId, personalWsId, currentUserId) {
                 }));
             }
             this.loading = false;
+            } catch(error) { Carolina.notice(error.message); } finally { this.busy=false; this.loading=false; this.uploading=false; }
         },
 
         async search() {
@@ -345,7 +259,7 @@ function memoriasPage(projectWsId, personalWsId, currentUserId) {
         fmtDate(iso) {
             if (!iso) return '';
             const d = new Date(iso.replace(' ','T'));
-            return isNaN(d) ? '' : d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'2-digit'});
+            return isNaN(d) ? '' : d.toLocaleDateString(Carolina.locale,{day:'numeric',month:'short',year:'2-digit'});
         },
     };
 }

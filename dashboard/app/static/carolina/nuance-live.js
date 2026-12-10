@@ -8,6 +8,7 @@
     window.nuanceLive = function () {
         let room = null, token = '', api = '', convId = null, polling = false, epoch = 0;
         const enc = new TextEncoder(), dec = new TextDecoder();
+        const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 
         async function call(path, body) {
             const res = await fetch(api + path, {
@@ -21,9 +22,12 @@
         }
 
         return {
-            available: false, active: false, connecting: false, status: '', error: '', transcript: '', notes: [], micOn: true, camOn: false,
+            available: false, active: false, connecting: false, status: '', error: '', transcript: '', notes: [], micOn: true, camOn: false, fullscreen: false,
 
             async init() {
+                document.addEventListener('fullscreenchange', () => {
+                    this.fullscreen = document.fullscreenElement === this.$refs.frame;
+                });
                 try {
                     const r = await fetch('/api/nuance/status', { credentials: 'same-origin' });
                     this.available = r.ok && !!(await r.json()).available;
@@ -37,7 +41,7 @@
                 this.connecting = true; this.error = ''; this.transcript = ''; this.notes = [];
                 this.status = 'Preparando…';
                 try {
-                    const r = await fetch('/api/nuance/session', { method: 'POST', credentials: 'same-origin' });
+                    const r = await fetch('/api/nuance/session', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf() } });
                     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'No se pudo iniciar');
                     ({ token, api_url: api } = await r.json());
                     ({ id: convId } = await call('/conversation', {
@@ -104,14 +108,14 @@
                     }
                     if (topic !== TOPIC) return;
                     let ev; try { ev = JSON.parse(dec.decode(payload)); } catch { return; }
-                    if (ev.type === 'session.output_transcript.delta') this.transcript = (this.transcript + ev.delta).slice(-400);
+                    if (ev.type === 'session.output_transcript.delta') this.caption(ev);
                     if (ev.type === 'session.started') this.status = 'En llamada';
                     if (ev.type === 'session.closed') this.teardown(false);
                     if (ev.type === 'response.event') this.onToolEvent(ev.event || {});
                 });
                 room.on(RoomEvent.TrackSubscribed, (track) => {
                     const el = track.attach();
-                    if (track.kind === 'video') { el.className = 'nl-video'; this.$refs.stage.replaceChildren(el); }
+                    if (track.kind === 'video') { el.className = 'nl-video'; el.playsInline = true; this.$refs.stage.replaceChildren(el); }
                     else { el.hidden = true; document.body.append(el); }
                 });
                 room.on(RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((el) => el.remove()));
@@ -145,6 +149,33 @@
             },
 
             toggleCam() { return this.setCam(!this.camOn); },
+
+            async toggleFullscreen() {
+                const frame = this.$refs.frame;
+                try {
+                    if (document.fullscreenElement) await document.exitFullscreen();
+                    else await frame.requestFullscreen();
+                } catch { /* fall back to the CSS expanded view */ frame.classList.toggle('is-expanded'); }
+                this.fullscreen = !!document.fullscreenElement || frame.classList.contains('is-expanded');
+            },
+
+            // Captions: show only the sentence being spoken. A pause of over a
+            // second starts a new caption; the text is trimmed to its last
+            // sentence or two so it never runs on.
+            caption(ev) {
+                const gap = typeof ev.start_ms === 'number' && this._capEnd != null && ev.start_ms - this._capEnd > 1000;
+                if (gap) this._cap = '';
+                if (typeof ev.end_ms === 'number') this._capEnd = ev.end_ms;
+                let text = ((this._cap || '') + (ev.delta || '')).replace(/\s+/g, ' ');
+                if (text.length > 160) {
+                    const cut = text.slice(0, -120).search(/[.!?…]\s[^.!?…]*$/);
+                    text = cut >= 0 ? text.slice(cut + 2) : text.slice(-160).replace(/^\S*\s/, '');
+                }
+                this._cap = text;
+                this.transcript = text.trim();
+                clearTimeout(this._capTimer);
+                this._capTimer = setTimeout(() => { this.transcript = ''; this._cap = ''; }, 4000);
+            },
 
             send(event) {
                 if (!room) return;
@@ -185,7 +216,7 @@
                 if (call.name !== 'show_note') {
                     const r = await fetch(`/api/nuance/tools/${encodeURIComponent(call.name)}`, {
                         method: 'POST', credentials: 'same-origin',
-                        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args),
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() }, body: JSON.stringify(args),
                     });
                     return r.ok ? r.json() : { error: `tool failed (${r.status})` };
                 }

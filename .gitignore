@@ -1,4 +1,5 @@
 node_modules/
+velas
 build/
 dist/
 coverage/

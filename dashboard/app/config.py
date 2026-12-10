@@ -8,12 +8,12 @@ class DashboardSettings(BaseSettings):
     CAROLINA_DASHBOARD_PORT: int = 8090
     CAROLINA_WORKSPACE_NAME: str = "carolinabarcellona"
     CAROLINA_WORKSPACE_ID: int = 17
-    MEMLORD_BASE_URL: str = "http://127.0.0.1:8005"
+    MEMLORD_BASE_URL: str = "http://host.docker.internal:8005"
     MEMLORD_PUBLIC_URL: str = "https://memlord.collabmind.dev"
     MEMLORD_MCP_URL: str = "https://memlord.collabmind.dev/mcp"
-    MEMLORD_LOCAL_MCP_URL: str = "http://127.0.0.1:8006/mcp"
+    MEMLORD_LOCAL_MCP_URL: str = "http://host.docker.internal:8006/mcp"
     MEMLORD_API_KEY: SecretStr = SecretStr("")
-    CAROLINA_MEMORY_WRITE_ENABLED: bool = False
+    CAROLINA_MEMORY_WRITE_ENABLED: bool = True
     CAROLINA_DASHBOARD_DATA_DIR: Path = Path("data")
     CAROLINA_ASSETS_DIR: Path = Path("../public/assets")
     CAROLINA_LIBRARY_ROOT: Path = Path("../references")
@@ -25,7 +25,7 @@ class DashboardSettings(BaseSettings):
     CAROLINA_COMPOSIO_API_KEY: SecretStr = SecretStr("")
     CAROLINA_COMPOSIO_USER_ID: str = "carolina"
     CAROLINA_COMPOSIO_ORG_ID: str = "ok_bJDk3kcm9qcd"
-    CAROLINA_PUBLIC_URL: str = "http://localhost:8666"
+    CAROLINA_PUBLIC_URL: str = "http://host.docker.internal:8666"
 
     # Google OAuth (direct — used for Google Studio when Composio not available)
     CAROLINA_GOOGLE_ENABLED: bool = False

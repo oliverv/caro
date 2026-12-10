@@ -1,0 +1,2766 @@
+{
+  " · caché": {
+    "es": " · caché",
+    "en": " · cached"
+  },
+  " · última obs ": {
+    "es": " · última obs ",
+    "en": " · last observed "
+  },
+  "Acceso restringido · Restricted access": {
+    "es": "Acceso restringido",
+    "en": "Restricted access"
+  },
+  "Actividad diaria · Daily activity": {
+    "es": "Actividad diaria",
+    "en": "Daily activity"
+  },
+  "Actividad · Activity": {
+    "es": "Actividad",
+    "en": "Activity"
+  },
+  "Activo · Active": {
+    "es": "Activo",
+    "en": "Active"
+  },
+  "Actualizar · Update": {
+    "es": "Actualizar",
+    "en": "Update"
+  },
+  "Adjuntar archivo · Attach file": {
+    "es": "Adjuntar archivo",
+    "en": "Attach file"
+  },
+  "Ajustes · Settings": {
+    "es": "Ajustes",
+    "en": "Settings"
+  },
+  "Analítica directa · Native Google Studio": {
+    "es": "Analítica directa · Google Studio",
+    "en": "Direct analytics · Google Studio"
+  },
+  "Biblioteca · Library": {
+    "es": "Biblioteca",
+    "en": "Library"
+  },
+  "Conclusión · Insight": {
+    "es": "Conclusión",
+    "en": "Insight"
+  },
+  "Contenido · Content": {
+    "es": "Contenido",
+    "en": "Content"
+  },
+  "Contraseña · Password": {
+    "es": "Contraseña",
+    "en": "Password"
+  },
+  "Contribuidores · Contributors": {
+    "es": "Contribuidores",
+    "en": "Contributors"
+  },
+  "Correo · Email": {
+    "es": "Correo",
+    "en": "Email"
+  },
+  "Cuadrícula · Grid": {
+    "es": "Cuadrícula",
+    "en": "Grid"
+  },
+  "Decisión · Decision": {
+    "es": "Decisión",
+    "en": "Decision"
+  },
+  "Editando · Editing": {
+    "es": "Editando",
+    "en": "Editing"
+  },
+  "Entrar · Sign in": {
+    "es": "Entrar",
+    "en": "Sign in"
+  },
+  "Escribe tu nota aquí… · Write your note here…": {
+    "es": "Escribe tu nota aquí…",
+    "en": "Write your note here…"
+  },
+  "Esta semana · This week": {
+    "es": "Esta semana",
+    "en": "This week"
+  },
+  "Etiquetas · Tags": {
+    "es": "Etiquetas",
+    "en": "Tags"
+  },
+  "Evolución por tipo · Type trend": {
+    "es": "Evolución por tipo",
+    "en": "Type trend"
+  },
+  "Gestión · Task management": {
+    "es": "Gestión",
+    "en": "Task management"
+  },
+  "Guarda un hecho, decisión o idea · Save a fact, decision or idea.": {
+    "es": "Guarda un hecho, decisión o idea",
+    "en": "Save a fact, decision or idea."
+  },
+  "Guardar en · Save to:": {
+    "es": "Guardar en:",
+    "en": "Save to:"
+  },
+  "Guardar · Save": {
+    "es": "Guardar",
+    "en": "Save"
+  },
+  "Hecho · Fact": {
+    "es": "Hecho",
+    "en": "Fact"
+  },
+  "Hoy · Today": {
+    "es": "Hoy",
+    "en": "Today"
+  },
+  "Instrucción · Instruction": {
+    "es": "Instrucción",
+    "en": "Instruction"
+  },
+  "Lista · List": {
+    "es": "Lista",
+    "en": "List"
+  },
+  "Memorias totales · Total": {
+    "es": "Memorias totales",
+    "en": "Total"
+  },
+  "Nombre · Name": {
+    "es": "Nombre",
+    "en": "Name"
+  },
+  "Notas rápidas · Quick notes": {
+    "es": "Notas rápidas",
+    "en": "Quick notes"
+  },
+  "Nueva entrada · New entry": {
+    "es": "Nueva entrada",
+    "en": "New entry"
+  },
+  "Nueva tarea · New task…": {
+    "es": "Nueva tarea",
+    "en": "New task…"
+  },
+  "Por · By": {
+    "es": "Por",
+    "en": "By"
+  },
+  "Preferencia · Preference": {
+    "es": "Preferencia",
+    "en": "Preference"
+  },
+  "Proyecto · Project": {
+    "es": "Proyecto",
+    "en": "Project"
+  },
+  "Recientes · Recent": {
+    "es": "Recientes",
+    "en": "Recent"
+  },
+  "Resumen · Overview": {
+    "es": "Resumen",
+    "en": "Overview"
+  },
+  "Sin notas todavía · No notes yet.": {
+    "es": "Sin notas todavía.",
+    "en": "No notes yet."
+  },
+  "Sin resultados · No results for «": {
+    "es": "Sin resultados",
+    "en": "No results for «"
+  },
+  "Social media, Google Business y analítica — solo lectura · Read-only beta.": {
+    "es": "Redes sociales, Google Business y analítica · Beta de solo lectura.",
+    "en": "Social media, Google Business and analytics · Read-only beta."
+  },
+  "Solo tú · Only you": {
+    "es": "Solo tú",
+    "en": "Only you"
+  },
+  "Sugerir título · Suggest title": {
+    "es": "Sugerir título",
+    "en": "Suggest title"
+  },
+  "Tipo de memoria · Memory type": {
+    "es": "Tipo de memoria",
+    "en": "Memory type"
+  },
+  "Tipos por contribuidor · Types per contributor": {
+    "es": "Tipos por contribuidor",
+    "en": "Types per contributor"
+  },
+  "Tipos · Types": {
+    "es": "Tipos",
+    "en": "Types"
+  },
+  "Todas · All": {
+    "es": "Todas",
+    "en": "All"
+  },
+  "Todo tu conocimiento y decisiones · All your knowledge & decisions.": {
+    "es": "Todo tu conocimiento y decisiones.",
+    "en": "All your knowledge and decisions."
+  },
+  "Todos los tipos · All types": {
+    "es": "Todos los tipos",
+    "en": "All types"
+  },
+  "Tu espacio privado de conocimiento · Your private knowledge space.": {
+    "es": "Tu espacio privado de conocimiento",
+    "en": "Your private knowledge space."
+  },
+  "Título de la nota · Note title": {
+    "es": "Título de la nota",
+    "en": "Note title"
+  },
+  "Título · Title": {
+    "es": "Título",
+    "en": "Title"
+  },
+  "Valoración · Feedback": {
+    "es": "Valoración",
+    "en": "Feedback"
+  },
+  "Visible para Carolina y Oliver · Visible to Carolina & Oliver": {
+    "es": "Visible para Carolina y Oliver",
+    "en": "Visible to Carolina & Oliver"
+  },
+  "Vista previa · Preview": {
+    "es": "Vista previa",
+    "en": "Preview"
+  },
+  "Visualización · Analytics": {
+    "es": "Visualización",
+    "en": "Analytics"
+  },
+  "Visualización · Knowledge graph": {
+    "es": "Visualización",
+    "en": "Knowledge graph"
+  },
+  "¡Todo al día! · All caught up!": {
+    "es": "¡Todo al día!",
+    "en": "All caught up!"
+  },
+  "⚠️ Beta — Solo lectura · Read-only": {
+    "es": "Beta · Solo lectura",
+    "en": "Beta · Read-only"
+  },
+  "✦ Memoria guardada · Memory saved": {
+    "es": "✦ Memoria guardada",
+    "en": "Memory saved"
+  },
+  "👥 Proyecto · Project": {
+    "es": "👥 Proyecto",
+    "en": "Project"
+  },
+  "💡 Consejos · Tips": {
+    "es": "💡 Consejos",
+    "en": "Tips"
+  },
+  "📎 Arrastra o toca · Drag or tap": {
+    "es": "📎 Arrastra o toca",
+    "en": "Drag or tap"
+  },
+  "🔒 Solo tú · Personal": {
+    "es": "🔒 Solo tú",
+    "en": "Personal"
+  },
+  "🔴 Alta · High": {
+    "es": "🔴 Alta",
+    "en": "High"
+  },
+  "🟡 Media · Med": {
+    "es": "🟡 Media",
+    "en": "Med"
+  },
+  "🟢 Baja · Low": {
+    "es": "🟢 Baja",
+    "en": "Low"
+  },
+  "Archivos": {
+    "es": "Archivos",
+    "en": "Files"
+  },
+  "Documentos": {
+    "es": "Documentos",
+    "en": "Documents"
+  },
+  "Inicio": {
+    "es": "Inicio",
+    "en": "Home"
+  },
+  "Mis memorias": {
+    "es": "Mis memorias",
+    "en": "My Memories"
+  },
+  "Mis Memorias": {
+    "es": "Mis Memorias",
+    "en": "My Memories"
+  },
+  "Gráficas": {
+    "es": "Gráficas",
+    "en": "Analytics"
+  },
+  "Grafo de conocimiento": {
+    "es": "Grafo de conocimiento",
+    "en": "Knowledge Graph"
+  },
+  "Tareas": {
+    "es": "Tareas",
+    "en": "Tasks"
+  },
+  "Tareas · To-dos": {
+    "es": "Tareas · To-dos",
+    "en": "Tasks · To-dos"
+  },
+  "Notas": {
+    "es": "Notas",
+    "en": "Notes"
+  },
+  "Añadir memoria": {
+    "es": "Añadir memoria",
+    "en": "Add Memory"
+  },
+  "Subir archivo": {
+    "es": "Subir archivo",
+    "en": "Upload File"
+  },
+  "Integraciones": {
+    "es": "Integraciones",
+    "en": "Integrations"
+  },
+  "Inteligencia Digital": {
+    "es": "Inteligencia Digital",
+    "en": "Digital Intelligence"
+  },
+  "Configuración de integraciones": {
+    "es": "Configuración de integraciones",
+    "en": "Integration Settings"
+  },
+  "Portal de Memorias": {
+    "es": "Portal de Memorias",
+    "en": "Memory Portal"
+  },
+  "Espacio privado": {
+    "es": "Espacio privado",
+    "en": "Private space"
+  },
+  "Cerrar sesión": {
+    "es": "Cerrar sesión",
+    "en": "Sign out"
+  },
+  "Cambiar tema": {
+    "es": "Cambiar tema",
+    "en": "Switch theme"
+  },
+  "Idioma": {
+    "es": "Idioma",
+    "en": "Language"
+  },
+  "Navegación principal": {
+    "es": "Navegación principal",
+    "en": "Main navigation"
+  },
+  "Ir al contenido": {
+    "es": "Ir al contenido",
+    "en": "Skip to content"
+  },
+  "Menú": {
+    "es": "Menú",
+    "en": "Menu"
+  },
+  "Cerrar menú": {
+    "es": "Cerrar menú",
+    "en": "Close menu"
+  },
+  "Cerrar": {
+    "es": "Cerrar",
+    "en": "Close"
+  },
+  "Cargando…": {
+    "es": "Cargando…",
+    "en": "Loading…"
+  },
+  "Cargando datos…": {
+    "es": "Cargando datos…",
+    "en": "Loading data…"
+  },
+  "Cargando grafo...": {
+    "es": "Cargando grafo...",
+    "en": "Loading graph…"
+  },
+  "Cargando notas…": {
+    "es": "Cargando notas…",
+    "en": "Loading notes…"
+  },
+  "Cargando tareas…": {
+    "es": "Cargando tareas…",
+    "en": "Loading tasks…"
+  },
+  "Cargando Facebook…": {
+    "es": "Cargando Facebook…",
+    "en": "Loading Facebook…"
+  },
+  "Cargando Google…": {
+    "es": "Cargando Google…",
+    "en": "Loading Google…"
+  },
+  "Cargando Instagram…": {
+    "es": "Cargando Instagram…",
+    "en": "Loading Instagram…"
+  },
+  "Cargando YouTube…": {
+    "es": "Cargando YouTube…",
+    "en": "Loading YouTube…"
+  },
+  "Comprobando…": {
+    "es": "Comprobando…",
+    "en": "Checking…"
+  },
+  "Comprobando conexiones de Composio…": {
+    "es": "Comprobando conexiones de Composio…",
+    "en": "Checking Composio connections…"
+  },
+  "Conectar Google": {
+    "es": "Conectar Google",
+    "en": "Connect Google"
+  },
+  "Volver a autorizar Google": {
+    "es": "Volver a autorizar Google",
+    "en": "Reauthorize Google"
+  },
+  "Desconectar": {
+    "es": "Desconectar",
+    "en": "Disconnect"
+  },
+  "Actualizar estado": {
+    "es": "Actualizar estado",
+    "en": "Refresh status"
+  },
+  "Consultar y guardar": {
+    "es": "Consultar y guardar",
+    "en": "Query and save"
+  },
+  "Consultar y guardar analítica": {
+    "es": "Consultar y guardar analítica",
+    "en": "Query and save analytics"
+  },
+  "Consultando Google…": {
+    "es": "Consultando Google…",
+    "en": "Querying Google…"
+  },
+  "Consulta": {
+    "es": "Consulta",
+    "en": "Query"
+  },
+  "Contenido": {
+    "es": "Contenido",
+    "en": "Content"
+  },
+  "Cancelar": {
+    "es": "Cancelar",
+    "en": "Cancel"
+  },
+  "Descargar": {
+    "es": "Descargar",
+    "en": "Download"
+  },
+  "Vista previa": {
+    "es": "Vista previa",
+    "en": "Preview"
+  },
+  "Vista previa del PDF": {
+    "es": "Vista previa del PDF",
+    "en": "PDF preview"
+  },
+  "Vista previa no disponible. Descarga el archivo para abrirlo.": {
+    "es": "Vista previa no disponible. Descarga el archivo para abrirlo.",
+    "en": "Preview unavailable. Download the file to open it."
+  },
+  "Todos los archivos adjuntos guardados en tu espacio privado.": {
+    "es": "Todos los archivos adjuntos guardados en tu espacio privado.",
+    "en": "All attachments saved in your private space."
+  },
+  "Buscar archivos...": {
+    "es": "Buscar archivos...",
+    "en": "Search files…"
+  },
+  "Buscar nodo...": {
+    "es": "Buscar nodo...",
+    "en": "Search nodes…"
+  },
+  "Espacio": {
+    "es": "Espacio",
+    "en": "Space"
+  },
+  "Proyecto": {
+    "es": "Proyecto",
+    "en": "Project"
+  },
+  "Personal": {
+    "es": "Personal",
+    "en": "Personal"
+  },
+  "Tipo de archivo": {
+    "es": "Tipo de archivo",
+    "en": "File type"
+  },
+  "Todos los tipos": {
+    "es": "Todos los tipos",
+    "en": "All types"
+  },
+  "Imágenes": {
+    "es": "Imágenes",
+    "en": "Images"
+  },
+  "Texto": {
+    "es": "Texto",
+    "en": "Text"
+  },
+  "Otros": {
+    "es": "Otros",
+    "en": "Other"
+  },
+  "Autor": {
+    "es": "Autor",
+    "en": "Author"
+  },
+  "Todos los autores": {
+    "es": "Todos los autores",
+    "en": "All authors"
+  },
+  "Ordenar": {
+    "es": "Ordenar",
+    "en": "Sort"
+  },
+  "Más recientes": {
+    "es": "Más recientes",
+    "en": "Newest first"
+  },
+  "Más antiguos": {
+    "es": "Más antiguos",
+    "en": "Oldest first"
+  },
+  "Nombre": {
+    "es": "Nombre",
+    "en": "Name"
+  },
+  "Tamaño": {
+    "es": "Tamaño",
+    "en": "Size"
+  },
+  "Lista": {
+    "es": "Lista",
+    "en": "List"
+  },
+  "Cuadrícula": {
+    "es": "Cuadrícula",
+    "en": "Grid"
+  },
+  "No hay archivos que coincidan.": {
+    "es": "No hay archivos que coincidan.",
+    "en": "No matching files."
+  },
+  "Todavía no hay archivos en este espacio.": {
+    "es": "Todavía no hay archivos en este espacio.",
+    "en": "There are no files in this space yet."
+  },
+  "No se pudo abrir el documento.": {
+    "es": "No se pudo abrir el documento.",
+    "en": "Could not open the document."
+  },
+  "No se pudo completar la solicitud.": {
+    "es": "No se pudo completar la solicitud.",
+    "en": "The request could not be completed."
+  },
+  "No se pudo completar la operación.": {
+    "es": "No se pudo completar la operación.",
+    "en": "The operation could not be completed."
+  },
+  "No se pudo cargar el grafo.": {
+    "es": "No se pudo cargar el grafo.",
+    "en": "Could not load the graph."
+  },
+  "No se pudo cargar la memoria.": {
+    "es": "No se pudo cargar la memoria.",
+    "en": "Could not load the memory."
+  },
+  "No se pudo guardar.": {
+    "es": "No se pudo guardar.",
+    "en": "Could not save."
+  },
+  "No se pudo subir el archivo.": {
+    "es": "No se pudo subir el archivo.",
+    "en": "Could not upload the file."
+  },
+  "Respuesta de grafo no válida.": {
+    "es": "Respuesta de grafo no válida.",
+    "en": "Invalid graph response."
+  },
+  "Respuesta del servidor no válida.": {
+    "es": "Respuesta del servidor no válida.",
+    "en": "Invalid server response."
+  },
+  "Error de conexión. Vuelve a intentarlo.": {
+    "es": "Error de conexión. Vuelve a intentarlo.",
+    "en": "Connection error. Please try again."
+  },
+  "El archivo supera el límite de 50 MB.": {
+    "es": "El archivo supera el límite de 50 MB.",
+    "en": "The file exceeds the 50 MB limit."
+  },
+  "Reintentar": {
+    "es": "Reintentar",
+    "en": "Retry"
+  },
+  "Sin nodos en este espacio.": {
+    "es": "Sin nodos en este espacio.",
+    "en": "No nodes in this space."
+  },
+  "Visualización": {
+    "es": "Visualización",
+    "en": "Visualization"
+  },
+  "General": {
+    "es": "General",
+    "en": "Overview"
+  },
+  "Temas": {
+    "es": "Temas",
+    "en": "Topics"
+  },
+  "Personas": {
+    "es": "Personas",
+    "en": "People"
+  },
+  "Conexiones": {
+    "es": "Conexiones",
+    "en": "Connections"
+  },
+  "Acercar": {
+    "es": "Acercar",
+    "en": "Zoom in"
+  },
+  "Alejar": {
+    "es": "Alejar",
+    "en": "Zoom out"
+  },
+  "Ajustar": {
+    "es": "Ajustar",
+    "en": "Fit to screen"
+  },
+  "Salir": {
+    "es": "Salir",
+    "en": "Exit"
+  },
+  "Pantalla completa": {
+    "es": "Pantalla completa",
+    "en": "Fullscreen"
+  },
+  "Abrir memoria": {
+    "es": "Abrir memoria",
+    "en": "Open memory"
+  },
+  "Expandir vecinos (1 hop)": {
+    "es": "Expandir vecinos (1 hop)",
+    "en": "Expand neighbors (1 hop)"
+  },
+  "Relaciones explícitas": {
+    "es": "Relaciones explícitas",
+    "en": "Explicit relationships"
+  },
+  "Similitud semántica inferida": {
+    "es": "Similitud semántica inferida",
+    "en": "Inferred semantic similarity"
+  },
+  "nodos ·": {
+    "es": "nodos ·",
+    "en": "nodes ·"
+  },
+  "conexiones": {
+    "es": "conexiones",
+    "en": "connections"
+  },
+  "Por": {
+    "es": "Por",
+    "en": "By"
+  },
+  "Por ": {
+    "es": "Por ",
+    "en": "By "
+  },
+  "Desconocido": {
+    "es": "Desconocido",
+    "en": "Unknown"
+  },
+  "desconocido": {
+    "es": "desconocido",
+    "en": "unknown"
+  },
+  "Documentos adjuntos": {
+    "es": "Documentos adjuntos",
+    "en": "Attachments"
+  },
+  "Memoria": {
+    "es": "Memoria",
+    "en": "Memory"
+  },
+  "Memoria de destino": {
+    "es": "Memoria de destino",
+    "en": "Destination memory"
+  },
+  "Lectura": {
+    "es": "Lectura",
+    "en": "Reader"
+  },
+  "Ver": {
+    "es": "Ver",
+    "en": "View"
+  },
+  "← Volver a mis memorias": {
+    "es": "← Volver a mis memorias",
+    "en": "← Back to my memories"
+  },
+  "✏️ Actualizar memoria": {
+    "es": "✏️ Actualizar memoria",
+    "en": "Edit memory"
+  },
+  "Sin contenido": {
+    "es": "Sin contenido",
+    "en": "No content"
+  },
+  "Adjunta un documento o imagen a una de tus memorias existentes.": {
+    "es": "Adjunta un documento o imagen a una de tus memorias existentes.",
+    "en": "Attach a document or image to one of your existing memories."
+  },
+  "Crea una memoria antes de adjuntar archivos.": {
+    "es": "Crea una memoria antes de adjuntar archivos.",
+    "en": "Create a memory before attaching files."
+  },
+  "Se adjuntará a esta memoria en tu espacio privado.": {
+    "es": "Se adjuntará a esta memoria en tu espacio privado.",
+    "en": "The file will be attached to this memory in your private space."
+  },
+  "Arrastra un archivo o toca para elegir": {
+    "es": "Arrastra un archivo o toca para elegir",
+    "en": "Drop a file or tap to choose"
+  },
+  "PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB": {
+    "es": "PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB",
+    "en": "PDF, images (JPG, PNG, GIF, WebP), text, JSON · up to 50 MB"
+  },
+  "Quitar": {
+    "es": "Quitar",
+    "en": "Remove"
+  },
+  "Subiendo…": {
+    "es": "Subiendo…",
+    "en": "Uploading…"
+  },
+  "Archivo guardado en tu espacio. ✦": {
+    "es": "Archivo guardado en tu espacio. ✦",
+    "en": "File saved to your space. ✦"
+  },
+  "Ideas, reflexiones y apuntes rápidos guardados como memorias.": {
+    "es": "Ideas, reflexiones y apuntes rápidos guardados como memorias.",
+    "en": "Ideas, reflections, and quick notes saved as memories."
+  },
+  "+ Guardar nota": {
+    "es": "+ Guardar nota",
+    "en": "+ Save note"
+  },
+  "Nota guardada ✦": {
+    "es": "Nota guardada ✦",
+    "en": "Note saved ✦"
+  },
+  "Error al guardar.": {
+    "es": "Error al guardar.",
+    "en": "Could not save."
+  },
+  "Pendientes, en curso y completadas para el proyecto y para ti.": {
+    "es": "Pendientes, en curso y completadas para el proyecto y para ti.",
+    "en": "Pending, active, and completed tasks for the project and for you."
+  },
+  "+ Añadir": {
+    "es": "+ Añadir",
+    "en": "+ Add"
+  },
+  "Pendientes": {
+    "es": "Pendientes",
+    "en": "Pending"
+  },
+  "Completadas": {
+    "es": "Completadas",
+    "en": "Completed"
+  },
+  "Sin completadas todavía.": {
+    "es": "Sin completadas todavía.",
+    "en": "No completed tasks yet."
+  },
+  "Tarea guardada ✦": {
+    "es": "Tarea guardada ✦",
+    "en": "Task saved ✦"
+  },
+  "Alta": {
+    "es": "Alta",
+    "en": "High"
+  },
+  "Media": {
+    "es": "Media",
+    "en": "Medium"
+  },
+  "Baja": {
+    "es": "Baja",
+    "en": "Low"
+  },
+  "👥 Proyecto": {
+    "es": "👥 Proyecto",
+    "en": "Project"
+  },
+  "🔒 Personal": {
+    "es": "🔒 Personal",
+    "en": "Personal"
+  },
+  "¡Hola,": {
+    "es": "¡Hola,",
+    "en": "Hello,"
+  },
+  "Últimas memorias": {
+    "es": "Últimas memorias",
+    "en": "Latest memories"
+  },
+  "30 días": {
+    "es": "30 días",
+    "en": "30 days"
+  },
+  "Actividad, distribución y evolución del conocimiento compartido.": {
+    "es": "Actividad, distribución y evolución del conocimiento compartido.",
+    "en": "Activity, distribution, and growth of shared knowledge."
+  },
+  "Total de memorias": {
+    "es": "Total de memorias",
+    "en": "Total memories"
+  },
+  "Tipo": {
+    "es": "Tipo",
+    "en": "Type"
+  },
+  "Fecha": {
+    "es": "Fecha",
+    "en": "Date"
+  },
+  "Todos": {
+    "es": "Todos",
+    "en": "All"
+  },
+  "Sin memorias en el proyecto.": {
+    "es": "Sin memorias en el proyecto.",
+    "en": "No memories in the project."
+  },
+  "Tu espacio personal está vacío.": {
+    "es": "Tu espacio personal está vacío.",
+    "en": "Your personal space is empty."
+  },
+  "Página siguiente": {
+    "es": "Página siguiente",
+    "en": "Next page"
+  },
+  "Página anterior": {
+    "es": "Página anterior",
+    "en": "Previous page"
+  },
+  "Hecho": {
+    "es": "Hecho",
+    "en": "Fact"
+  },
+  "Decisión": {
+    "es": "Decisión",
+    "en": "Decision"
+  },
+  "Conclusión": {
+    "es": "Conclusión",
+    "en": "Insight"
+  },
+  "Preferencia": {
+    "es": "Preferencia",
+    "en": "Preference"
+  },
+  "Instrucción": {
+    "es": "Instrucción",
+    "en": "Instruction"
+  },
+  "Valoración": {
+    "es": "Valoración",
+    "en": "Feedback"
+  },
+  "Decis.": {
+    "es": "Decis.",
+    "en": "Decision"
+  },
+  "Concl.": {
+    "es": "Concl.",
+    "en": "Insight"
+  },
+  "Pref.": {
+    "es": "Pref.",
+    "en": "Preference"
+  },
+  "Instr.": {
+    "es": "Instr.",
+    "en": "Instruction"
+  },
+  "Valor.": {
+    "es": "Valor.",
+    "en": "Feedback"
+  },
+  "Dato confirmado": {
+    "es": "Dato confirmado",
+    "en": "Confirmed fact"
+  },
+  "Elección + por qué": {
+    "es": "Elección + por qué",
+    "en": "Choice and rationale"
+  },
+  "Patrón aprendido": {
+    "es": "Patrón aprendido",
+    "en": "Learned pattern"
+  },
+  "Me gusta / no": {
+    "es": "Me gusta / no",
+    "en": "Likes and dislikes"
+  },
+  "Regla permanente": {
+    "es": "Regla permanente",
+    "en": "Standing rule"
+  },
+  "Evaluación": {
+    "es": "Evaluación",
+    "en": "Evaluation"
+  },
+  "(opcional)": {
+    "es": "(opcional)",
+    "en": "(optional)"
+  },
+  "Cuanto más específico el título, mejor lo encontrará la IA.": {
+    "es": "Cuanto más específico el título, mejor lo encontrará la IA.",
+    "en": "A specific title helps the AI find it later."
+  },
+  "Describe con detalle lo que quieres recordar. Sé específica: fechas, nombres, decisiones tomadas, contexto, próximos pasos…": {
+    "es": "Describe con detalle lo que quieres recordar. Sé específica: fechas, nombres, decisiones tomadas, contexto, próximos pasos…",
+    "en": "Describe what you want to remember: dates, names, decisions, context, and next steps…"
+  },
+  "Enter o coma para añadir": {
+    "es": "Enter o coma para añadir",
+    "en": "Enter or comma to add"
+  },
+  "Guardando…": {
+    "es": "Guardando…",
+    "en": "Saving…"
+  },
+  "Limpiar": {
+    "es": "Limpiar",
+    "en": "Clear"
+  },
+  "Usadas:": {
+    "es": "Usadas:",
+    "en": "Used:"
+  },
+  "añadir etiqueta…": {
+    "es": "añadir etiqueta…",
+    "en": "add tag…"
+  },
+  "slug-en-minúsculas": {
+    "es": "slug-en-minúsculas",
+    "en": "lowercase-slug"
+  },
+  "p. ej. metodo-diosa-decision-pricing-2026": {
+    "es": "p. ej. metodo-diosa-decision-pricing-2026",
+    "en": "e.g. diosa-method-pricing-decision-2026"
+  },
+  "Usa": {
+    "es": "Usa",
+    "en": "Use"
+  },
+  "para información objetiva confirmada.": {
+    "es": "para información objetiva confirmada.",
+    "en": "for confirmed objective information."
+  },
+  "cuando hayas elegido un camino: anota por qué.": {
+    "es": "cuando hayas elegido un camino: anota por qué.",
+    "en": "when choosing a direction: record why."
+  },
+  "para reglas que el sistema debe seguir siempre.": {
+    "es": "para reglas que el sistema debe seguir siempre.",
+    "en": "for rules the system must always follow."
+  },
+  "Novedades de hoy": {
+    "es": "Novedades de hoy",
+    "en": "Today’s updates"
+  },
+  "Ver memorias →": {
+    "es": "Ver memorias →",
+    "en": "View memories →"
+  },
+  "tucorreo@ejemplo.com": {
+    "es": "tucorreo@ejemplo.com",
+    "en": "you@example.com"
+  },
+  "Correo o contraseña incorrectos.": {
+    "es": "Correo o contraseña incorrectos.",
+    "en": "Incorrect email or password."
+  },
+  "Esta cuenta no tiene acceso al espacio privado.": {
+    "es": "Esta cuenta no tiene acceso al espacio privado.",
+    "en": "This account cannot access the private space."
+  },
+  "No tienes acceso a este espacio.": {
+    "es": "No tienes acceso a este espacio.",
+    "en": "You do not have access to this space."
+  },
+  "Gestiona las conexiones a plataformas externas (Composio, Google Studio, X API).": {
+    "es": "Gestiona las conexiones a plataformas externas (Composio, Google Studio, X API).",
+    "en": "Manage connections to external platforms (Composio, Google Studio, X API)."
+  },
+  "Conexiones gestionadas a través del dashboard de Composio. Solo se muestran las aprobadas.": {
+    "es": "Conexiones gestionadas a través del dashboard de Composio. Solo se muestran las aprobadas.",
+    "en": "Connections managed through the Composio dashboard. Only approved connections are shown."
+  },
+  "Conexión nativa a la API de X para lectura de analíticas y publicaciones.": {
+    "es": "Conexión nativa a la API de X para lectura de analíticas y publicaciones.",
+    "en": "Native X API connection for reading analytics and posts."
+  },
+  "La configuración de la API de X está pendiente de habilitación.": {
+    "es": "La configuración de la API de X está pendiente de habilitación.",
+    "en": "X API configuration is awaiting activation."
+  },
+  "El operador debe completar la configuración segura antes de conectar.": {
+    "es": "El operador debe completar la configuración segura antes de conectar.",
+    "en": "The operator must finish secure configuration before connecting."
+  },
+  "Google Studio — Conexión directa": {
+    "es": "Google Studio — Conexión directa",
+    "en": "Google Studio · Direct connection"
+  },
+  "YouTube y analítica directamente desde Google. Independiente de Composio; solo lectura.": {
+    "es": "YouTube y analítica directamente desde Google. Independiente de Composio; solo lectura.",
+    "en": "YouTube and analytics directly from Google. Independent of Composio; read-only."
+  },
+  "Google Studio · Beta privada": {
+    "es": "Google Studio · Beta privada",
+    "en": "Google Studio · Private beta"
+  },
+  "Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.": {
+    "es": "Esta sección está en fase experimental. Todos los datos son de solo lectura. No se pueden publicar contenidos, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.",
+    "en": "This section is experimental. All data is read-only. Publishing, account changes, and ad spend require explicit activation."
+  },
+  "Gestionar conexiones en la página de": {
+    "es": "Gestionar conexiones en la página de",
+    "en": "Manage connections in"
+  },
+  "Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.": {
+    "es": "Guarda solo las observaciones verificadas que has consultado. El historial anterior se conserva.",
+    "en": "Save only verified observations you have queried. Previous history is preserved."
+  },
+  "Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.": {
+    "es": "Para consultar la analítica en tiempo real desde Google Studio (YouTube, Analytics), debes conectar la cuenta en la página de Configuración.",
+    "en": "To query live analytics from Google Studio (YouTube, Analytics), connect the account in Settings."
+  },
+  "Analytics, Search Console, Business Profile, Ads, Drive y Calendar se habilitarán por separado tras validar permisos.": {
+    "es": "Analytics, Search Console, Business Profile, Ads, Drive y Calendar se habilitarán por separado tras validar permisos.",
+    "en": "Analytics, Search Console, Business Profile, Ads, Drive, and Calendar will be enabled separately after permission validation."
+  },
+  "La analítica se guarda en el almacenamiento privado de Google Studio. No se convierte automáticamente en memoria compartida. Las consultas idénticas usan caché durante cinco minutos.": {
+    "es": "La analítica se guarda en el almacenamiento privado de Google Studio. No se convierte automáticamente en memoria compartida. Las consultas idénticas usan caché durante cinco minutos.",
+    "en": "Analytics is saved in private Google Studio storage. It is not automatically converted to shared memory. Identical queries are cached for five minutes."
+  },
+  "Publicación, subidas, cambios de miniaturas y gastos publicitarios están desactivados. Los subtítulos necesitan permisos adicionales. Solo se consultan trabajos de Reporting ya existentes; no se crean trabajos en Google.": {
+    "es": "Publicación, subidas, cambios de miniaturas y gastos publicitarios están desactivados. Los subtítulos necesitan permisos adicionales. Solo se consultan trabajos de Reporting ya existentes; no se crean trabajos en Google.",
+    "en": "Publishing, uploads, thumbnail changes, and ad spend are disabled. Captions need additional permissions. Only existing Reporting jobs are queried; no Google jobs are created."
+  },
+  "Los Shorts se identifican mediante Analytics y solo aparecen si tienen actividad en el período. Los datos demográficos pueden estar limitados por privacidad.": {
+    "es": "Los Shorts se identifican mediante Analytics y solo aparecen si tienen actividad en el período. Los datos demográficos pueden estar limitados por privacidad.",
+    "en": "Shorts are identified through Analytics and appear only when active in the selected period. Demographic data may be limited for privacy."
+  },
+  "Capacidades y límites de esta beta": {
+    "es": "Capacidades y límites de esta beta",
+    "en": "Beta capabilities and limits"
+  },
+  "Permisos concedidos": {
+    "es": "Permisos concedidos",
+    "en": "Granted permissions"
+  },
+  "Cuenta Google": {
+    "es": "Cuenta Google",
+    "en": "Google account"
+  },
+  "Canal verificado": {
+    "es": "Canal verificado",
+    "en": "Verified channel"
+  },
+  "Cuenta (Composio)": {
+    "es": "Cuenta (Composio)",
+    "en": "Account (Composio)"
+  },
+  "Canal (Composio)": {
+    "es": "Canal (Composio)",
+    "en": "Channel (Composio)"
+  },
+  "Canal y audiencia": {
+    "es": "Canal y audiencia",
+    "en": "Channel and audience"
+  },
+  "Comentarios": {
+    "es": "Comentarios",
+    "en": "Comments"
+  },
+  "Publicaciones": {
+    "es": "Publicaciones",
+    "en": "Posts"
+  },
+  "Publicaciones recientes": {
+    "es": "Publicaciones recientes",
+    "en": "Recent posts"
+  },
+  "Seguidores": {
+    "es": "Seguidores",
+    "en": "Followers"
+  },
+  "Seguidos": {
+    "es": "Seguidos",
+    "en": "Following"
+  },
+  "Suscriptores": {
+    "es": "Suscriptores",
+    "en": "Subscribers"
+  },
+  "Visitas totales": {
+    "es": "Visitas totales",
+    "en": "Total views"
+  },
+  "Vídeos": {
+    "es": "Vídeos",
+    "en": "Videos"
+  },
+  "Biblioteca de vídeos": {
+    "es": "Biblioteca de vídeos",
+    "en": "Video library"
+  },
+  "Listas de reproducción": {
+    "es": "Listas de reproducción",
+    "en": "Playlists"
+  },
+  "Datos de Google": {
+    "es": "Datos de Google",
+    "en": "Google data"
+  },
+  "Metadatos de un vídeo": {
+    "es": "Metadatos de un vídeo",
+    "en": "Video metadata"
+  },
+  "ID de 11 caracteres": {
+    "es": "ID de 11 caracteres",
+    "en": "11-character ID"
+  },
+  "ID del vídeo": {
+    "es": "ID del vídeo",
+    "en": "Video ID"
+  },
+  "ID del informe": {
+    "es": "ID del informe",
+    "en": "Report ID"
+  },
+  "ID del trabajo": {
+    "es": "ID del trabajo",
+    "en": "Job ID"
+  },
+  "Identificador": {
+    "es": "Identificador",
+    "en": "Identifier"
+  },
+  "Desde": {
+    "es": "Desde",
+    "en": "From"
+  },
+  "Hasta": {
+    "es": "Hasta",
+    "en": "To"
+  },
+  "Última consulta guardada": {
+    "es": "Última consulta guardada",
+    "en": "Last saved query"
+  },
+  "Rendimiento por vídeo": {
+    "es": "Rendimiento por vídeo",
+    "en": "Performance by video"
+  },
+  "Retención de un vídeo": {
+    "es": "Retención de un vídeo",
+    "en": "Video retention"
+  },
+  "Vistas, tiempo y suscriptores": {
+    "es": "Vistas, tiempo y suscriptores",
+    "en": "Views, watch time, and subscribers"
+  },
+  "Fuentes de tráfico": {
+    "es": "Fuentes de tráfico",
+    "en": "Traffic sources"
+  },
+  "Distribución geográfica": {
+    "es": "Distribución geográfica",
+    "en": "Geographic distribution"
+  },
+  "Demografía disponible": {
+    "es": "Demografía disponible",
+    "en": "Available demographics"
+  },
+  "Shorts con actividad": {
+    "es": "Shorts con actividad",
+    "en": "Active Shorts"
+  },
+  "Tipos de informe masivo": {
+    "es": "Tipos de informe masivo",
+    "en": "Bulk report types"
+  },
+  "Trabajos de informes existentes": {
+    "es": "Trabajos de informes existentes",
+    "en": "Existing report jobs"
+  },
+  "Informes históricos disponibles": {
+    "es": "Informes históricos disponibles",
+    "en": "Available historical reports"
+  },
+  "Descargar informe al caché local": {
+    "es": "Descargar informe al caché local",
+    "en": "Download report to local cache"
+  },
+  "Vista técnica (Raw JSON)": {
+    "es": "Vista técnica (Raw JSON)",
+    "en": "Technical view (Raw JSON)"
+  },
+  "Sin descripción": {
+    "es": "Sin descripción",
+    "en": "No description"
+  },
+  "Sin conexión": {
+    "es": "Sin conexión",
+    "en": "Disconnected"
+  },
+  "Sincronizando…": {
+    "es": "Sincronizando…",
+    "en": "Syncing…"
+  },
+  "Sincronizar datos locales": {
+    "es": "Sincronizar datos locales",
+    "en": "Sync local data"
+  },
+  "Primero consulta los datos de esta plataforma.": {
+    "es": "Primero consulta los datos de esta plataforma.",
+    "en": "Query this platform’s data first."
+  },
+  "Primero consulta y verifica los datos de una plataforma.": {
+    "es": "Primero consulta y verifica los datos de una plataforma.",
+    "en": "Query and verify a platform’s data first."
+  },
+  "Error verificando Composio.": {
+    "es": "Error verificando Composio.",
+    "en": "Could not verify Composio."
+  },
+  "Error al cargar Facebook.": {
+    "es": "Error al cargar Facebook.",
+    "en": "Could not load Facebook."
+  },
+  "Error al cargar Google.": {
+    "es": "Error al cargar Google.",
+    "en": "Could not load Google."
+  },
+  "Error al cargar Instagram.": {
+    "es": "Error al cargar Instagram.",
+    "en": "Could not load Instagram."
+  },
+  "Error al cargar YouTube.": {
+    "es": "Error al cargar YouTube.",
+    "en": "Could not load YouTube."
+  },
+  "↻ Actualizar": {
+    "es": "↻ Actualizar",
+    "en": "↻ Refresh"
+  },
+  "● Cargando…": {
+    "es": "● Cargando…",
+    "en": "● Loading…"
+  },
+  "● Conectado": {
+    "es": "● Conectado",
+    "en": "● Connected"
+  },
+  "📚 Datos Históricos y Salud": {
+    "es": "📚 Datos Históricos y Salud",
+    "en": "Historical data and health"
+  },
+  "📥 Guardar": {
+    "es": "📥 Guardar",
+    "en": "Save"
+  },
+  "📥 Sincronizar con almacenamiento local": {
+    "es": "📥 Sincronizar con almacenamiento local",
+    "en": "Sync to local storage"
+  },
+  "📥 Sincronizar datos locales": {
+    "es": "📥 Sincronizar datos locales",
+    "en": "Sync local data"
+  },
+  "miembro": {
+    "es": "miembro",
+    "en": "member"
+  },
+  " memorias en total": {
+    "es": " memorias en total",
+    "en": " total memories"
+  },
+  "Sin resultados para «": {
+    "es": "Sin resultados para «",
+    "en": "No results for «"
+  },
+  "Buscar… / Search…": {
+    "es": "Buscar…",
+    "en": "Search…"
+  },
+  "Entrar": {
+    "es": "Entrar",
+    "en": "Sign in"
+  },
+  "Memorias": {
+    "es": "Memorias",
+    "en": "Memories"
+  },
+  "Desactivado": {
+    "es": "Desactivado",
+    "en": "Disabled"
+  },
+  "Configuración pendiente": {
+    "es": "Configuración pendiente",
+    "en": "Configuration pending"
+  },
+  "Sin conexión directa": {
+    "es": "Sin conexión directa",
+    "en": "No direct connection"
+  },
+  "Revisar autorización": {
+    "es": "Revisar autorización",
+    "en": "Review authorization"
+  },
+  "Todavía no hay datos": {
+    "es": "Todavía no hay datos",
+    "en": "No data yet"
+  },
+  "El servidor no devolvió una respuesta válida. Inténtalo de nuevo.": {
+    "es": "El servidor no devolvió una respuesta válida. Inténtalo de nuevo.",
+    "en": "The server returned an invalid response. Please try again."
+  },
+  "Revisa los filtros y las fechas.": {
+    "es": "Revisa los filtros y las fechas.",
+    "en": "Check the filters and dates."
+  },
+  "Destino de autorización no válido.": {
+    "es": "Destino de autorización no válido.",
+    "en": "Invalid authorization destination."
+  },
+  "¿Desconectar Google Studio? Se conservará la analítica histórica.": {
+    "es": "¿Desconectar Google Studio? Se conservará la analítica histórica.",
+    "en": "Disconnect Google Studio? Historical analytics will be preserved."
+  },
+  "No se pudo completar la consulta": {
+    "es": "No se pudo completar la consulta",
+    "en": "Could not complete the query"
+  },
+  "Datos del": {
+    "es": "Datos del",
+    "en": "Data from"
+  },
+  "caché": {
+    "es": "caché",
+    "en": "cached"
+  },
+  "Todos los datos son de solo lectura.": {
+    "es": "Todos los datos son de solo lectura.",
+    "en": "All data is read-only."
+  },
+  "No se puede guardar hasta que se cargue la memoria.": {
+    "es": "No se puede guardar hasta que se cargue la memoria.",
+    "en": "Wait for the memory to load before saving."
+  },
+  "No hay datos todavía.": {
+    "es": "No hay datos todavía.",
+    "en": "No data yet."
+  },
+  "Historial de consultas": {
+    "es": "Historial de consultas",
+    "en": "Query history"
+  },
+  "Estado del almacenamiento": {
+    "es": "Estado del almacenamiento",
+    "en": "Storage status"
+  },
+  "Conectado": {
+    "es": "Conectado",
+    "en": "Connected"
+  },
+  "Error al cargar conexiones: ": {
+    "es": "Error al cargar conexiones: ",
+    "en": "Could not load connections: "
+  },
+  "Editar memoria": {
+    "es": "Editar memoria",
+    "en": "Edit Memory"
+  },
+  "Buscar": {
+    "es": "Buscar",
+    "en": "Search"
+  },
+  "Borrar búsqueda": {
+    "es": "Borrar búsqueda",
+    "en": "Clear search"
+  },
+  "Editar nota": {
+    "es": "Editar nota",
+    "en": "Edit note"
+  },
+  "Sin documentos adjuntos.": {
+    "es": "Sin documentos adjuntos.",
+    "en": "No attachments."
+  },
+  "Sin memorias todavía.": {
+    "es": "Sin memorias todavía.",
+    "en": "No memories yet."
+  },
+  "fact": {
+    "es": "Hecho",
+    "en": "Fact"
+  },
+  "decision": {
+    "es": "Decisión",
+    "en": "Decision"
+  },
+  "insight": {
+    "es": "Conclusión",
+    "en": "Insight"
+  },
+  "preference": {
+    "es": "Preferencia",
+    "en": "Preference"
+  },
+  "instruction": {
+    "es": "Instrucción",
+    "en": "Instruction"
+  },
+  "feedback": {
+    "es": "Valoración",
+    "en": "Feedback"
+  },
+  "Subir archivos": {
+    "es": "Subir archivos",
+    "en": "Upload Files"
+  },
+  "Adjunta uno o varios documentos a una de tus memorias existentes.": {
+    "es": "Adjunta uno o varios documentos a una de tus memorias existentes.",
+    "en": "Attach one or more documents to one of your existing memories."
+  },
+  "Todos los archivos se adjuntarán a esta memoria.": {
+    "es": "Todos los archivos se adjuntarán a esta memoria.",
+    "en": "All files will be attached to this memory."
+  },
+  "Arrastra archivos o toca para elegir": {
+    "es": "Arrastra archivos o toca para elegir",
+    "en": "Drop files or tap to choose"
+  },
+  "PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB por archivo · varios archivos permitidos": {
+    "es": "PDF, imágenes (JPG, PNG, GIF, WebP), texto, JSON — hasta 50 MB por archivo · varios archivos permitidos",
+    "en": "PDF, images (JPG, PNG, GIF, WebP), text, JSON · up to 50 MB each · multiple files allowed"
+  },
+  "archivo(s) en cola": {
+    "es": "archivo(s) en cola",
+    "en": "file(s) queued"
+  },
+  "Subir": {
+    "es": "Subir",
+    "en": "Upload"
+  },
+  "archivos": {
+    "es": "archivos",
+    "en": "files"
+  },
+  "Subido": {
+    "es": "Subido",
+    "en": "Uploaded"
+  },
+  "Archivos guardados en tu espacio. ✦": {
+    "es": "Archivos guardados en tu espacio. ✦",
+    "en": "Files saved to your space. ✦"
+  },
+  "Algunos archivos no se pudieron subir. Revisa los errores en la lista.": {
+    "es": "Algunos archivos no se pudieron subir. Revisa los errores en la lista.",
+    "en": "Some files could not be uploaded. Check the errors in the list."
+  },
+  "Espacio creativo": {
+    "es": "Espacio creativo",
+    "en": "Creative workspace"
+  },
+  "Biblioteca": {
+    "es": "Biblioteca",
+    "en": "Library"
+  },
+  "Publicación Social": {
+    "es": "Publicación Social",
+    "en": "Social publishing"
+  },
+  "Asistente AI": {
+    "es": "Asistente AI",
+    "en": "AI assistant"
+  },
+  "Tu espacio privado de conocimiento.": {
+    "es": "Tu espacio privado de conocimiento.",
+    "en": "Your private knowledge space."
+  },
+  "Creadora de contenido": {
+    "es": "Creadora de contenido",
+    "en": "Content creator"
+  },
+  "Acceso restringido": {
+    "es": "Acceso restringido",
+    "en": "Restricted access"
+  },
+  "Acceso 24/7": {
+    "es": "Acceso 24/7",
+    "en": "24/7 access"
+  },
+  "Iniciar sesión": {
+    "es": "Iniciar sesión",
+    "en": "Sign in"
+  },
+  "Correo electrónico": {
+    "es": "Correo electrónico",
+    "en": "Email"
+  },
+  "Contraseña": {
+    "es": "Contraseña",
+    "en": "Password"
+  },
+  "Mostrar contraseña": {
+    "es": "Mostrar contraseña",
+    "en": "Show password"
+  },
+  "Ocultar contraseña": {
+    "es": "Ocultar contraseña",
+    "en": "Hide password"
+  },
+  "Credenciales inválidas": {
+    "es": "Credenciales inválidas",
+    "en": "Invalid credentials"
+  },
+  "Se detectaron incidencias en los datos del grafo.": {
+    "es": "Se detectaron incidencias en los datos del grafo.",
+    "en": "Graph data validation found issues."
+  },
+  "Detalles": {
+    "es": "Detalles",
+    "en": "Details"
+  },
+  "Tu espacio de conocimiento": {
+    "es": "Tu espacio de conocimiento",
+    "en": "Your knowledge space"
+  },
+  "Conversación, voz y dictado conectados a tu espacio de trabajo.": {
+    "es": "Conversación, voz y dictado conectados a tu espacio de trabajo.",
+    "en": "Chat, voice and dictation, connected to your workspace."
+  },
+  "Abrir asistente": {
+    "es": "Abrir asistente",
+    "en": "Open assistant"
+  },
+  "Conversar por voz": {
+    "es": "Conversar por voz",
+    "en": "Start live voice"
+  },
+  "Verificando…": {
+    "es": "Verificando…",
+    "en": "Checking…"
+  },
+  "Conectada a tus memorias": {
+    "es": "Conectada a tus memorias",
+    "en": "Connected to your memories"
+  },
+  "Chat no disponible": {
+    "es": "Chat no disponible",
+    "en": "Chat unavailable"
+  },
+  "Limpiar conversación": {
+    "es": "Limpiar conversación",
+    "en": "Clear conversation"
+  },
+  "Modo del asistente": {
+    "es": "Modo del asistente",
+    "en": "Assistant mode"
+  },
+  "Chat": {
+    "es": "Chat",
+    "en": "Chat"
+  },
+  "Voz en vivo": {
+    "es": "Voz en vivo",
+    "en": "Live Voice"
+  },
+  "Dictado": {
+    "es": "Dictado",
+    "en": "Dictation"
+  },
+  "Lista para conversar": {
+    "es": "Lista para conversar",
+    "en": "Ready to talk"
+  },
+  "Conectando voz…": {
+    "es": "Conectando voz…",
+    "en": "Connecting voice…"
+  },
+  "Escuchando": {
+    "es": "Escuchando",
+    "en": "Listening"
+  },
+  "Te escucho": {
+    "es": "Te escucho",
+    "en": "You're speaking"
+  },
+  "Carolina está pensando…": {
+    "es": "Carolina está pensando…",
+    "en": "Carolina is thinking…"
+  },
+  "Carolina está hablando": {
+    "es": "Carolina está hablando",
+    "en": "Carolina is speaking"
+  },
+  "Error de conexión de voz": {
+    "es": "Error de conexión de voz",
+    "en": "Voice connection error"
+  },
+  "Error de conexión de dictado": {
+    "es": "Error de conexión de dictado",
+    "en": "Dictation connection error"
+  },
+  "La conexión de voz tardó demasiado.": {
+    "es": "La conexión de voz tardó demasiado.",
+    "en": "The audio connection timed out."
+  },
+  "Finalizando dictado…": {
+    "es": "Finalizando dictado…",
+    "en": "Finishing dictation…"
+  },
+  "Conectando dictado…": {
+    "es": "Conectando dictado…",
+    "en": "Connecting dictation…"
+  },
+  "Tu voz, en palabras": {
+    "es": "Tu voz, en palabras",
+    "en": "Your voice, in words"
+  },
+  "Onda de audio en tiempo real": {
+    "es": "Onda de audio en tiempo real",
+    "en": "Real-time audio waveform"
+  },
+  "Conversación con una instantánea de tus memorias al iniciar la llamada.": {
+    "es": "Conversación con una instantánea de tus memorias al iniciar la llamada.",
+    "en": "Talk with a snapshot of your memories, taken when the call starts."
+  },
+  "Voz no disponible": {
+    "es": "Voz no disponible",
+    "en": "Voice unavailable"
+  },
+  "Iniciar llamada": {
+    "es": "Iniciar llamada",
+    "en": "Start session"
+  },
+  "Finalizar llamada": {
+    "es": "Finalizar llamada",
+    "en": "End session"
+  },
+  "Activar micrófono": {
+    "es": "Activar micrófono",
+    "en": "Unmute microphone"
+  },
+  "Silenciar micrófono": {
+    "es": "Silenciar micrófono",
+    "en": "Mute microphone"
+  },
+  "Activar altavoz": {
+    "es": "Activar altavoz",
+    "en": "Unmute speaker"
+  },
+  "Silenciar altavoz": {
+    "es": "Silenciar altavoz",
+    "en": "Mute speaker"
+  },
+  "Volumen": {
+    "es": "Volumen",
+    "en": "Volume"
+  },
+  "Volumen del altavoz": {
+    "es": "Volumen del altavoz",
+    "en": "Speaker volume"
+  },
+  "Micrófono silenciado": {
+    "es": "Micrófono silenciado",
+    "en": "Microphone muted"
+  },
+  "Dicta en el mensaje o usa el botón Dictar junto a un campo de texto.": {
+    "es": "Dicta en el mensaje o usa el botón Dictar junto a un campo de texto.",
+    "en": "Dictate a message, or use Dictate beside a text field."
+  },
+  "Detener dictado": {
+    "es": "Detener dictado",
+    "en": "Stop dictation"
+  },
+  "Iniciar dictado": {
+    "es": "Iniciar dictado",
+    "en": "Start dictation"
+  },
+  "Dictar": {
+    "es": "Dictar",
+    "en": "Dictate"
+  },
+  "Dictar en este campo": {
+    "es": "Dictar en este campo",
+    "en": "Dictate into this field"
+  },
+  "Dictar mensaje": {
+    "es": "Dictar mensaje",
+    "en": "Dictate message"
+  },
+  "Campo de texto": {
+    "es": "Campo de texto",
+    "en": "Text field"
+  },
+  "Conversación": {
+    "es": "Conversación",
+    "en": "Conversation"
+  },
+  "Un poco de claridad": {
+    "es": "Un poco de claridad",
+    "en": "A little clarity"
+  },
+  "¿Por dónde empezamos?": {
+    "es": "¿Por dónde empezamos?",
+    "en": "Where shall we begin?"
+  },
+  "Encuentra una idea, conecta tus memorias o da forma a lo que viene.": {
+    "es": "Encuentra una idea, conecta tus memorias o da forma a lo que viene.",
+    "en": "Find an idea, connect your memories or shape what comes next."
+  },
+  "¿Cuáles son mis tareas pendientes?": {
+    "es": "¿Cuáles son mis tareas pendientes?",
+    "en": "What are my pending tasks?"
+  },
+  "Resume mis memorias más recientes": {
+    "es": "Resume mis memorias más recientes",
+    "en": "Summarise my most recent memories"
+  },
+  "Dame ideas para contenido hoy": {
+    "es": "Dame ideas para contenido hoy",
+    "en": "Give me ideas for content today"
+  },
+  "Mis tareas pendientes": {
+    "es": "Mis tareas pendientes",
+    "en": "My pending tasks"
+  },
+  "Resumir mis memorias": {
+    "es": "Resumir mis memorias",
+    "en": "Summarise my memories"
+  },
+  "Inspiración para crear": {
+    "es": "Inspiración para crear",
+    "en": "Creative inspiration"
+  },
+  "Tú": {
+    "es": "Tú",
+    "en": "You"
+  },
+  "Generando respuesta…": {
+    "es": "Generando respuesta…",
+    "en": "Generating a reply…"
+  },
+  "Mensaje para Carolina": {
+    "es": "Mensaje para Carolina",
+    "en": "Message to Carolina"
+  },
+  "Pregunta algo sobre tus memorias...": {
+    "es": "Pregunta algo sobre tus memorias...",
+    "en": "Ask about your memories…"
+  },
+  "Mayús + Enter para una nueva línea": {
+    "es": "Mayús + Enter para una nueva línea",
+    "en": "Shift + Enter for a new line"
+  },
+  "Enviar": {
+    "es": "Enviar",
+    "en": "Send"
+  },
+  "Carolina puede equivocarse. Revisa la información importante.": {
+    "es": "Carolina puede equivocarse. Revisa la información importante.",
+    "en": "Carolina can make mistakes. Check important information."
+  },
+  "El navegador no permite audio. Usa HTTPS y un navegador compatible.": {
+    "es": "El navegador no permite audio. Usa HTTPS y un navegador compatible.",
+    "en": "Audio is unavailable. Use HTTPS and a supported browser."
+  },
+  "El navegador no admite audio PCM a 48 kHz.": {
+    "es": "El navegador no admite audio PCM a 48 kHz.",
+    "en": "This browser does not support 48 kHz PCM audio."
+  },
+  "No se pudo acceder al micrófono.": {
+    "es": "No se pudo acceder al micrófono.",
+    "en": "Could not access the microphone."
+  },
+  "La respuesta se interrumpió. Inténtalo de nuevo.": {
+    "es": "La respuesta se interrumpió. Inténtalo de nuevo.",
+    "en": "The reply was interrupted. Please try again."
+  },
+  "Estudio Carolina": {
+    "es": "Estudio Carolina",
+    "en": "Carolina Studio"
+  },
+  "Edición y generación de clips con Inteligencia Artificial.": {
+    "es": "Edición y generación de clips con Inteligencia Artificial.",
+    "en": "Edit and generate clips with artificial intelligence."
+  },
+  "Video Studio Engine (Próximamente)": {
+    "es": "Video Studio Engine (Próximamente)",
+    "en": "Video Studio Engine (Coming soon)"
+  },
+  "➕ Nuevo contenido": {
+    "es": "➕ Nuevo contenido",
+    "en": "➕ New content"
+  },
+  "Gestión de piezas de contenido, pilares y guiones.": {
+    "es": "Gestión de piezas de contenido, pilares y guiones.",
+    "en": "Manage content pieces, pillars, and scripts."
+  },
+  "Nuevo contenido": {
+    "es": "Nuevo contenido",
+    "en": "New content"
+  },
+  "Pilar": {
+    "es": "Pilar",
+    "en": "Pillar"
+  },
+  "Movimiento": {
+    "es": "Movimiento",
+    "en": "Movement"
+  },
+  "Vitalidad": {
+    "es": "Vitalidad",
+    "en": "Vitality"
+  },
+  "Belleza": {
+    "es": "Belleza",
+    "en": "Beauty"
+  },
+  "Inspiración": {
+    "es": "Inspiración",
+    "en": "Inspiration"
+  },
+  "Formato": {
+    "es": "Formato",
+    "en": "Format"
+  },
+  "Carrusel": {
+    "es": "Carrusel",
+    "en": "Carousel"
+  },
+  "Historia": {
+    "es": "Historia",
+    "en": "Story"
+  },
+  "Video largo": {
+    "es": "Video largo",
+    "en": "Long video"
+  },
+  "Estado": {
+    "es": "Estado",
+    "en": "Status"
+  },
+  "Idea": {
+    "es": "Idea",
+    "en": "Idea"
+  },
+  "En proceso": {
+    "es": "En proceso",
+    "en": "In progress"
+  },
+  "Revisión": {
+    "es": "Revisión",
+    "en": "Review"
+  },
+  "Aprobado": {
+    "es": "Aprobado",
+    "en": "Approved"
+  },
+  "Publicado": {
+    "es": "Publicado",
+    "en": "Published"
+  },
+  "Hook (opcional)": {
+    "es": "Hook (opcional)",
+    "en": "Hook (optional)"
+  },
+  "Guión / Script (opcional)": {
+    "es": "Guión / Script (opcional)",
+    "en": "Script (optional)"
+  },
+  "Call to Action (opcional)": {
+    "es": "Call to Action (opcional)",
+    "en": "Call to action (optional)"
+  },
+  "Crear contenido": {
+    "es": "Crear contenido",
+    "en": "Create content"
+  },
+  "Creando…": {
+    "es": "Creando…",
+    "en": "Creating…"
+  },
+  "Sin contenido aún": {
+    "es": "Sin contenido aún",
+    "en": "No content yet"
+  },
+  "Crea tu primera pieza de contenido usando el botón de arriba.": {
+    "es": "Crea tu primera pieza de contenido usando el botón de arriba.",
+    "en": "Create your first content piece using the button above."
+  },
+  "Biblioteca de Medios": {
+    "es": "Biblioteca de Medios",
+    "en": "Media library"
+  },
+  "Recursos gráficos, vídeos y documentos adjuntos.": {
+    "es": "Recursos gráficos, vídeos y documentos adjuntos.",
+    "en": "Graphics, videos, and attached documents."
+  },
+  "Archivo creativo": {
+    "es": "Archivo creativo",
+    "en": "Creative archive"
+  },
+  "Fotografías, Reels y vídeos originales. Los archivos personales son privados y no están aprobados para uso comercial.": {
+    "es": "Fotografías, Reels y vídeos originales. Los archivos personales son privados y no están aprobados para uso comercial.",
+    "en": "Original photos, Reels, and videos. Personal files are private and are not approved for commercial use."
+  },
+  "Buscar fotos, vídeos o transcripciones": {
+    "es": "Buscar fotos, vídeos o transcripciones",
+    "en": "Search photos, videos, or transcripts"
+  },
+  "Buscar en el archivo": {
+    "es": "Buscar en el archivo",
+    "en": "Search the archive"
+  },
+  "Todo": {
+    "es": "Todo",
+    "en": "All"
+  },
+  "Fotografías": {
+    "es": "Fotografías",
+    "en": "Photos"
+  },
+  "Nueva colección": {
+    "es": "Nueva colección",
+    "en": "New collection"
+  },
+  "Nombre de la nueva colección": {
+    "es": "Nombre de la nueva colección",
+    "en": "New collection name"
+  },
+  "Crear colección": {
+    "es": "Crear colección",
+    "en": "Create collection"
+  },
+  "Cargando archivo…": {
+    "es": "Cargando archivo…",
+    "en": "Loading archive…"
+  },
+  "Anterior": {
+    "es": "Anterior",
+    "en": "Previous"
+  },
+  "Siguiente": {
+    "es": "Siguiente",
+    "en": "Next"
+  },
+  "Cerrar imagen": {
+    "es": "Cerrar imagen",
+    "en": "Close image"
+  },
+  "Imagen anterior": {
+    "es": "Imagen anterior",
+    "en": "Previous image"
+  },
+  "Imagen siguiente": {
+    "es": "Imagen siguiente",
+    "en": "Next image"
+  },
+  "Guardar en favoritos": {
+    "es": "Guardar en favoritos",
+    "en": "Save to favorites"
+  },
+  "Colección": {
+    "es": "Colección",
+    "en": "Collection"
+  },
+  "Elegir colección": {
+    "es": "Elegir colección",
+    "en": "Choose a collection"
+  },
+  "Añadir": {
+    "es": "Añadir",
+    "en": "Add"
+  },
+  "Transcripción": {
+    "es": "Transcripción",
+    "en": "Transcript"
+  },
+  "Publicación original": {
+    "es": "Publicación original",
+    "en": "Original post"
+  },
+  "Recursos de marca · Brand assets": {
+    "es": "Recursos de marca · Brand assets",
+    "en": "Brand assets"
+  },
+  "Adjuntos de memorias": {
+    "es": "Adjuntos de memorias",
+    "en": "Memory attachments"
+  },
+  "Archivos adjuntos a tus memorias en Memlord.": {
+    "es": "Archivos adjuntos a tus memorias en Memlord.",
+    "en": "Files attached to your memories in Memlord."
+  },
+  "Cargando adjuntos…": {
+    "es": "Cargando adjuntos…",
+    "en": "Loading attachments…"
+  },
+  "No hay documentos adjuntos en las memorias del proyecto.": {
+    "es": "No hay documentos adjuntos en las memorias del proyecto.",
+    "en": "There are no document attachments in the project memories."
+  },
+  "Beta · Experimental": {
+    "es": "Beta · Experimental",
+    "en": "Experimental beta"
+  },
+  "● Error": {
+    "es": "● Error",
+    "en": "● Error"
+  },
+  "All data is read-only. No publishing, account changes or ad spend until explicitly enabled.": {
+    "es": "Todos los datos son de solo lectura. No se permite publicar, modificar cuentas ni realizar gastos publicitarios hasta que se habilite explícitamente.",
+    "en": "All data is read-only. No publishing, account changes, or ad spend until explicitly enabled."
+  },
+  "Cargando historial…": {
+    "es": "Cargando historial…",
+    "en": "Loading history…"
+  },
+  "No hay snapshots históricos guardados.": {
+    "es": "No hay snapshots históricos guardados.",
+    "en": "No historical snapshots have been saved."
+  },
+  "Conectar / Reautorizar con Composio SDK": {
+    "es": "Conectar / Reautorizar con Composio SDK",
+    "en": "Connect / Reauthorize with Composio SDK"
+  },
+  "Conectar SDK": {
+    "es": "Conectar SDK",
+    "en": "Connect SDK"
+  },
+  "Cola de publicación, borradores y despliegue a redes.": {
+    "es": "Cola de publicación, borradores y despliegue a redes.",
+    "en": "Publishing queue, drafts, and social media delivery."
+  },
+  "Cargando estado de integración…": {
+    "es": "Cargando estado de integración…",
+    "en": "Loading integration status…"
+  },
+  "⚠️ Integración no disponible": {
+    "es": "⚠️ Integración no disponible",
+    "en": "⚠️ Integration unavailable"
+  },
+  "Las cuentas de redes sociales se conectan mediante Composio SDK. Verifica la configuración del servidor o contacta al administrador.": {
+    "es": "Las cuentas de redes sociales se conectan mediante Composio SDK. Verifica la configuración del servidor o contacta al administrador.",
+    "en": "Social media accounts connect through the Composio SDK. Check the server configuration or contact the administrator."
+  },
+  "Cuentas conectadas": {
+    "es": "Cuentas conectadas",
+    "en": "Connected accounts"
+  },
+  "Reautorizar": {
+    "es": "Reautorizar",
+    "en": "Reauthorize"
+  },
+  "Acciones de publicación": {
+    "es": "Acciones de publicación",
+    "en": "Publishing actions"
+  },
+  "Crear, programar y publicar contenido en tus redes sociales conectadas.": {
+    "es": "Crear, programar y publicar contenido en tus redes sociales conectadas.",
+    "en": "Create, schedule, and publish content on your connected social media accounts."
+  },
+  "Disponible tras configurar Composio": {
+    "es": "Disponible tras configurar Composio",
+    "en": "Available after configuring Composio"
+  },
+  "Nueva publicación": {
+    "es": "Nueva publicación",
+    "en": "New post"
+  },
+  "Ver borradores": {
+    "es": "Ver borradores",
+    "en": "View drafts"
+  },
+  "Calendario de publicaciones": {
+    "es": "Calendario de publicaciones",
+    "en": "Publishing calendar"
+  },
+  "Estado:": {
+    "es": "Estado:",
+    "en": "Status:"
+  },
+  "Colección creada": {
+    "es": "Colección creada",
+    "en": "Collection created"
+  },
+  "No se pudo crear la colección": {
+    "es": "No se pudo crear la colección",
+    "en": "Could not create the collection"
+  },
+  "Guardado en favoritos": {
+    "es": "Guardado en favoritos",
+    "en": "Saved to favorites"
+  },
+  "Favoritos": {
+    "es": "Favoritos",
+    "en": "Favorites"
+  },
+  "Quitar de favoritos": {
+    "es": "Quitar de favoritos",
+    "en": "Remove from favorites"
+  },
+  "Filtro de archivo": {
+    "es": "Filtro de archivo",
+    "en": "Archive filter"
+  },
+  "Leyenda": {
+    "es": "Leyenda",
+    "en": "Legend"
+  },
+  "Entidad": {
+    "es": "Entidad",
+    "en": "Entity"
+  },
+  "Relación explícita": {
+    "es": "Relación explícita",
+    "en": "Explicit relation"
+  },
+  "Similitud semántica": {
+    "es": "Similitud semántica",
+    "en": "Semantic similarity"
+  },
+  "Clic: detalles · Doble clic: vecinos": {
+    "es": "Clic: detalles · Doble clic: vecinos",
+    "en": "Click: details · Double click: neighbors"
+  },
+  "No se pudo guardar": {
+    "es": "No se pudo guardar",
+    "en": "Could not save"
+  },
+  "Añadido a la colección": {
+    "es": "Añadido a la colección",
+    "en": "Added to the collection"
+  },
+  "No se pudo añadir": {
+    "es": "No se pudo añadir",
+    "en": "Could not add"
+  },
+  "No se pudo cargar el archivo": {
+    "es": "No se pudo cargar el archivo",
+    "en": "Could not load the archive"
+  },
+  "No se pudo abrir el archivo": {
+    "es": "No se pudo abrir el archivo",
+    "en": "Could not open the file"
+  },
+  "Sincronizado": {
+    "es": "Sincronizado",
+    "en": "Synced"
+  },
+  "Error al cargar el historial.": {
+    "es": "Error al cargar el historial.",
+    "en": "Could not load history."
+  },
+  "Error al reautorizar.": {
+    "es": "Error al reautorizar.",
+    "en": "Could not reauthorize."
+  },
+  "No se puede conectar con el servicio de integración.": {
+    "es": "No se puede conectar con el servicio de integración.",
+    "en": "Cannot connect to the integration service."
+  },
+  "Error al autorizar la plataforma.": {
+    "es": "Error al autorizar la plataforma.",
+    "en": "Could not authorize the platform."
+  },
+  "User ": {
+    "es": "Usuario ",
+    "en": "User "
+  },
+  "Abrir ": {
+    "es": "Abrir ",
+    "en": "Open "
+  },
+  "Página": {
+    "es": "Página",
+    "en": "Page"
+  },
+  "No especificado": {
+    "es": "No especificado",
+    "en": "Not specified"
+  },
+  "Activa": {
+    "es": "Activa",
+    "en": "Active"
+  },
+  "Inactiva": {
+    "es": "Inactiva",
+    "en": "Inactive"
+  },
+  "Configurado": {
+    "es": "Configurado",
+    "en": "Configured"
+  },
+  " de ": {
+    "es": " de ",
+    "en": " of "
+  },
+  "Documento": {
+    "es": "Documento",
+    "en": "Document"
+  },
+  "Imagen": {
+    "es": "Imagen",
+    "en": "Image"
+  },
+  "Vídeo": {
+    "es": "Vídeo",
+    "en": "Video"
+  },
+  "Preferencias del día": {
+    "es": "Preferencias del día",
+    "en": "Preferences of the day"
+  },
+  "Hola": {
+    "es": "Hola",
+    "en": "Hello"
+  },
+  "¿cómo quieres tu espacio hoy?": {
+    "es": "¿cómo quieres tu espacio hoy?",
+    "en": "how do you want your space today?"
+  },
+  "Color de hoy": {
+    "es": "Color de hoy",
+    "en": "Today's color"
+  },
+  "Idioma de hoy": {
+    "es": "Idioma de hoy",
+    "en": "Today's language"
+  },
+  "Listo": {
+    "es": "Listo",
+    "en": "Done"
+  },
+  "Omitir por hoy": {
+    "es": "Omitir por hoy",
+    "en": "Skip for today"
+  },
+  "Frambuesa": {
+    "es": "Frambuesa",
+    "en": "Raspberry"
+  },
+  "Dorado": {
+    "es": "Dorado",
+    "en": "Gold"
+  },
+  "Rosa": {
+    "es": "Rosa",
+    "en": "Rose"
+  },
+  "Oliva": {
+    "es": "Oliva",
+    "en": "Olive"
+  },
+  "Abriendo…": {
+    "es": "Abriendo…",
+    "en": "Opening…"
+  },
+  "Abrir": {
+    "es": "Abrir",
+    "en": "Open"
+  },
+  "Abrir menú": {
+    "es": "Abrir menú",
+    "en": "Open menu"
+  },
+  "Acciones de la memoria": {
+    "es": "Acciones de la memoria",
+    "en": "Memory actions"
+  },
+  "Activo": {
+    "es": "Activo",
+    "en": "Active"
+  },
+  "Actualizar": {
+    "es": "Actualizar",
+    "en": "Refresh"
+  },
+  "Apagar cámara": {
+    "es": "Apagar cámara",
+    "en": "Turn camera off"
+  },
+  "Aplicar todo": {
+    "es": "Aplicar todo",
+    "en": "Apply all"
+  },
+  "Atención: esta memoria NO se guardará en Carolina Barcellona sino en": {
+    "es": "Atención: esta memoria NO se guardará en Carolina Barcellona sino en",
+    "en": "Heads up: this memory will NOT be saved in Carolina Barcellona but in"
+  },
+  "Audio": {
+    "es": "Audio",
+    "en": "Audio"
+  },
+  "Buscar archivos": {
+    "es": "Buscar archivos",
+    "en": "Search files"
+  },
+  "Buscar archivos…": {
+    "es": "Buscar archivos…",
+    "en": "Search files…"
+  },
+  "Buscar en memorias": {
+    "es": "Buscar en memorias",
+    "en": "Search memories"
+  },
+  "Buscar en memorias…": {
+    "es": "Buscar en memorias…",
+    "en": "Search memories…"
+  },
+  "Cambiar destino": {
+    "es": "Cambiar destino",
+    "en": "Change destination"
+  },
+  "Cargando espacios…": {
+    "es": "Cargando espacios…",
+    "en": "Loading workspaces…"
+  },
+  "Carolina Barcellona": {
+    "es": "Carolina Barcellona",
+    "en": "Carolina Barcellona"
+  },
+  "Composio no está configurado — falta API key en el servidor.": {
+    "es": "Composio no está configurado — falta API key en el servidor.",
+    "en": "Composio is not configured — the server is missing its API key."
+  },
+  "Comprobando servicios…": {
+    "es": "Comprobando servicios…",
+    "en": "Checking services…"
+  },
+  "Conectando…": {
+    "es": "Conectando…",
+    "en": "Connecting…"
+  },
+  "Conectar plataforma": {
+    "es": "Conectar plataforma",
+    "en": "Connect platform"
+  },
+  "Conexiones activas": {
+    "es": "Conexiones activas",
+    "en": "Active connections"
+  },
+  "Conversación en vivo": {
+    "es": "Conversación en vivo",
+    "en": "Live conversation"
+  },
+  "Crea nuevos workspaces en Memlord y proyectos dentro de ellos. Un proyecto es una etiqueta (project:nombre) para agrupar memorias.": {
+    "es": "Crea nuevos workspaces en Memlord y proyectos dentro de ellos. Un proyecto es una etiqueta (project:nombre) para agrupar memorias.",
+    "en": "Create new Memlord workspaces and projects inside them. A project is a tag (project:name) that groups memories."
+  },
+  "Crear": {
+    "es": "Crear",
+    "en": "Create"
+  },
+  "Crear proyecto": {
+    "es": "Crear proyecto",
+    "en": "Create project"
+  },
+  "Crear proyecto en workspace": {
+    "es": "Crear proyecto en workspace",
+    "en": "Create project in workspace"
+  },
+  "Crear workspace": {
+    "es": "Crear workspace",
+    "en": "Create workspace"
+  },
+  "Descartar": {
+    "es": "Descartar",
+    "en": "Dismiss"
+  },
+  "Descripción (opcional)": {
+    "es": "Descripción (opcional)",
+    "en": "Description (optional)"
+  },
+  "Descripción del workspace": {
+    "es": "Descripción del workspace",
+    "en": "Workspace description"
+  },
+  "Destino": {
+    "es": "Destino",
+    "en": "Destination"
+  },
+  "Detener": {
+    "es": "Detener",
+    "en": "Stop"
+  },
+  "Dictar en Contenido": {
+    "es": "Dictar en Contenido",
+    "en": "Dictate into Content"
+  },
+  "Elegir workspace…": {
+    "es": "Elegir workspace…",
+    "en": "Choose workspace…"
+  },
+  "En llamada": {
+    "es": "En llamada",
+    "en": "In call"
+  },
+  "Encender cámara": {
+    "es": "Encender cámara",
+    "en": "Turn camera on"
+  },
+  "Enriquecer": {
+    "es": "Enriquecer",
+    "en": "Enrich"
+  },
+  "Enriqueciendo…": {
+    "es": "Enriqueciendo…",
+    "en": "Enriching…"
+  },
+  "Error al cargar workspaces.": {
+    "es": "Error al cargar workspaces.",
+    "en": "Could not load workspaces."
+  },
+  "Error al iniciar autorización.": {
+    "es": "Error al iniciar autorización.",
+    "en": "Could not start authorization."
+  },
+  "Escribe con normalidad": {
+    "es": "Escribe con normalidad",
+    "en": "Write it normally"
+  },
+  "Escribe un título y contenido": {
+    "es": "Escribe un título y contenido",
+    "en": "Write a title and content"
+  },
+  "Escuchando… habla y el texto aparecerá en Contenido": {
+    "es": "Escuchando… habla y el texto aparecerá en Contenido",
+    "en": "Listening… speak and the text appears in Content"
+  },
+  "Espacio creado. Ojo: ahora estás guardando en": {
+    "es": "Espacio creado. Ojo: ahora estás guardando en",
+    "en": "Workspace created. Note: you are now saving to"
+  },
+  "Espacios y proyectos": {
+    "es": "Espacios y proyectos",
+    "en": "Workspaces and projects"
+  },
+  "Esta memoria quedará dentro de ese proyecto. ¿Continuar?": {
+    "es": "Esta memoria quedará dentro de ese proyecto. ¿Continuar?",
+    "en": "This memory will be filed in that project. Continue?"
+  },
+  "Estado de cada servicio, conexiones externas, espacios y proyectos.": {
+    "es": "Estado de cada servicio, conexiones externas, espacios y proyectos.",
+    "en": "Status of every service, external connections, workspaces and projects."
+  },
+  "Estado del sistema": {
+    "es": "Estado del sistema",
+    "en": "System status"
+  },
+  "Etiquetas": {
+    "es": "Etiquetas",
+    "en": "Tags"
+  },
+  "Filtros": {
+    "es": "Filtros",
+    "en": "Filters"
+  },
+  "Finalizar videollamada": {
+    "es": "Finalizar videollamada",
+    "en": "End video call"
+  },
+  "Google Studio no está configurado en el servidor.": {
+    "es": "Google Studio no está configurado en el servidor.",
+    "en": "Google Studio is not configured on the server."
+  },
+  "Google conectado correctamente.": {
+    "es": "Google conectado correctamente.",
+    "en": "Google connected."
+  },
+  "Google rechazó el intercambio del código. Vuelve a conectar.": {
+    "es": "Google rechazó el intercambio del código. Vuelve a conectar.",
+    "en": "Google rejected the code exchange. Please connect again."
+  },
+  "Guardando en": {
+    "es": "Guardando en",
+    "en": "Saving to"
+  },
+  "Guardar": {
+    "es": "Guardar",
+    "en": "Save"
+  },
+  "Habla cara a cara con Mira, tu asistente. Puede dejarte notas en pantalla durante la llamada.": {
+    "es": "Habla cara a cara con Mira, tu asistente. Puede dejarte notas en pantalla durante la llamada.",
+    "en": "Talk face to face with Mira, your assistant. She can leave notes on screen during the call."
+  },
+  "Iniciar videollamada": {
+    "es": "Iniciar videollamada",
+    "en": "Start video call"
+  },
+  "La autorización caducó o se abrió en otro navegador. Vuelve a conectar.": {
+    "es": "La autorización caducó o se abrió en otro navegador. Vuelve a conectar.",
+    "en": "The authorization expired or was opened in another browser. Please connect again."
+  },
+  "La respuesta de Google no coincide con esta sesión. Vuelve a conectar.": {
+    "es": "La respuesta de Google no coincide con esta sesión. Vuelve a conectar.",
+    "en": "Google's response does not match this session. Please connect again."
+  },
+  "Latencia": {
+    "es": "Latencia",
+    "en": "Latency"
+  },
+  "Limpiar filtros": {
+    "es": "Limpiar filtros",
+    "en": "Clear filters"
+  },
+  "Lista para guardar": {
+    "es": "Lista para guardar",
+    "en": "Ready to save"
+  },
+  "Memoria guardada": {
+    "es": "Memoria guardada",
+    "en": "Memory saved"
+  },
+  "Más usadas:": {
+    "es": "Más usadas:",
+    "en": "Most used:"
+  },
+  "No se pudo comprobar el estado.": {
+    "es": "No se pudo comprobar el estado.",
+    "en": "Could not check status."
+  },
+  "No se pudo conectar Google": {
+    "es": "No se pudo conectar Google",
+    "en": "Could not connect Google"
+  },
+  "No se pudo crear el espacio.": {
+    "es": "No se pudo crear el espacio.",
+    "en": "Could not create the workspace."
+  },
+  "No se pudo crear el proyecto.": {
+    "es": "No se pudo crear el proyecto.",
+    "en": "Could not create the project."
+  },
+  "No se pudo crear el workspace.": {
+    "es": "No se pudo crear el workspace.",
+    "en": "Could not create the workspace."
+  },
+  "No se pudo enriquecer.": {
+    "es": "No se pudo enriquecer.",
+    "en": "Could not enrich."
+  },
+  "Nombre del nuevo espacio": {
+    "es": "Nombre del nuevo espacio",
+    "en": "New workspace name"
+  },
+  "Nombre del nuevo proyecto": {
+    "es": "Nombre del nuevo proyecto",
+    "en": "New project name"
+  },
+  "Nombre del proyecto": {
+    "es": "Nombre del proyecto",
+    "en": "Project name"
+  },
+  "Nombre del workspace": {
+    "es": "Nombre del workspace",
+    "en": "Workspace name"
+  },
+  "Nuevo espacio": {
+    "es": "Nuevo espacio",
+    "en": "New workspace"
+  },
+  "Nuevo proyecto": {
+    "es": "Nuevo proyecto",
+    "en": "New project"
+  },
+  "PDF": {
+    "es": "PDF",
+    "en": "PDF"
+  },
+  "Pendiente": {
+    "es": "Pendiente",
+    "en": "Pending"
+  },
+  "Proyecto creado: ": {
+    "es": "Proyecto creado:",
+    "en": "Project created: "
+  },
+  "Reemplazar contenido": {
+    "es": "Reemplazar contenido",
+    "en": "Replace content"
+  },
+  "Relacionadas:": {
+    "es": "Relacionadas:",
+    "en": "Related:"
+  },
+  "Salir de pantalla completa": {
+    "es": "Salir de pantalla completa",
+    "en": "Exit full screen"
+  },
+  "Se canceló la autorización en Google.": {
+    "es": "Se canceló la autorización en Google.",
+    "en": "Authorization was cancelled in Google."
+  },
+  "Sesión expirada — recarga la página e inicia sesión de nuevo.": {
+    "es": "Sesión expirada — recarga la página e inicia sesión de nuevo.",
+    "en": "Session expired — reload the page and sign in again."
+  },
+  "Sin configurar": {
+    "es": "Sin configurar",
+    "en": "Not configured"
+  },
+  "Sin proyecto": {
+    "es": "Sin proyecto",
+    "en": "No project"
+  },
+  "Sin respuesta": {
+    "es": "Sin respuesta",
+    "en": "Not responding"
+  },
+  "Sugerencias del asistente": {
+    "es": "Sugerencias del asistente",
+    "en": "Assistant suggestions"
+  },
+  "Sugerir título, tipo, etiquetas y mejorar el texto con AI": {
+    "es": "Sugerir título, tipo, etiquetas y mejorar el texto con AI",
+    "en": "Suggest title, type and tags and improve the text with AI"
+  },
+  "Texto mejorado": {
+    "es": "Texto mejorado",
+    "en": "Improved text"
+  },
+  "Todas": {
+    "es": "Todas",
+    "en": "All"
+  },
+  "Todos los proyectos": {
+    "es": "Todos los proyectos",
+    "en": "All projects"
+  },
+  "Tu asistente, cara a cara": {
+    "es": "Tu asistente, cara a cara",
+    "en": "Your assistant, face to face"
+  },
+  "Tu cámara": {
+    "es": "Tu cámara",
+    "en": "Your camera"
+  },
+  "Título": {
+    "es": "Título",
+    "en": "Title"
+  },
+  "Usar": {
+    "es": "Usar",
+    "en": "Use"
+  },
+  "Vas a crear un espacio NUEVO, separado de Carolina Barcellona. Las memorias que guardes allí no aparecerán en el espacio principal. ¿Continuar?": {
+    "es": "Vas a crear un espacio NUEVO, separado de Carolina Barcellona. Las memorias que guardes allí no aparecerán en el espacio principal. ¿Continuar?",
+    "en": "You are about to create a NEW workspace, separate from Carolina Barcellona. Memories saved there will not appear in the main workspace. Continue?"
+  },
+  "Vas a crear un proyecto nuevo en": {
+    "es": "Vas a crear un proyecto nuevo en",
+    "en": "You are about to create a new project in"
+  },
+  "Videollamada": {
+    "es": "Videollamada",
+    "en": "Video call"
+  },
+  "Videollamada con Mira": {
+    "es": "Videollamada con Mira",
+    "en": "Video call with Mira"
+  },
+  "Videollamada no disponible": {
+    "es": "Videollamada no disponible",
+    "en": "Video call unavailable"
+  },
+  "Visible para los miembros de este espacio": {
+    "es": "Visible para los miembros de este espacio",
+    "en": "Visible to members of this workspace"
+  },
+  "Vista": {
+    "es": "Vista",
+    "en": "View"
+  },
+  "Volver a Carolina Barcellona": {
+    "es": "Volver a Carolina Barcellona",
+    "en": "Back to Carolina Barcellona"
+  },
+  "Workspace": {
+    "es": "Workspace",
+    "en": "Workspace"
+  },
+  "Workspace creado: ": {
+    "es": "Workspace creado:",
+    "en": "Workspace created: "
+  },
+  "Workspaces accesibles": {
+    "es": "Workspaces accesibles",
+    "en": "Accessible workspaces"
+  },
+  "p. ej. Precio del libro Keto DIOSA": {
+    "es": "p. ej. Precio del libro Keto DIOSA",
+    "en": "e.g. Keto DIOSA book price"
+  },
+  "resultados": {
+    "es": "resultados",
+    "en": "results"
+  },
+  "servicios activos": {
+    "es": "servicios activos",
+    "en": "services active"
+  },
+  "Atención": {
+    "es": "Atención",
+    "en": "Heads up"
+  },
+  "Preparando…": {
+    "es": "Preparando…",
+    "en": "Preparing…"
+  },
+  "Carolina se está preparando…": {
+    "es": "Carolina se está preparando…",
+    "en": "Getting ready…"
+  }
+}

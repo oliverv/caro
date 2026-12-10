@@ -1,20 +1,44 @@
 services:
   carolina-dashboard:
     container_name: carolina-dashboard-service
-    build: .
+    image: carolina-dashboard:local
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
     ports:
-      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:8666:8090"
+
+    env_file:
+      - .env
+
+    environment:
+      CAROLINA_DASHBOARD_HOST: "0.0.0.0"
+      CAROLINA_DASHBOARD_PORT: "8090"
+      CAROLINA_DASHBOARD_DATA_DIR: /app/data
+      CAROLINA_ASSETS_DIR: /app/caro_assets
+      CAROLINA_LIBRARY_ROOT: /app/references
+      CAROLINA_LIBRARY_DB: /app/data/carolina_library.db
+      PYTHONUNBUFFERED: "1"
+
     volumes:
       - ./data:/app/data
       - ../public/assets:/app/caro_assets:ro
-    env_file:
-      - .env
+      - ../references:/app/references:ro
+
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8090/health"]
-      interval: 10s
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)"
+      interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 5s
+      start_period: 30s
+
     restart: unless-stopped

@@ -3,7 +3,7 @@ import time
 import hashlib
 import httpx
 from typing import Optional
-from fastapi import HTTPException, Cookie
+from fastapi import HTTPException, Cookie, Request
 from pydantic import BaseModel
 from app.config import settings
 
@@ -109,18 +109,39 @@ async def verify_member_session(cookie_token: str) -> MemberContext:
             raise e
         raise HTTPException(status_code=401, detail="Sesión inválida o expirada")
 
-async def get_optional_member(memlord_session: Optional[str] = Cookie(None)) -> Optional[MemberContext]:
+async def get_optional_member(request: Request, memlord_session: Optional[str] = Cookie(None)) -> Optional[MemberContext]:
     if not memlord_session:
         return None
     try:
-        return await verify_member_session(memlord_session)
+        member = await verify_member_session(memlord_session)
+        request.state.carolina_user_id = member.uid
+        return member
     except HTTPException:
         return None
 
-async def get_member(memlord_session: Optional[str] = Cookie(None)) -> MemberContext:
+async def get_member(request: Request, memlord_session: Optional[str] = Cookie(None)) -> MemberContext:
     if not memlord_session:
         raise HTTPException(status_code=303, headers={"Location": "/memory/carolina/login"})
     try:
-        return await verify_member_session(memlord_session)
+        member = await verify_member_session(memlord_session)
+        request.state.carolina_user_id = member.uid
+        return member
     except HTTPException:
         raise HTTPException(status_code=303, headers={"Location": "/memory/carolina/login"})
+
+
+async def get_member_api(request: Request, memlord_session: Optional[str] = Cookie(None)) -> MemberContext:
+    """API/XHR variant of get_member: 401 instead of a 303 redirect.
+
+    Page routes keep the redirect-to-login contract; JSON endpoints under
+    /api/* should signal the missing session with an explicit 401 so the
+    frontend does not have to sniff response.redirected.
+    """
+    if not memlord_session:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        member = await verify_member_session(memlord_session)
+        request.state.carolina_user_id = member.uid
+        return member
+    except HTTPException:
+        raise HTTPException(status_code=401, detail="Invalid or expired session")

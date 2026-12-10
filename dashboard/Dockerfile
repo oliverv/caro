@@ -35,6 +35,8 @@ RUN poetry install --no-root --without dev
 # production stage
 FROM python:3.12-slim AS production
 
+RUN apt-get update && apt-get install --no-install-recommends -y ffmpeg && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYSETUP_PATH="/opt/pysetup" \

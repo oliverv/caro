@@ -1,17 +1,47 @@
 {% extends "carolina/shell.html" %}
 {% block title %}{{ tr("Configuración de integraciones") }} · {{ tr("Mis Memorias") }}{% endblock %}
 {% block content %}
-<div class="page-configuracion" x-data="configPage">
+<div class="page-configuracion" x-data="configPage()">
 
     <!-- ── Header ─────────── -->
     <div class="page-head">
         <div class="eyebrow">{{ tr("Ajustes · Settings") }}</div>
         <h1>{{ tr("Configuración de integraciones") }}</h1>
-        <p class="page-sub">{{ tr("Gestiona las conexiones a plataformas externas (Composio, Google Studio, X API).") }}</p>
+        <p class="page-sub">{{ tr("Estado de cada servicio, conexiones externas, espacios y proyectos.") }}</p>
     </div>
 
+    <!-- ══ OVERVIEW ══════════════════════════════════════════════ -->
+    <section class="card configuracion-integration-section cfg-overview" x-data="configOverview()" aria-labelledby="cfg-overview-title">
+        <div class="configuracion-integration-heading">
+            <h2 id="cfg-overview-title" class="configuracion-h2-spacing">{{ tr("Estado del sistema") }}</h2>
+            <button class="btn btn-ghost" @click="load()" :disabled="loading">{{ tr("Actualizar") }}</button>
+        </div>
+        <p class="page-sub configuracion-page-sub-spacing" x-show="summary()" x-text="summary()"></p>
+        <div x-show="loading && !items.length" class="loading">{{ tr("Comprobando servicios…") }}</div>
+        <p x-show="error" class="intel-error" x-text="error"></p>
+        <div class="cfg-grid">
+            <template x-for="it in items" :key="it.key">
+                <div class="cfg-tile" :data-state="it.state">
+                    <div class="cfg-tile-head">
+                        <span class="cfg-dot" aria-hidden="true"></span>
+                        <h3 x-text="it.name"></h3>
+                        <span class="cfg-state" x-text="label(it.state)"></span>
+                    </div>
+                    <p class="cfg-detail" x-text="it.detail"></p>
+                    <dl class="cfg-extra" x-show="it.extra">
+                        <template x-for="[k, v] in Object.entries(it.extra || {})" :key="k">
+                            <div><dt x-text="k"></dt><dd x-text="v"></dd></div>
+                        </template>
+                        <div x-show="it.info && it.info.ms != null"><dt>{{ tr("Latencia") }}</dt><dd x-text="(it.info?.ms ?? '') + ' ms'"></dd></div>
+                    </dl>
+                    <a class="cfg-link" x-show="it.href" :href="it.href">{{ tr("Abrir") }} →</a>
+                </div>
+            </template>
+        </div>
+    </section>
+
     <!-- ══ COMPOSIO ══════════════════════════════════════════════ -->
-    <div class="card configuracion-integration-section" >
+    <div class="card configuracion-integration-section" id="composio">
         <div class="configuracion-integration-heading" >
             <h2 class="configuracion-h2-spacing" >Composio</h2>
             <button class="btn btn-ghost" @click="loadComposio()" :disabled="cLoading">{{ tr("Actualizar estado") }}</button>
@@ -82,12 +112,12 @@
     </div>
 
     <!-- ══ WORKSPACES & PROJECTS ══════════════════════════════════════════ -->
-    <div class="card configuracion-integration-section" x-data="workspacePage()">
+    <div class="card configuracion-integration-section" id="workspaces" x-data="workspacePage()">
         <div class="configuracion-integration-heading">
             <h2 class="configuracion-h2-spacing">{{ tr("Espacios y proyectos") }}</h2>
             <button class="btn btn-ghost" @click="loadWorkspaces()" :disabled="wsLoading">{{ tr("Actualizar") }}</button>
         </div>
-        <p class="page-sub configuracion-page-sub-spacing">{{ tr("Crea nuevos workspaces y proyectos en Memlord directamente desde el dashboard.") }}</p>
+        <p class="page-sub configuracion-page-sub-spacing">{{ tr("Crea nuevos workspaces en Memlord y proyectos dentro de ellos. Un proyecto es una etiqueta (project:nombre) para agrupar memorias.") }}</p>
 
         <!-- Create workspace -->
         <div class="configuracion-create-section">
@@ -143,6 +173,11 @@
                         <div class="configuracion-div-spacing">
                             <div class="configuracion-div-spacing-2" x-text="ws.name"></div>
                             <div class="configuracion-div-caption" x-text="'ID: ' + ws.id + (ws.is_personal ? ' · Personal' : '') + (ws.role ? ' · ' + ws.role : '')"></div>
+                            <div class="configuracion-project-list" x-show="ws.projects && ws.projects.length">
+                                <template x-for="p in (ws.projects || [])" :key="p.id">
+                                    <span class="tag" :title="p.tag" x-text="p.name"></span>
+                                </template>
+                            </div>
                         </div>
                     </div>
                 </template>
@@ -248,6 +283,31 @@ function configPage() {
 }
 </script>
 <script>
+function configOverview() {
+    return {
+        items: [], loading: false, error: '',
+        async init() { await this.load(); },
+        async load() {
+            this.loading = true; this.error = '';
+            try {
+                const r = await fetch('/api/config/overview', { credentials: 'same-origin' });
+                if (!r.ok) throw new Error(ct('No se pudo comprobar el estado.') + ` (${r.status})`);
+                this.items = (await r.json()).items || [];
+            } catch (e) { this.error = e.message; }
+            finally { this.loading = false; }
+        },
+        label(state) {
+            return { ok: ct('Activo'), pending: ct('Pendiente'), off: ct('Sin configurar'), down: ct('Sin respuesta') }[state] || state;
+        },
+        summary() {
+            if (!this.items.length) return '';
+            const ok = this.items.filter((i) => i.state === 'ok').length;
+            return `${ok} / ${this.items.length} ` + ct('servicios activos');
+        },
+    };
+}
+</script>
+<script>
 function workspacePage() {
     return {
         workspaces: [],
@@ -280,11 +340,19 @@ function workspacePage() {
                 }
                 const data = await r.json();
                 this.workspaces = Array.isArray(data) ? data : (data.items || data.workspaces || []);
+                await Promise.all(this.workspaces.map((ws) => this.loadProjects(ws)));
             } catch (e) {
                 this.wsError = e.message;
             } finally {
                 this.wsLoading = false;
             }
+        },
+
+        async loadProjects(ws) {
+            try {
+                const r = await fetch(`/api/workspaces/${ws.id}/projects`);
+                ws.projects = r.ok ? ((await r.json()).items || []) : [];
+            } catch { ws.projects = []; }
         },
 
         async createWorkspace() {
@@ -296,7 +364,7 @@ function workspacePage() {
             try {
                 const r = await fetch('/api/workspaces/create', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
                     body: JSON.stringify({ name, description: this.newWsDesc.trim() })
                 });
                 const d = await r.json().catch(() => ({}));
@@ -327,7 +395,7 @@ function workspacePage() {
             try {
                 const r = await fetch(`/api/workspaces/${wsId}/projects`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
                     body: JSON.stringify({ name, workspace_id: wsId })
                 });
                 const d = await r.json().catch(() => ({}));
@@ -335,8 +403,10 @@ function workspacePage() {
                     this.projCreateError = true;
                     this.projCreateMsg = d.detail || ct('No se pudo crear el proyecto.');
                 } else {
-                    this.projCreateMsg = ct('Proyecto creado: ') + (d.name || name);
+                    this.projCreateMsg = ct('Proyecto creado: ') + (d.name || name) + ' · ' + (d.tag || '');
                     this.newProjName = '';
+                    const ws = this.workspaces.find((w) => w.id === wsId);
+                    if (ws) await this.loadProjects(ws);
                 }
             } catch (e) {
                 this.projCreateError = true;

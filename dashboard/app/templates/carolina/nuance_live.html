@@ -1,21 +1,45 @@
 {# Nuance Live video call; needs nuance-live.js and livekit-client (loaded in base.html). #}
-                <div class="nl-live" x-data="nuanceLive()" @pagehide.window="stop()">
-                    <div class="nl-stage" x-ref="stage" x-show="active || connecting" aria-label="{{ tr('Videollamada con Mira') }}"></div>
-    <div class="nl-self" x-ref="self" x-show="(active || connecting) && camOn" aria-label="{{ tr('Tu cámara') }}"></div>
-                    <p class="ai-audio-note" role="status" x-show="status" x-text="status"></p>
-                    <div class="nl-notes" x-show="notes.length" aria-live="polite">
-                        <template x-for="n in notes" :key="n.id">
-                            <article class="nl-note"><h4 x-show="n.title" x-text="n.title"></h4><p x-text="n.text"></p></article>
-                        </template>
-                    </div>
-                    <p class="ai-audio-note nl-transcript" x-show="active && transcript" x-text="transcript"></p>
-                    <p class="ai-audio-note nl-error" role="alert" x-show="error" x-text="error"></p>
-                    <div class="ai-session-actions" x-show="available">
-                        <button type="button" class="ai-action ai-action-primary" x-show="!active && !connecting" @click="start()">{{ tr('Videollamada con Mira') }}</button>
-                        <button type="button" class="ai-action ai-action-end" x-show="active || connecting" @click="stop()">{{ tr('Finalizar videollamada') }}</button>
-        <button type="button" class="ai-icon-btn" @click="toggleMic()" :disabled="!active" :aria-pressed="!micOn"
-                :aria-label="micOn ? '{{ tr('Silenciar micrófono') }}' : '{{ tr('Activar micrófono') }}'" :title="micOn ? '{{ tr('Silenciar micrófono') }}' : '{{ tr('Activar micrófono') }}'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path x-show="!micOn" d="m3 3 18 18"/></svg></button>
-        <button type="button" class="ai-icon-btn" @click="toggleCam()" :aria-pressed="camOn"
-                :aria-label="camOn ? '{{ tr('Apagar cámara') }}' : '{{ tr('Encender cámara') }}'" :title="camOn ? '{{ tr('Apagar cámara') }}' : '{{ tr('Encender cámara') }}'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h12v12H3ZM15 10l6-3v10l-6-3"/><path x-show="!camOn" d="m3 3 18 18"/></svg></button>
-                    </div>
-                </div>
+<div class="nl-live" x-data="nuanceLive()" @pagehide.window="stop()" :data-state="active ? 'live' : connecting ? 'connecting' : 'idle'">
+    <div class="nl-frame" x-ref="frame">
+        <div class="nl-stage" x-ref="stage" aria-label="{{ tr('Videollamada con Mira') }}"></div>
+
+        <div class="nl-idle" x-show="!active">
+            <div class="nl-avatar" aria-hidden="true">M</div>
+            <h3>Mira</h3>
+            <p x-text="connecting ? (status || '{{ tr('Conectando…') }}') : '{{ tr('Tu asistente, cara a cara') }}'"></p>
+            <button type="button" class="ai-action ai-action-primary nl-start" x-show="available && !connecting" @click="start()">{{ tr('Iniciar videollamada') }}</button>
+            <p class="nl-unavailable" x-show="!available">{{ tr('Videollamada no disponible') }}</p>
+        </div>
+
+        <span class="nl-pill" x-show="active"><i aria-hidden="true"></i><span x-text="status || '{{ tr('En llamada') }}'"></span></span>
+        <div class="nl-self" x-ref="self" x-show="(active || connecting) && camOn" aria-label="{{ tr('Tu cámara') }}"></div>
+        <p class="nl-captions" x-show="active && transcript" x-text="transcript" aria-live="polite"></p>
+
+        <div class="nl-bar" x-show="available">
+            <button type="button" class="nl-btn" @click="toggleMic()" :disabled="!active" :class="!micOn && 'is-off'" :aria-pressed="!micOn"
+                    :aria-label="micOn ? '{{ tr('Silenciar micrófono') }}' : '{{ tr('Activar micrófono') }}'" :title="micOn ? '{{ tr('Silenciar micrófono') }}' : '{{ tr('Activar micrófono') }}'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path x-show="!micOn" d="m3 3 18 18"/></svg>
+            </button>
+            <button type="button" class="nl-btn" @click="toggleCam()" :class="!camOn && 'is-off'" :aria-pressed="camOn"
+                    :aria-label="camOn ? '{{ tr('Apagar cámara') }}' : '{{ tr('Encender cámara') }}'" :title="camOn ? '{{ tr('Apagar cámara') }}' : '{{ tr('Encender cámara') }}'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h12v12H3ZM15 10l6-3v10l-6-3"/><path x-show="!camOn" d="m3 3 18 18"/></svg>
+            </button>
+            <button type="button" class="nl-btn" @click="toggleFullscreen()" :aria-pressed="fullscreen"
+                    :aria-label="fullscreen ? '{{ tr('Salir de pantalla completa') }}' : '{{ tr('Pantalla completa') }}'" :title="fullscreen ? '{{ tr('Salir de pantalla completa') }}' : '{{ tr('Pantalla completa') }}'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path x-show="!fullscreen" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path x-show="fullscreen" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+            </button>
+            <button type="button" class="nl-btn nl-end" x-show="active || connecting" @click="stop()" aria-label="{{ tr('Finalizar videollamada') }}" title="{{ tr('Finalizar videollamada') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3-1.5v-3a10 10 0 0 0-7 0v3l-3 1.5Z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <aside class="nl-side" x-show="notes.length || error">
+        <p class="nl-error" role="alert" x-show="error" x-text="error"></p>
+        <div class="nl-notes" x-show="notes.length" aria-live="polite">
+            <template x-for="n in notes" :key="n.id">
+                <article class="nl-note"><h4 x-show="n.title" x-text="n.title"></h4><p x-text="n.text"></p></article>
+            </template>
+        </div>
+    </aside>
+</div>

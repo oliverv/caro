@@ -42,7 +42,8 @@ else
     # Ensure data dir exists
     mkdir -p data
     
-    docker-compose up -d --build
+    docker-compose build --no-cache
+    docker-compose up -d
     
     echo "Waiting for health check..."
     sleep 5

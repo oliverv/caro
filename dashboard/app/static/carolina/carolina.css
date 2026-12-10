@@ -872,3 +872,8 @@ html.dark .page-biblioteca .library-close:hover {
     border-color: var(--primary-action);
     background: var(--accent-soft);
 }
+
+/* Sidebar is a scrolling flex column: without this, a tall nav shrinks the
+   brand block to its 48px min-height and "Home" draws over the logo text. */
+.sidebar > * { flex-shrink: 0; }
+.sidebar .brand { margin-bottom: 4px; }
