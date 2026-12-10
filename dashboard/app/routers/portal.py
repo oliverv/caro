@@ -1,13 +1,14 @@
 from typing import Optional
-from fastapi import APIRouter, Request, Response, Depends, Form, Cookie, HTTPException
+from fastapi import APIRouter, Request, Response, Depends, Form, Cookie, HTTPException, UploadFile, File
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from app.auth import authenticate_user, verify_member_session, MemberContext, get_member, get_optional_member
-from app.services.memlord_client import memlord_client
+from app.services.memlord_client import memlord_client, _http_client
 from app.config import settings
 
 router = APIRouter()
-templates = Jinja2Templates(directory="app/templates")
+from app.i18n.portal import locale_context
+templates = Jinja2Templates(directory="app/templates", context_processors=[locale_context])
 
 
 @router.get("/", include_in_schema=False)
@@ -56,9 +57,15 @@ async def login_post(request: Request, email: str = Form(...), password: str = F
         )
 
 @router.get("/memory/carolina/logout")
-async def logout():
+async def logout(memlord_session: Optional[str] = Cookie(None)):
+    # Evict the cached session so a re-login after logout fetches a fresh context.
+    if memlord_session:
+        import hashlib
+        from app.auth import _session_cache
+        cache_key = hashlib.sha256(memlord_session.encode()).hexdigest()
+        _session_cache.pop(cache_key, None)
     resp = RedirectResponse(url="/memory/carolina/login", status_code=303)
-    resp.delete_cookie("memlord_session")
+    resp.delete_cookie("memlord_session", path="/")
     return resp
 
 @router.get("/memory/carolina/memorias", response_class=HTMLResponse)
@@ -136,6 +143,18 @@ async def configuracion(request: Request, member: MemberContext = Depends(get_me
         }
     )
 
+@router.get("/memory/carolina/keto-coach", response_class=HTMLResponse)
+async def keto_coach(request: Request, member: MemberContext = Depends(get_member)):
+    return templates.TemplateResponse(
+        request=request,
+        name="carolina/keto_coach.html",
+        context={
+            "display_name": member.display_name,
+            "role": member.role,
+            "personal_workspace_id": member.personal_workspace_id
+        }
+    )
+
 @router.get("/memory/carolina/inteligencia", response_class=HTMLResponse)
 async def inteligencia(request: Request, member: MemberContext = Depends(get_member)):
     return templates.TemplateResponse(
@@ -206,6 +225,17 @@ async def subir(request: Request, member: MemberContext = Depends(get_member)):
 from typing import Literal
 from pydantic import BaseModel
 
+
+def _coerce_int(value) -> int | None:
+    """Best-effort int conversion for upstream ids; None on drift."""
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 class MemoriesRequest(BaseModel):
     page: int = 1
     page_size: int = 50
@@ -239,6 +269,34 @@ async def api_memory_detail(ws_id: int, memory_id: int, member: MemberContext = 
 async def api_memory_detail_portal(memory_id: int, member: MemberContext = Depends(get_member)):
     return await memlord_client.get_memory_detail(member, memory_id)
 
+@router.get("/memory/carolina/api/documents")
+async def api_documents(scope: Literal["project", "personal"] = "project", member: MemberContext = Depends(get_member)):
+    if scope == "personal" and not member.personal_workspace_id:
+        return {"items": []}
+    response = await _http_client.get(
+        f"{settings.MEMLORD_BASE_URL}/memory/carolina/api/documents",
+        params={"scope": scope}, cookies={"memlord_session": member.memlord_session})
+    if response.status_code == 404:
+        # Upstream endpoint not available; return empty list rather than surfacing an error.
+        return {"items": []}
+    if response.status_code != 200:
+        raise HTTPException(status_code=response.status_code, detail="Could not load documents")
+    items = response.json().get("items", [])
+    if not isinstance(items, list):
+        items = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        memory_id = _coerce_int(item.get("memory_id"))
+        attachment_id = _coerce_int(item.get("id"))
+        if memory_id is None or attachment_id is None:
+            # Upstream shape drift: no synthesizable download URL.
+            item.pop("download_url", None)
+            continue
+        item["download_url"] = f"/api/attachments/memories/{memory_id}/attachments/{attachment_id}/download"
+    return {"items": items}
+
+
 @router.get("/api/attachments/memories/{memory_id}/attachments")
 async def api_attachments(memory_id: int, member: MemberContext = Depends(get_member)):
     return await memlord_client.list_attachments(member, memory_id)
@@ -247,20 +305,93 @@ async def api_attachments(memory_id: int, member: MemberContext = Depends(get_me
 async def api_attachment_download(memory_id: int, attachment_id: int, member: MemberContext = Depends(get_member)):
     from fastapi.responses import StreamingResponse
     from app.services.memlord_client import _http_client
+    from starlette.background import BackgroundTask
+    attachments = await memlord_client.list_attachments(member, memory_id)
+    if not any(str(item.get("id")) == str(attachment_id) for item in attachments):
+        raise HTTPException(status_code=404, detail="Attachment not found")
     # Proxy download streaming using the shared client
     cookies = {"memlord_session": member.memlord_session}
-    url = f"{settings.MEMLORD_BASE_URL}/api/attachments/memories/{memory_id}/attachments/{attachment_id}/download"
+    url = f"{settings.MEMLORD_BASE_URL}/api/attachments/{attachment_id}/download"
     req = _http_client.build_request("GET", url, cookies=cookies)
     resp = await _http_client.send(req, stream=True)
     if resp.status_code != 200:
-        await resp.aread()
+        await resp.aclose()
         raise HTTPException(status_code=resp.status_code, detail="Error fetching file")
 
     return StreamingResponse(
         resp.aiter_raw(),
         media_type=resp.headers.get("content-type"),
-        headers={"Content-Disposition": resp.headers.get("content-disposition", "")}
+        headers={"Content-Disposition": resp.headers.get("content-disposition", "attachment"), "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox; default-src 'none'"},
+        background=BackgroundTask(resp.aclose)
     )
+
+
+# Server-side upload guardrails: nothing larger than this is proxied to
+# Memlord, and only these content types are accepted (the UI's file picker
+# accepts pdf, images, text and json; the prefixes below cover that set).
+_ALLOWED_UPLOAD_TYPES = (
+    "image/", "video/", "audio/", "text/",
+    "application/pdf", "application/json", "application/zip",
+    "application/x-zip-compressed", "application/msword",
+    "application/vnd.openxmlformats-officedocument",
+    "application/vnd.ms-excel", "application/octet-stream",
+)
+_UPLOAD_CHUNK = 1024 * 1024
+
+
+def _upload_allowed(content_type: str | None) -> bool:
+    if not content_type:
+        return False
+    ctype = content_type.split(";")[0].strip().lower()
+    return any(ctype == p or (p.endswith("/") and ctype.startswith(p)) for p in _ALLOWED_UPLOAD_TYPES)
+
+
+@router.post("/api/attachments/memories/{memory_id}/attachments")
+async def api_attachment_upload(memory_id: int, file: UploadFile = File(...), member: MemberContext = Depends(get_member)):
+    """Upload an attachment to a memory."""
+    await memlord_client.get_memory_detail(member, memory_id)
+    from app.services.memlord_client import _http_client
+
+    if not _upload_allowed(file.content_type):
+        raise HTTPException(status_code=415, detail=f"Unsupported file type: {file.content_type or 'unknown'}")
+
+    max_bytes = settings.CAROLINA_MAX_UPLOAD_MB * 1024 * 1024
+    size = getattr(file, "size", None)
+    if size is not None and size > max_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"File too large: {size} bytes exceeds the {settings.CAROLINA_MAX_UPLOAD_MB} MB limit",
+        )
+
+    cookies = {"memlord_session": member.memlord_session}
+    url = f"{settings.MEMLORD_BASE_URL}/api/attachments/memories/{memory_id}/attachments"
+
+    # Buffer the upload bounded by the size cap so oversized streams are
+    # rejected before a single byte is proxied upstream.
+    chunks: list[bytes] = []
+    received = 0
+    while True:
+        chunk = await file.read(_UPLOAD_CHUNK)
+        if not chunk:
+            break
+        received += len(chunk)
+        if received > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File too large: exceeds the {settings.CAROLINA_MAX_UPLOAD_MB} MB limit",
+            )
+        chunks.append(chunk)
+    body = b"".join(chunks)
+
+    form_data = {"file": (file.filename, body, file.content_type)}
+
+    resp = await _http_client.post(url, files=form_data, cookies=cookies)
+
+    if resp.status_code not in (200, 201):
+        raise HTTPException(status_code=resp.status_code, detail="Failed to upload attachment")
+
+    return resp.json()
+
 
 @router.get("/memory/carolina/api/graph")
 async def api_graph(
@@ -280,10 +411,189 @@ async def api_graph(
         similarity_threshold=similarity_threshold
     )
 
-@router.post("/api/memories/create")
-async def api_create_memory(member: MemberContext = Depends(get_member)):
-    # Check guard
-    memlord_client.require_memory_write_enabled()
-    # (Proxy to memlord if it was implemented)
-    raise HTTPException(status_code=501, detail="Not fully implemented in proxy yet")
+class MemoryCreateRequest(BaseModel):
+    """Whitelisted payload for memory creation (replaces raw request.json())."""
+    name: str | None = None
+    title: str | None = None
+    content: str = ""
+    scope: Literal["project", "personal"] = "project"
+    workspace_id: int | None = None
+    memory_type: str = "fact"
+    tags: list[str] = []
+    metadata: dict = {}
 
+
+class MemoryUpdateRequest(BaseModel):
+    """Updatable fields only — never forward arbitrary PUT keys upstream."""
+    name: str | None = None
+    content: str | None = None
+    tags: list[str] | None = None
+    memory_type: str | None = None
+    metadata: dict | None = None
+
+
+@router.post("/api/memories/create")
+async def api_create_memory(body: MemoryCreateRequest, member: MemberContext = Depends(get_member)):
+    """Create a new memory via Memlord REST API."""
+    memlord_client.require_memory_write_enabled()
+
+    # Determine workspace ID
+    ws_id = body.workspace_id
+    if not ws_id:
+        ws_id = settings.CAROLINA_WORKSPACE_ID if body.scope == "project" else member.personal_workspace_id
+
+    # Verify workspace access
+    if ws_id != settings.CAROLINA_WORKSPACE_ID and ws_id != member.personal_workspace_id:
+        raise HTTPException(status_code=403, detail="Access denied to this workspace")
+    # Match Memlord's CreateMemoryRequest contract.
+    payload = {
+        "name": body.name or body.title or "",
+        "content": body.content,
+        "workspace_id": ws_id,
+        "memory_type": body.memory_type,
+        "tags": body.tags,
+    }
+    if body.metadata:
+        payload["metadata"] = body.metadata
+
+    cookies = {"memlord_session": member.memlord_session}
+    url = f"{settings.MEMLORD_BASE_URL}/api/memories/create"
+
+    resp = await _http_client.post(url, json=payload, cookies=cookies)
+
+    if resp.status_code not in (200, 201):
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+
+    return resp.json()
+
+
+@router.put("/api/memories/{ws_id}/{memory_id}")
+async def api_update_memory(ws_id: int, memory_id: int, body: MemoryUpdateRequest, member: MemberContext = Depends(get_member)):
+    """Update a memory via Memlord REST API (proxied, field-whitelisted)."""
+    memlord_client.require_memory_write_enabled()
+    # Verify workspace access
+    if ws_id != settings.CAROLINA_WORKSPACE_ID and ws_id != member.personal_workspace_id:
+        raise HTTPException(status_code=403, detail="Access denied to this workspace")
+
+    updates = body.model_dump(exclude_none=True)
+    if not updates:
+        raise HTTPException(status_code=422, detail="No updatable fields provided")
+    cookies = {"memlord_session": member.memlord_session}
+
+    # Direct REST API call to memlord
+    url = f"{settings.MEMLORD_BASE_URL}/api/memories/{ws_id}/{memory_id}"
+    resp = await _http_client.put(url, json=updates, cookies=cookies)
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+
+    return resp.json()
+
+
+@router.get("/api/tags")
+async def api_tags(member: MemberContext = Depends(get_member)):
+    """Get the tags used in the Carolina workspace.
+
+    Proxies Memlord's real tag route (``/api/tags-manage/list``, verified
+    live); the legacy ``/api/tags`` upstream path 404s. The upstream returns
+    tags across every workspace the member can access, so filter to the
+    Carolina workspace (plus personal-scope tags carry no workspace id).
+    """
+    cookies = {"memlord_session": member.memlord_session}
+    url = f"{settings.MEMLORD_BASE_URL}/api/tags-manage/list"
+    resp = await _http_client.get(url, cookies=cookies)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail="Could not load tags")
+    try:
+        raw = resp.json().get("tags", [])
+    except ValueError:
+        raw = []
+    tags = []
+    for tag in raw:
+        if not isinstance(tag, dict) or not tag.get("name"):
+            continue
+        ws_id = tag.get("workspace_id")
+        if ws_id is not None and ws_id != settings.CAROLINA_WORKSPACE_ID:
+            continue
+        tags.append({"name": tag["name"], "memory_count": tag.get("memory_count", 0)})
+    tags.sort(key=lambda t: -t["memory_count"])
+    return {"tags": tags}
+
+
+# ── Workspace and project management ──────────────────────────────────────
+
+class WorkspaceCreateRequest(BaseModel):
+    name: str
+    description: str = ""
+
+
+class ProjectCreateRequest(BaseModel):
+    name: str
+    workspace_id: int
+    description: str = ""
+
+
+@router.get("/api/workspaces/list")
+async def api_list_workspaces(member: MemberContext = Depends(get_member)):
+    """List all workspaces the authenticated member can access."""
+    cookies = {"memlord_session": member.memlord_session}
+    resp = await _http_client.get(f"{settings.MEMLORD_BASE_URL}/api/workspaces", cookies=cookies)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail="Could not load workspaces")
+    return resp.json()
+
+
+@router.post("/api/workspaces/create")
+async def api_create_workspace(body: WorkspaceCreateRequest, member: MemberContext = Depends(get_member)):
+    """Create a new workspace via Memlord REST API."""
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Workspace name is required")
+    cookies = {"memlord_session": member.memlord_session}
+    payload = {"name": name}
+    if body.description:
+        payload["description"] = body.description.strip()
+    resp = await _http_client.post(
+        f"{settings.MEMLORD_BASE_URL}/api/workspaces",
+        json=payload,
+        cookies=cookies,
+    )
+    if resp.status_code not in (200, 201):
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+    return resp.json()
+
+
+@router.get("/api/workspaces/{workspace_id}/projects")
+async def api_list_projects(workspace_id: int, member: MemberContext = Depends(get_member)):
+    """List projects within a workspace."""
+    cookies = {"memlord_session": member.memlord_session}
+    resp = await _http_client.get(
+        f"{settings.MEMLORD_BASE_URL}/api/workspaces/{workspace_id}/projects",
+        cookies=cookies,
+    )
+    if resp.status_code == 404:
+        # Workspace has no projects endpoint; return empty.
+        return {"items": []}
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail="Could not load projects")
+    return resp.json()
+
+
+@router.post("/api/workspaces/{workspace_id}/projects")
+async def api_create_project(workspace_id: int, body: ProjectCreateRequest, member: MemberContext = Depends(get_member)):
+    """Create a new project within a workspace via Memlord REST API."""
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Project name is required")
+    cookies = {"memlord_session": member.memlord_session}
+    payload = {"name": name, "workspace_id": workspace_id}
+    if body.description:
+        payload["description"] = body.description.strip()
+    resp = await _http_client.post(
+        f"{settings.MEMLORD_BASE_URL}/api/workspaces/{workspace_id}/projects",
+        json=payload,
+        cookies=cookies,
+    )
+    if resp.status_code not in (200, 201):
+        raise HTTPException(status_code=resp.status_code, detail=resp.text)
+    return resp.json()

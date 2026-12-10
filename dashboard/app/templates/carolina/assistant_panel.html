@@ -1,0 +1,118 @@
+{% set assistant_inline = inline_assistant | default(false) %}
+<div id="carolina-ai" class="ai-root{% if assistant_inline %} ai-inline{% endif %}" x-data="carolinaAI({{ 'true' if assistant_inline else 'false' }})"
+     :class="{'ai-is-open': open}"
+     @carolina-ai-open.window="setOpen(true)" @carolina-ai-request.window="toggle()"
+     @keydown.escape.window="if (open && !inline) setOpen(false)" @keydown="trapFocus($event)">
+    {% if not assistant_inline %}
+    <button type="button" class="ai-bubble" x-ref="launcher" x-show="!open" @click="toggle()"
+            :aria-expanded="open" aria-controls="ai-panel" aria-label="{{ tr('Abrir asistente') }}" title="{{ tr('Abrir asistente') }}">
+        <img class="ai-face" src="/caro_assets/carolina-portrait.jpg" alt="Carolina">
+    </button>
+    {% endif %}
+    <section id="ai-panel" class="ai-panel" x-show="open" x-cloak
+             :role="!inline && mobile ? 'dialog' : 'region'" :aria-modal="!inline && mobile ? 'true' : null"
+             aria-labelledby="ai-title"
+             x-transition:enter="ai-panel-enter" x-transition:enter-start="ai-panel-hidden" x-transition:enter-end="ai-panel-visible"
+             x-transition:leave="ai-panel-enter" x-transition:leave-start="ai-panel-visible" x-transition:leave-end="ai-panel-hidden">
+        <header class="ai-panel-head">
+            <div class="ai-panel-title">
+                <img class="ai-face ai-brand-photo" src="/caro_assets/carolina-portrait.jpg" alt="Carolina" aria-hidden="true">
+                <div><h2 id="ai-title">Carolina AI</h2><span class="ai-availability" x-text="!statusChecked ? ct('Verificando…') : available ? ct('Conectada a tus memorias') : ct('Chat no disponible')"></span></div>
+            </div>
+            <div class="ai-head-actions">
+                <button type="button" class="ai-icon-btn ai-live-launch" @click="launchLiveVoice()" :disabled="!voiceAvailable"
+                        :aria-pressed="voiceActive || voiceConnecting" aria-label="{{ tr('Conversar por voz') }}" title="{{ tr('Conversar por voz') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+                </button>
+                <button type="button" class="ai-icon-btn" @click="clearChat()" aria-label="{{ tr('Limpiar conversación') }}" title="{{ tr('Limpiar conversación') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                </button>
+                {% if not assistant_inline %}
+                <button type="button" class="ai-icon-btn" @click="setOpen(false)" aria-label="{{ tr('Cerrar') }}" title="{{ tr('Cerrar') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                </button>
+                {% endif %}
+            </div>
+        </header>
+        <div class="ai-tabs" role="tablist" aria-label="{{ tr('Modo del asistente') }}" @keydown="focusTab($event)">
+            <button type="button" id="ai-tab-chat" role="tab" aria-controls="ai-workspace" :aria-selected="mode === 'chat'" :tabindex="mode === 'chat' ? 0 : -1" @click="selectMode('chat')">{{ tr('Chat') }}</button>
+            <button type="button" id="ai-tab-voice" role="tab" aria-controls="ai-workspace" :aria-selected="mode === 'voice'" :tabindex="mode === 'voice' ? 0 : -1" @click="selectMode('voice')">{{ tr('Voz en vivo') }}</button>
+            <button type="button" id="ai-tab-dictation" role="tab" aria-controls="ai-workspace" :aria-selected="mode === 'dictation'" :tabindex="mode === 'dictation' ? 0 : -1" @click="selectMode('dictation')">{{ tr('Dictado') }}</button>
+        </div>
+        <div class="ai-workspace" id="ai-workspace" role="tabpanel" :aria-labelledby="'ai-tab-' + mode">
+            <div class="ai-audio-stage" x-show="mode !== 'chat' || dictationActive || dictationConnecting || dictationFinishing">
+                <div class="ai-orb" x-ref="orb" :data-status="mode === 'voice' ? voiceStatus : dictationActive ? 'listening' : dictationConnecting ? 'connecting' : 'idle'" aria-hidden="true"><img class="ai-face" src="/caro_assets/carolina-portrait.jpg" alt=""></div>
+                <p class="ai-audio-status" role="status" x-text="mode === 'voice' ? voiceLabel() : dictationFinishing ? ct('Finalizando dictado…') : dictationConnecting ? ct('Conectando dictado…') : dictationActive ? ct('Escuchando') : ct('Tu voz, en palabras')"></p>
+                <canvas class="ai-waveform" x-ref="waveform" width="560" height="68" aria-label="{{ tr('Onda de audio en tiempo real') }}" role="img"></canvas>
+                <template x-if="mode === 'voice'">
+                    <div class="ai-live-controls">
+                        <p class="ai-audio-note" x-show="!voiceActive && !voiceConnecting">{{ tr('Conversación con una instantánea de tus memorias al iniciar la llamada.') }}</p>
+                        <p class="ai-audio-note" x-show="!voiceAvailable">{{ tr('Voz no disponible') }}</p>
+                        <div class="ai-session-actions">
+                            <button type="button" class="ai-action ai-action-primary" x-show="!voiceActive && !voiceConnecting" @click="startVoice()" :disabled="!voiceAvailable">{{ tr('Iniciar llamada') }}</button>
+                            <button type="button" class="ai-action ai-action-end" x-show="voiceActive || voiceConnecting" @click="stopVoice()">{{ tr('Finalizar llamada') }}</button>
+                            <button type="button" class="ai-icon-btn" @click="toggleMic()" :disabled="!voiceActive" :aria-pressed="micMuted" :aria-label="micMuted ? ct('Activar micrófono') : ct('Silenciar micrófono')" :title="micMuted ? ct('Activar micrófono') : ct('Silenciar micrófono')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/><path x-show="micMuted" d="m3 3 18 18"/></svg>
+                            </button>
+                            <button type="button" class="ai-icon-btn" @click="toggleSpeaker()" :aria-pressed="speakerMuted" :aria-label="speakerMuted ? ct('Activar altavoz') : ct('Silenciar altavoz')" :title="speakerMuted ? ct('Activar altavoz') : ct('Silenciar altavoz')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path x-show="speakerMuted" d="m3 3 18 18"/></svg>
+                            </button>
+                        </div>
+                        <label class="ai-volume"><span>{{ tr('Volumen') }}</span><input type="range" min="0" max="1" step="0.05" x-model.number="volume" aria-label="{{ tr('Volumen del altavoz') }}"></label>
+                        <p class="ai-audio-note" x-show="micMuted && voiceActive">{{ tr('Micrófono silenciado') }}</p>
+                    </div>
+                </template>
+                <div class="ai-dictation-controls" x-show="mode === 'dictation'">
+                    <p class="ai-audio-note">{{ tr('Dicta en el mensaje o usa el botón Dictar junto a un campo de texto.') }}</p>
+                    <button type="button" class="ai-action" :class="dictationActive || dictationConnecting ? 'ai-action-end' : 'ai-action-primary'" @click="toggleDictation($refs.input)" :disabled="!voiceAvailable || dictationFinishing" x-text="dictationActive || dictationConnecting ? ct('Detener dictado') : ct('Iniciar dictado')"></button>
+                    <p class="ai-audio-note" x-show="!voiceAvailable">{{ tr('Voz no disponible') }}</p>
+                </div>
+                <p class="ai-interim" role="status" x-show="dictationInterim" x-text="dictationInterim"></p>
+                <p class="ai-dictation-transcript" x-show="mode === 'dictation' && dictationTranscript" x-text="dictationTranscript"></p>
+            </div>
+            <div class="ai-messages" x-ref="messages" role="log" aria-label="{{ tr('Conversación') }}" aria-live="polite" aria-relevant="additions text">
+                <div class="ai-welcome" x-show="messages.length === 0 && !streaming && mode === 'chat'">
+                    <span class="ai-welcome-kicker">{{ tr('Un poco de claridad') }}</span>
+                    <h3>{{ tr('¿Por dónde empezamos?') }}</h3>
+                    <p>{{ tr('Encuentra una idea, conecta tus memorias o da forma a lo que viene.') }}</p>
+                    <div class="ai-suggestions">
+                        <button type="button" class="ai-suggestion" @click="send(ct('¿Cuáles son mis tareas pendientes?'))">{{ tr('Mis tareas pendientes') }}<span aria-hidden="true">↗</span></button>
+                        <button type="button" class="ai-suggestion" @click="send(ct('Resume mis memorias más recientes'))">{{ tr('Resumir mis memorias') }}<span aria-hidden="true">↗</span></button>
+                        <button type="button" class="ai-suggestion" @click="send(ct('Dame ideas para contenido hoy'))">{{ tr('Inspiración para crear') }}<span aria-hidden="true">↗</span></button>
+                    </div>
+                </div>
+                <template x-for="msg in messages" :key="msg.id">
+                    <article class="ai-msg" :class="msg.role">
+                        <span class="ai-message-role"><template x-if="msg.role === 'assistant'"><img class="ai-face" src="/caro_assets/carolina-portrait.jpg" alt="" aria-hidden="true"></template><span x-text="msg.role === 'user' ? ct('Tú') : 'Carolina'"></span></span>
+                        <div class="ai-msg-bubble" x-effect="renderMessage($el, msg.content)"></div>
+                    </article>
+                </template>
+                <article class="ai-msg assistant" x-show="streaming" :aria-label="ct('Generando respuesta…')">
+                    <span class="ai-message-role"><img class="ai-face" src="/caro_assets/carolina-portrait.jpg" alt="" aria-hidden="true">Carolina</span><div class="ai-msg-bubble" x-text="streamBuffer || ct('Generando respuesta…')"></div>
+                </article>
+            </div>
+            <div class="ai-error" role="alert" x-show="error"><span x-text="error"></span><button type="button" class="ai-icon-btn" @click="error = ''" aria-label="{{ tr('Cerrar') }}">×</button></div>
+            <form class="ai-composer" x-show="mode !== 'voice'" @submit.prevent="send()">
+                <label for="ai-message" class="ai-sr-only">{{ tr('Mensaje para Carolina') }}</label>
+                <textarea id="ai-message" class="ai-input" x-ref="input" x-model="draft" rows="2" :disabled="streaming"
+                          :placeholder="ct('Pregunta algo sobre tus memorias...')" @input="autoResize($el)"
+                          @keydown.enter.exact="if (!$event.isComposing) { $event.preventDefault(); send(); }"></textarea>
+                <div class="ai-composer-actions">
+                    <span class="ai-composer-hint" x-text="dictationFinishing ? ct('Finalizando dictado…') : dictationActive ? ct('Escuchando') : ct('Mayús + Enter para una nueva línea')"></span>
+                    <button type="button" class="ai-icon-btn" @pointerdown.prevent @click="toggleDictation($refs.input)" :disabled="!voiceAvailable || streaming || dictationFinishing"
+                            :aria-pressed="dictationActive || dictationConnecting" :aria-label="dictationActive || dictationConnecting ? ct('Detener dictado') : ct('Dictar mensaje')" :title="ct('Dictar mensaje')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>
+                    </button>
+                    <button type="button" class="ai-icon-btn ai-composer-voice-btn" @click="launchLiveVoice()" :disabled="!voiceAvailable"
+                            :aria-pressed="voiceActive || voiceConnecting" :aria-label="ct('Voz en vivo')" :title="ct('Voz en vivo')">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 18v-2a9 9 0 0 1 18 0v2M6 18v-1a6 6 0 0 1 12 0v1M9 18v-.5a3 3 0 0 1 6 0v.5"/></svg>
+                    </button>
+                    <button type="submit" class="ai-send-btn" :disabled="!draft.trim() || streaming || dictationFinishing" aria-label="{{ tr('Enviar') }}" title="{{ tr('Enviar') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 7-7 7 7M12 5v15"/></svg>
+                    </button>
+                </div>
+            </form>
+            <p class="ai-footnote">{{ tr('Carolina puede equivocarse. Revisa la información importante.') }}</p>
+        </div>
+    </section>
+</div>
